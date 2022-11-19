@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Sub extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'onlyfans_id',
+        'sub_id', 'name', 'username', 'avatar', 'active',
+        'subscribe_at', 'expired_at', 'duration', 'money_spent', 'last_seen',
+        'status',
+    ];
+
+    public function scopeActive($query) {
+        $query->where('active', true);
+    }
+
+    public function scopeExpired($query) {
+        $query->where('active', false);
+    }
+
+    public function scopeFollowing($query) {
+        $query->where('status', 'followed');
+    }
+
+    public function scopePremium($query) {
+        $query->where('status', 'skipped');
+    }
+
+    public function scopePending($query) {
+        $query->where('status', 'pending');
+    }
+
+    public function scopeSearch($query, $keyword) {
+        $query->where(function($query) use ($keyword) {
+            $query->where('sub_id', $keyword)
+                ->orWhere('name', 'like', "%{$keyword}%")
+                ->orWhere('username', 'like', "%{$keyword}%");
+        });
+    }
+
+
+    public function onlyfans() {
+        return $this->hasMany(Onlyfans::class, 'onlyfans_id', 'onlyfans_id');
+    }
+}

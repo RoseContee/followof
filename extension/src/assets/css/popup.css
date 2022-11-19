@@ -1,0 +1,223 @@
+body {
+    min-width: 420px;
+}
+
+#main-page {
+    min-width: 520px;
+}
+
+.loading {
+    background: #000;
+    opacity: 0.5;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+}
+
+.loading span, .tooltip-modal .alert {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-right: -50%;
+    transform: translate(-50%, -50%);
+}
+
+.tooltip-modal {
+    position: absolute;
+    width: 100vw;
+    height: 100vh;
+    top: 0;
+    left: 0;
+    z-index: 2;
+}
+
+.tooltip-modal .alert {
+    background-color: #fff;
+    width: calc(100vw - 2rem);
+    border-radius: 1rem;
+}
+
+.hidden {
+    display: none;
+}
+
+a {
+    color: #00AFF0;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+p {
+    margin-bottom: .5rem;
+}
+
+.text-main {
+    color: #00AFF0;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.form-control:focus {
+    border-color: #ced4da;
+    box-shadow: none;
+}
+
+.form-control.is-invalid:focus {
+    border-color: #dc3545;
+    box-shadow: none;
+}
+
+.input-group.password .form-control {
+    border-right: none;
+}
+
+.input-group.password .form-control + .input-group-text {
+    border-left: none;
+    border-top-right-radius: 0.375rem !important;
+    border-bottom-right-radius: 0.375rem !important;
+}
+
+.input-group.password.is-invalid .input-group-text {
+    border-color: #dc3545;
+}
+
+.btn {
+    border-radius: .5rem;
+}
+
+.btn-rounded {
+    border-radius: 2rem;
+}
+
+.btn-primary {
+    background-color: #00AFF0;
+    border-color: #00AFF0;
+}
+
+.small {
+    line-height: 1.2;
+}
+
+.avatar {
+    width: 60px;
+    height: 60px;
+    color: #00aff0;
+    background-color: #f5f5f5;
+    border-radius: .25rem;
+}
+
+.avatar * {
+    width: 100%;
+    height: 100%;
+    border-radius: .25rem;
+}
+
+.card {
+    border: none;
+    border-radius: .5rem;
+}
+
+.card .card-body {
+    padding: .5rem;
+}
+
+.card-scanning .card-body {
+    background-color: #fbedd3;
+    border-radius: .25rem;
+}
+
+.card-scanning .progress {
+    position: relative;
+    height: 1.5rem;
+    border-radius: 1rem;
+    background-color: transparent;
+    border: 1px solid #ebbd65;
+    margin-bottom: .5rem;
+}
+
+.card-scanning .progress-bar {
+    background-color: #f7e4bc;
+    color: #000;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    padding-left: .5rem;
+    padding-right: .5rem;
+}
+
+.card-scanning .progress img {
+    position: absolute;
+    right: .5rem;
+    height: 100%;
+    animation: 1.5s linear infinite spinner-border;
+}
+
+.card-info .card-body {
+    background-color: #f1f2f4;
+    border-radius: .5rem;
+}
+
+.card-danger .card-body {
+    background-color: #ffe2e6;
+    border-radius: .5rem;
+}
+
+.card-danger .card-body a {
+    text-decoration: underline;
+    color: #e54243;
+}
+
+.card-danger .card-body a:hover {
+    color: #be3031;
+}
+
+.question {
+    opacity: .4;
+    cursor: pointer;
+}
+
+.form-switch .form-check-input {
+    width: 2.2em;
+    height: 1.3em;
+    cursor: pointer;
+}
+
+.form-switch .form-check-input:checked {
+    background-color: #00AFF0;
+    border-color: #00AFF0;
+}
+
+.form-switch .form-check-input:focus {
+    outline: 0;
+    box-shadow: none;
+}
+
+.form-switch .form-check-input:not(:checked):focus {
+    background-image: url("data:image/svg+xml,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 8 8%27%3e%3ccircle r=%273%27 fill=%27rgba%280, 0, 0, 0.25%29%27/%3e%3c/svg%3e");
+    border-color: rgba(0,0,0,.25);
+}
+
+.follow-tool-switch span {
+    color: #45d039;
+}
+
+.follow-tool-switch .form-switch .form-check-input:checked {
+    background-color: #45d039;
+    border-color: #45d039;
+}
+
+.custom-select {
+    border: none;
+    padding: 0.2rem 0.5rem;
+    background-color: #eef2f3;
+    border-radius: 0.25rem;
+}
+
+img.spinner {
+    width: 25px;
+    animation: 1.5s linear infinite spinner-border;
+}
