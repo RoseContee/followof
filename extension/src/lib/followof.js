@@ -1,7 +1,7 @@
 import { openPage, getStorage, saveStorage } from './chrome'
 
-const baseUrl = `http://localhost/followof/public`
-//const baseUrl = `https://b4u2k.com/followof/public`
+const baseUrl = `http://localhost/followof`
+//const baseUrl = `https://b4u2k.com/followof`
 export const baseAPIURL = `${baseUrl}/api/v1`
 const site = 'followof'
 

@@ -1,4 +1,5 @@
-const mix = require('laravel-mix');
+const mix = require('laravel-mix')
+const path = require('path')
 
 /*
  |--------------------------------------------------------------------------
@@ -11,7 +12,38 @@ const mix = require('laravel-mix');
  |
  */
 
-mix.js('resources/js/app.js', 'public/js')
+mix.webpackConfig({
+        resolve: {
+            alias: {
+                '@': path.resolve(__dirname, 'resources/js/src'),
+                '@views': path.resolve(__dirname, 'resources/js/views'),
+                '@assets': path.resolve(__dirname, 'resources/assets')
+            }
+        }
+    })
+    .vue()
+    .js('resources/js/app.js', 'public/js')
     .postCss('resources/css/app.css', 'public/css', [
         //
-    ]);
+    ])
+    //.copyDirectory('resources/assets/images', 'public/images')
+
+
+if (mix.inProduction()) {
+    mix.version()
+    mix.webpackConfig({
+        output: {
+            publicPath: '/followof/public/',
+            chunkFilename: 'js/chunks/[name].[chunkhash].js',
+        }
+    })
+} else {
+    mix.webpackConfig({
+        output: {
+            publicPath: '/followof/public/',
+            chunkFilename: 'js/chunks/[name].js',
+        }
+    }).options({
+        //resourceRoot: '/followof/public'
+    })
+}
