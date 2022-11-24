@@ -14,6 +14,7 @@ class CreateSavedCardsTable extends Migration
     public function up()
     {
         Schema::create('saved_cards', function (Blueprint $table) {
+            $table->id();
             $table->bigInteger('user_id');
             $table->string('strip_id');
             $table->string('brand');

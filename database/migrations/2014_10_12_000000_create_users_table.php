@@ -25,6 +25,7 @@ class CreateUsersTable extends Migration
             $table->bigInteger('ref_by')->nullable();
             $table->boolean('active')->default(true);
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

@@ -9,8 +9,6 @@ class SavedCard extends Model
 {
     use HasFactory;
 
-    protected $primaryKey = 'user_id';
-
     protected $fillable = [
         'user_id', 'stripe_id', 'brand', 'brand_icon', 'last4'
     ];

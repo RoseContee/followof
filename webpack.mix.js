@@ -19,13 +19,17 @@ mix.webpackConfig({
                 '@views': path.resolve(__dirname, 'resources/js/views'),
                 '@assets': path.resolve(__dirname, 'resources/assets')
             }
+        },
+        stats: {
+            children: true,
         }
     })
     .vue()
     .js('resources/js/app.js', 'public/js')
-    .postCss('resources/css/app.css', 'public/css', [
+    .sass('resources/scss/app.scss', 'public/css')
+    //.postCss('resources/css/app.css', 'public/css', [
         //
-    ])
+    //])
     //.copyDirectory('resources/assets/images', 'public/images')
 
 

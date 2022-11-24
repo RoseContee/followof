@@ -15,6 +15,7 @@ class CreateProfilesTable extends Migration
     {
         Schema::create('profiles', function (Blueprint $table) {
             $table->bigInteger('user_id')->primary();
+            $table->string('username')->nullable();
             $table->integer('total_followed')->default(0);
             $table->boolean('follow_tool')->default(true);
             $table->boolean('follow_active_subs')->default(true);

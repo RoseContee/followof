@@ -4,82 +4,13 @@ namespace App\Http\Controllers\Extension;
 
 use App\Http\Controllers\Controller;
 use App\Models\Onlyfans;
-use App\Models\Referral;
 use App\Models\Setting;
 use App\Models\Sub;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 
 class V1Controller extends Controller
 {
-    public function login(Request $request) {
-        $rule = [
-            'email'    => ['required', 'email'],
-            'password' => ['required']
-        ];
-        $validator = Validator::make($request->all(), $rule);
-        if ($validator->fails()) {
-            return response()->json([
-                'status' => 'Bad Request',
-                'errors' => $validator->errors()->messages()
-            ], 400);
-        }
-        if (!auth()->attempt($request->only(['email', 'password']))) {
-            $validator->errors()->add('email', 'Credentials do not match.');
-            return response()->json([
-                'status' => 'Unauthorized',
-                'errors' => $validator->errors()->messages()
-            ], 401);
-        }
-        $user = auth()->user();
-        if (!$user['active']) {
-            $validator->errors()->add('email', 'Your account has been deactivated.');
-            return response()->json([
-                'status' => 'Forbidden',
-                'errors' => $validator->errors()->messages()
-            ], 403);
-        }
-        return response()->json([
-            'token' => $user->createToken('extension-'.$request['email'])->plainTextToken
-        ]);
-    }
-
-    public function register(Request $request) {
-        $rule = [
-            'email'    => ['required', 'email', 'unique:users'],
-            'password' => ['required', 'min:6']
-        ];
-        $validator = Validator::make($request->all(), $rule);
-        if ($validator->fails()) {
-            return response()->json([
-                'status' => 'Bad Request',
-                'errors' => $validator->errors()->messages()
-            ], 400);
-        }
-        $today = date('Y-m-d');
-        $ref_by = Referral::where('code', $request['r'])->where('expired_at', '<=', $today)->first();
-        $user = new User();
-        $user['email']    = $request['email'];
-        $user['password'] = bcrypt($request['password']);
-        $user['ref_by']   = $ref_by['user_id'] ?? null;
-        $user['active']   = true;
-        $user->save();
-        $user->profile()->create();
-        do {
-            $ref_code = str_shuffle(Str::random(6).$user['id']);
-        } while (Referral::where('code', $ref_code)->first());
-        $lifetime = Setting::getSetting('referral_lifetime') ?? 30;
-        $user->referral_codes()->create([
-            'code'       => $ref_code,
-            'expired_at' => date('Y-m-d', strtotime("+{$lifetime} days")),
-        ]);
-        return response()->json([
-            'token' => $user->createToken('extension-'.$request['email'])->plainTextToken
-        ], 201);
-    }
-
     private function getScanInterval($setting, $scan_interval_value) {
         $scan_intervals = [];
         $intervals = explode(',', $setting ?? '6 hours,2 days');
@@ -96,8 +27,8 @@ class V1Controller extends Controller
         }
         if (!$scan_interval) $scan_interval = $last_interval;
         return [
-            'scan_intervals' => $scan_intervals,
             'scan_interval'  => $scan_interval,
+            'scan_intervals' => $scan_intervals,
         ];
     }
 
@@ -170,8 +101,8 @@ class V1Controller extends Controller
             'free_expired_at'   => null,
             'fetch_limit'       => intval($setting['fetch_limit'] ?? 10),
             'scan_tool'         => !empty($profile['scan_tool']),
-            'scan_intervals'    => $scan_intervals,
             'scan_interval'     => $scan_interval,
+            'scan_intervals'    => $scan_intervals,
             'total_followed'    => $total_followed,
             'follow_tool'       => !empty($profile['follow_tool']),
             'can_follow'        => ($subscription && (!$subscription['follow_limit'] || $subscription['follow_limit'] > $total_followed))
@@ -206,7 +137,7 @@ class V1Controller extends Controller
         $temp = $this->getScanInterval($setting['scan_intervals'], $request['scan_interval']);
         $scan_interval = $temp['scan_interval'];
         $user = auth()->user();
-        auth()->user()->profile()->updateOrCreate([
+        $user->profile()->updateOrCreate([
             'user_id' => $user['id']
         ], [
             'follow_tool' => !empty($request['follow_tool']),
@@ -267,6 +198,7 @@ class V1Controller extends Controller
         $user->profile()->updateOrCreate([
             'user_id' => $user['id']
         ], [
+            'username' => $username,
             'onlyfans_id' => $onlyfans_id
         ]);
         return response()->json($this->getOnlyfansInfo($onlyfans));

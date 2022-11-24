@@ -2,7 +2,7 @@ export const sleep = delay => new Promise(resolve => setTimeout(() => resolve(),
 
 export const getDateFromTimestamp = time =>  new Date((time = new Date(Number(time))).getFullYear(), time.getMonth(), time.getDate(), 0, 0, 0, 0).getTime()
 
-export const isToday = time => getDateFromTimestamp(time) == getDateFromTimestamp(new Date().getTime())
+export const isToday = time => getDateFromTimestamp(time) === getDateFromTimestamp(new Date().getTime())
 
 export const diffMilliseconds = (from, to) => {
     if (!to) to = new Date().getTime()

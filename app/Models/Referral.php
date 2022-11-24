@@ -10,7 +10,7 @@ class Referral extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 'code', 'expired_at',
+        'user_id', 'code',
     ];
 
     public function user() {

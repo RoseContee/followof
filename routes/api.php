@@ -13,35 +13,76 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+Route::get('faqs', 'IndexController@faqs');
+
+
+/*
+ * User Route
+ */
 Route::group([
     'namespace' => 'User',
+    'prefix' => 'web',
 ], function () {
     Route::group([
-        'middleware' => ['guest:sanctum']
+        'middleware' => ['guest']
     ], function () {
+        Route::post('login'             , 'AuthController@login');
+        Route::post('refresh-token'     , 'AuthController@refreshToken');
+        Route::post('password/forgot'   , 'AuthController@forgot');
+        Route::post('password/reset'    , 'AuthController@reset');
+        Route::post('register'          , 'AuthController@register');
     });
 
     Route::group([
-        'middleware' => ['auth:sanctum']
+        'middleware' => ['auth']
     ], function () {
+        Route::get('me'         , 'HomeController@index');
+        Route::get('dashboard'  , 'HomeController@dashboard');
+        Route::get('subs'       , 'HomeController@subs');
+        Route::post('profile'   , 'HomeController@saveProfile');
+
+        Route::get('settings'   , 'SettingsController@index');
+        Route::put('account'    , 'SettingsController@updateAccount');
+        Route::put('password'   , 'SettingsController@updatePassword');
+        Route::delete('account' , 'SettingsController@closeAccount');
+
+        Route::get('referral'   , 'ReferralController@index');
+        Route::post('referral'  , 'ReferralController@create');
+
+        Route::post('feedback'  , 'FeedbackController@submitFeedback');
     });
 });
 
+/*
+ * Extension Route
+ */
 Route::group([
     'namespace' => 'Extension',
+    'prefix' => 'app',
 ], function() {
+    Route::group([
+    ], function() {
+        Route::group([
+            'middleware' => ['guest'],
+        ], function() {
+            Route::post('login'         , 'AuthController@login');
+            Route::post('refresh-token' , 'AuthController@refreshToken');
+            Route::post('register'      , 'AuthController@register');
+        });
+
+        Route::group([
+            'middleware' => ['auth'],
+        ], function() {
+            Route::post('log'       ,'LogController@saveIntervalLog');
+            Route::post('log/api'   ,'LogController@saveAPILog');
+        });
+    });
+
     Route::group([
         'prefix'    => 'v1',
     ], function() {
         Route::group([
-            'middleware' => ['guest:sanctum'],
-        ], function() {
-            Route::post('login'     , 'V1Controller@login');
-            Route::post('register'  , 'V1Controller@register');
-        });
-
-        Route::group([
-            'middleware' => ['auth:sanctum'],
+            'middleware' => ['auth'],
         ], function() {
             Route::get('me' , 'V1Controller@me');
             Route::post('me', 'V1Controller@saveProfile');
@@ -52,12 +93,5 @@ Route::group([
             Route::put('onlyfans/{id}/scan'             , 'V1Controller@saveOnlyfansScan');
             Route::put('onlyfans/{id}/follow/{sub_id}'  , 'V1Controller@saveOnlyfansFollow');
         });
-    });
-
-    Route::group([
-        'middleware' => ['auth:sanctum'],
-    ], function() {
-        Route::post('log'       ,'LogController@saveIntervalLog');
-        Route::post('log/api'   ,'LogController@saveAPILog');
     });
 });

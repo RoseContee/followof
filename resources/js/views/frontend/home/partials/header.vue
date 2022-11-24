@@ -13,41 +13,34 @@
                     <li class="nav-item me-0 me-sm-4">
                         <a class="nav-link text-dark" href="javascript:void(0)">Contact</a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" v-if="loggedIn">
+                        <router-link class="nav-link text-dark" :to="{name: 'dashboard'}">
+                            My Account
+                        </router-link>
+                    </li>
+                    <li class="nav-item" v-else>
                         <router-link class="nav-link text-dark" :to="{name: 'login'}">
-                            Login <font-awesome-icon icon="arrow-right-from-bracket" />
+                            Login <font-awesome-icon icon="arrow-right-to-bracket" />
                         </router-link>
                     </li>
                 </ul>
             </div>
         </div>
     </nav>
-    <div class="container">
+    <div class="container" v-if="!loggedIn">
         <div class="alert alert-success mt-3">
-            <p><b>You've received a 50% lifetime discount!</b></p>
-            👉<router-link :to="{name: 'register'}">Start your free trial</router-link>
+            <p><b>You've received a 50% LIFETIME DISCOUNT because you got referred by @username</b></p>
+            👉 <router-link :to="{name: 'register'}">Start your free trial</router-link>
             (no credit card required!) to get your discount.
-        </div>
-    </div>
-
-    <router-view />
-
-    <div class="container py-4">
-        <div class="row">
-            <div class="col-12 offset-md-3 col-md-6">
-                <div class="text-center text-muted px-lg-5">
-                    <h6>Contact us</h6>
-                    <p class="small">OfAutoFollower.com is not affiliated with, sponsored by, or endorsed by
-                        OnlyFans.com. OnlyFans® is a registered trademark of Fenix International Limited.</p>
-                </div>
-            </div>
         </div>
     </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed } from 'vue'
+import { useStore } from 'vuex'
 
-const router = useRouter()
+const store = useStore()
+
+const loggedIn = computed(() => !!store.getters.user)
 </script>

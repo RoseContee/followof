@@ -2,7 +2,7 @@ import { openPage, getStorage, saveStorage } from './chrome'
 
 const baseUrl = `http://localhost/followof`
 //const baseUrl = `https://b4u2k.com/followof`
-export const baseAPIURL = `${baseUrl}/api/v1`
+export const baseAPIURL = `${baseUrl}/api/app`
 const site = 'followof'
 
 export const openFollowOF = path => openPage({url: baseUrl + (path || '')})
@@ -48,7 +48,7 @@ const fetchFollowOF = async ({guard, url, method, path, body}) => {
 export const followofSaveLog = async log => {
     return await fetchFollowOF({
         method: 'POST',
-        url: `${baseUrl}/api/log`,
+        path: `/log`,
         body: log
     })
 }
@@ -56,7 +56,7 @@ export const followofSaveLog = async log => {
 export const followofSaveAPILog = async log => {
     return await fetchFollowOF({
         method: 'POST',
-        url: `${baseUrl}/api/log/api`,
+        path: `/log/api`,
         body: log
     })
 }
@@ -82,7 +82,7 @@ export const followofLogin = async body => {
 export const followofProfile = async () => {
     const me = await fetchFollowOF({
         method: 'GET',
-        path: `/me?t=${new Date().getTime()}`
+        path: `/v1/me?t=${new Date().getTime()}`
     })
     me.email && await saveStorage({me: me})
     return me
@@ -91,7 +91,7 @@ export const followofProfile = async () => {
 export const followofSaveProfile = async profile => {
     return await fetchFollowOF({
         method: 'POST',
-        path: `/me`,
+        path: `/v1/me`,
         body: profile
     })
 }
@@ -99,7 +99,7 @@ export const followofSaveProfile = async profile => {
 export const followofAttachOnlyfans = async onlyfans => {
     return await fetchFollowOF({
         method: 'POST',
-        path: `/onlyfans`,
+        path: `/v1/onlyfans`,
         body: onlyfans
     })
 }
@@ -107,7 +107,7 @@ export const followofAttachOnlyfans = async onlyfans => {
 export const followofSaveSubs = async (onlyfans_id, subs) => {
     return await fetchFollowOF({
         method: 'POST',
-        path: `/onlyfans/${onlyfans_id}/subs`,
+        path: `/v1/onlyfans/${onlyfans_id}/subs`,
         body: {
             subs: subs
         }
@@ -117,7 +117,7 @@ export const followofSaveSubs = async (onlyfans_id, subs) => {
 export const followofSaveScan = async onlyfans => {
     return await fetchFollowOF({
         method: 'PUT',
-        path: `/onlyfans/${onlyfans.id}/scan`,
+        path: `/v1/onlyfans/${onlyfans.id}/scan`,
         body: {
             all: onlyfans.all,
             active: onlyfans.active,
@@ -131,7 +131,7 @@ export const followofSaveScan = async onlyfans => {
 export const followofSaveFollow = async follow => {
     return await fetchFollowOF({
         method: 'PUT',
-        path: `/onlyfans/${follow.onlyfans_id}/follow/${follow.id}`,
+        path: `/v1/onlyfans/${follow.onlyfans_id}/follow/${follow.id}`,
         body: {
             active: follow.active,
             followed_at: follow.followed_at

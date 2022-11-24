@@ -17,7 +17,6 @@ class CreateReferralsTable extends Migration
             $table->id();
             $table->bigInteger('user_id');
             $table->string('code', 30)->unique();
-            $table->date('expired_at');
             $table->timestamps();
         });
     }

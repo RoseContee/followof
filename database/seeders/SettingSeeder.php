@@ -21,14 +21,14 @@ class SettingSeeder extends Seeder
             'key' => 'favicon',
             'value' => 'favicon.ico',
         ], [
+            'key' => 'chrome_store',
+            'value' => 'https://chrome.google.com/webstore/category/extensions',
+        ], [
             'key' => 'signinfo_link',
             'value' => 'https://ofautofollower.com/pilot/onlyfans/signinfo.json',
         ], [
             'key' => 'referral_credit',
             'value' => 50, // USD
-        ], [
-            'key' => 'referral_lifetime',
-            'value' => 30, // days
         ], [
             'key' => 'free_period', // Free trial period. if null, will not expire.
             'value' => null, // days

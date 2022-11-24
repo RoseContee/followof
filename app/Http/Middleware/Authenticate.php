@@ -29,8 +29,6 @@ class Authenticate extends Middleware
                 }
                 if (!$request->expectsJson() && !$request->is('api/*')) {
                     $this->auth->logout();
-                } else {
-                    $this->auth->guard($guard)->user()->tokens()->delete();
                 }
             }
         }
@@ -65,6 +63,6 @@ class Authenticate extends Middleware
      */
     protected function redirectTo($request)
     {
-        return route('login');
+        return url('login');
     }
 }

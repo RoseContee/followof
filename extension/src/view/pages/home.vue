@@ -86,7 +86,7 @@
                         </div>
                     </div>
                 </div>
-                <p class="small mt-2 mb-0 text-danger fw-bold">Please do not shut chrome until scanning has finished!</p>                
+                <p class="small mt-2 mb-0 text-danger fw-bold">Please do not shut chrome until scanning has finished!</p>
             </div>
             <div v-else-if="['background-scanning', 'ready', 'following'].includes(status)">
                 <div class="row mb-3">
@@ -133,7 +133,7 @@
                                     No Users Left To Follow
                                 </span>
                                 <span v-else-if="following == 'reached'">
-                                    Reached {{ subscription && 'Suubscription' || 'Free' }} Follow Limit.
+                                    Reached {{ subscription && 'Subscription' || 'Free' }} Follow Limit.
                                     <a href="#" @click="openUpgrade">Please Upgrade</a> To Follow More.
                                 </span>
                                 <span v-else>
@@ -143,7 +143,7 @@
                         </div>
                         <p class="text-muted">
                             Fans followed today:
-                            <span class="text-dark fw-bold">{{ today_followed_number }}</span>
+                            <span class="text-dark fw-bold">{{ today_followed }}</span>
                             <span class="ms-2 question" @click="tooltip = 'follow'">
                                 <font-awesome-icon icon="circle-question" />
                             </span>
@@ -258,7 +258,7 @@ const status = ref('init') //init, scanning, background-scanning, ready, followi
 const progress = ref(0)
 const onlyfans = ref({})
 const number = ref({active: 0, expired: 0, following: 0})
-const scanning = ref(false), following = ref('progress'), today_followed_number = ref(0)
+const scanning = ref(false), following = ref('progress'), today_followed = ref(0)
 const subscription = ref(null), follow_limit = ref(0)
 const follow_tool = ref(true), scan_tool = ref(true), scan_intervals = ref({21600000: "6 hours", 172800000: "2 days"}), scan_interval = ref(172800000)
 const tooltip = ref('')
@@ -338,14 +338,14 @@ const logout = () => {
 const initHome = async me => {
     if (!(onlyfans.value = me.onlyfans)) return
     follow_limit.value = `${me.total_followed}/${me.subscription && me.subscription.follow_limit || me.free_follow_limit}`
-    today_followed_number.value = isToday(me.onlyfans.followed_at)
+    today_followed.value = isToday(me.onlyfans.followed_at)
         && me.onlyfans.followed_active + me.onlyfans.followed_expired
         || 0
     if ((me.subscription && me.subscription.follow_limit && me.total_followed >= me.subscription.follow_limit)
         || (!me.subscription && me.total_followed >= me.free_follow_limit)
     ) {
         following.value = 'reached'
-    } else if (me.daily_max_follow && me.daily_max_follow <= today_followed_number.value) {
+    } else if (me.daily_max_follow && me.daily_max_follow <= today_followed.value) {
         following.value = 'limit'
     } else {
         const {scan, follow} = await getStorage({scan: {fans: []}, follow: {fans: []}})
