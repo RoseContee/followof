@@ -49,15 +49,17 @@ import request from '@/axios/request/user/guest'
 
 const router = useRouter()
 
-const loading = ref(false)
-const email = ref('')
+const loading = ref()
+const email = ref()
 const error_bag = ref(initErrors())
-const sent = ref(false)
+const sent = ref()
 
 const validated = computed(() => !loading.value && email.value)
 
 function initErrors() {
-    return {email: ''}
+    return {
+        email: ''
+    }
 }
 
 const sendRequest = () => {

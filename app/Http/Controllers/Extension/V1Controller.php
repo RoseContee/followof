@@ -11,27 +11,6 @@ use Illuminate\Support\Facades\Validator;
 
 class V1Controller extends Controller
 {
-    private function getScanInterval($setting, $scan_interval_value) {
-        $scan_intervals = [];
-        $intervals = explode(',', $setting ?? '6 hours,2 days');
-        foreach ($intervals as $interval) {
-            $scan_intervals[strtotime($interval, 0) * 1000] = $interval;
-        }
-        ksort($scan_intervals);
-        $scan_interval = $last_interval = 0;
-        foreach ($scan_intervals as $interval => $value) {
-            if ($interval >= $scan_interval_value) {
-                $scan_interval = $interval; break;
-            }
-            $last_interval = $interval;
-        }
-        if (!$scan_interval) $scan_interval = $last_interval;
-        return [
-            'scan_interval'  => $scan_interval,
-            'scan_intervals' => $scan_intervals,
-        ];
-    }
-
     private function getOnlyfansInfo($onlyfans) {
         return [
             'id'                => $onlyfans['onlyfans_id'],
@@ -42,37 +21,31 @@ class V1Controller extends Controller
             'active'            => intval($onlyfans['active']),
             'expired'           => intval($onlyfans['expired']),
             'following'         => intval($onlyfans['following']),
-            'scanned_at'        => $onlyfans['scanned_at'],
+            'scanned_at'        => intval($onlyfans['scanned_at']),
             'followed_active'   => intval($onlyfans['followed_active']),
             'followed_expired'  => intval($onlyfans['followed_expired']),
-            'followed_at'       => $onlyfans['followed_at'],
+            'followed_at'       => intval($onlyfans['followed_at']),
         ];
     }
 
     public function me(Request $request) {
-        $user = auth()->user();
-        $profile = $user->profile()->with(['onlyfans'])->firstOrCreate();
-        $subscription = null;
-        if ($membership = $user['membership']) {
-            $subscription = [
-                'name'          => $membership['name'],
-                'description'   => $membership['description'],
-                'origin_price'  => floatval($membership['origin_price']),
-                'price'         => floatval($membership['price']),
-                'follow_limit'  => $membership['follow_limit'],
-                'expired_at'    => $user['membership_expired_at'],
-            ];
-        }
-
+        $user = auth()->user()->with([
+            'profile', 'profile.onlyfans', 'membership'
+        ])->first();
+        $profile = $user['profile'];
+        $subscription = subscriptionDetails($user);
         $setting = Setting::getSetting([
             'signinfo_link',
             'free_period', 'free_follow_limit', 'fetch_limit', 'scan_intervals',
             'follow_min_interval', 'follow_max_interval',
+        ], [
+            'fetch_limit' => 10, 'free_follow_limit' => 25,
+            'follow_min_interval' => 30000, 'follow_max_interval' => 90000,
         ]);
-        $temp = $this->getScanInterval($setting['scan_intervals'], $profile['scan_interval']);
+        $temp = getScanInterval($setting['scan_intervals'], $profile['scan_interval']);
         $scan_intervals = $temp['scan_intervals'];
         $scan_interval = $temp['scan_interval'];
-        $free_follow_limit = intval($setting['free_follow_limit'] ?? 25);
+        $free_follow_limit = intval($setting['free_follow_limit']);
         $total_followed = intval($profile['total_followed']);
         if (!$subscription && $free_follow_limit < $total_followed) {
             $total_followed = $free_follow_limit;
@@ -99,7 +72,7 @@ class V1Controller extends Controller
             'free_period'       => $setting['free_period'],
             'free_follow_limit' => $free_follow_limit,
             'free_expired_at'   => null,
-            'fetch_limit'       => intval($setting['fetch_limit'] ?? 10),
+            'fetch_limit'       => intval($setting['fetch_limit']),
             'scan_tool'         => !empty($profile['scan_tool']),
             'scan_interval'     => $scan_interval,
             'scan_intervals'    => $scan_intervals,
@@ -112,8 +85,8 @@ class V1Controller extends Controller
             'follow_priority'   => $profile['follow_priority'],
             'daily_max_follow'  => $profile['daily_max_follow'],
             'follow_interval'   => [
-                'min' => intval($setting['follow_min_interval'] ?? 30000),
-                'max' => intval($setting['follow_max_interval'] ?? 90000),
+                'min' => intval($setting['follow_min_interval']),
+                'max' => intval($setting['follow_max_interval']),
             ],
             'onlyfans'  => $onlyfans ? $this->getOnlyfansInfo($onlyfans) : null,
             'active'    => !empty($user['active']),
@@ -134,7 +107,7 @@ class V1Controller extends Controller
             ], 400);
         }
         $setting = Setting::getSetting(['scan_intervals']);
-        $temp = $this->getScanInterval($setting['scan_intervals'], $request['scan_interval']);
+        $temp = getScanInterval($setting['scan_intervals'], $request['scan_interval']);
         $scan_interval = $temp['scan_interval'];
         $user = auth()->user();
         $user->profile()->updateOrCreate([
@@ -198,8 +171,8 @@ class V1Controller extends Controller
         $user->profile()->updateOrCreate([
             'user_id' => $user['id']
         ], [
+            'onlyfans_id' => $onlyfans_id,
             'username' => $username,
-            'onlyfans_id' => $onlyfans_id
         ]);
         return response()->json($this->getOnlyfansInfo($onlyfans));
     }

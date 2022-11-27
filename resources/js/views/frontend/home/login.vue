@@ -53,24 +53,28 @@ import request from '@/axios/request/user/guest'
 const store = useStore()
 const router = useRouter()
 
-const loading = ref(false)
-const email = ref(''), password = ref('')
+const loading = ref()
+const email = ref(), password = ref()
 const error_bag = ref(initErrors())
 const password_type = ref('password')
 
 const validated = computed(() => !loading.value && email.value && password.value)
 
 function initErrors() {
-    return {email: '', password: ''}
+    return {
+        email: '',
+        password: ''
+    }
 }
 
 const login = () => {
     loading.value = true
     request.login({
         email: email.value,
-        password: password.value
+        password: password.value,
+        offer: (store.getters.offer || {}).ref_by
     }).then(response => {
-        store.dispatch('getUser')
+        store.dispatch('fetchUser')
         router.push({name: 'dashboard'})
     }).catch(({ response }) => {
         const bag = initErrors()

@@ -27,7 +27,7 @@ __webpack_require__.r(__webpack_exports__);
     var store = (0,vuex__WEBPACK_IMPORTED_MODULE_2__.useStore)();
     var router = (0,vue_router__WEBPACK_IMPORTED_MODULE_3__.useRouter)();
     (0,vue__WEBPACK_IMPORTED_MODULE_0__.onBeforeMount)(function () {
-      store.dispatch('userLogout');
+      store.dispatch('deleteUser');
       _service_auth__WEBPACK_IMPORTED_MODULE_1__["default"].removeUserToken();
       router.push({
         name: 'login'

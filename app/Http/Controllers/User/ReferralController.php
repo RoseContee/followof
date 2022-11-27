@@ -10,23 +10,36 @@ use Illuminate\Support\Str;
 class ReferralController extends Controller
 {
     public function index() {
-        $user = auth()->user();
+        $user = auth()->user()->with([
+            'profile', 'referral',
+            'withdrawals' => function($query) {
+                $query->pending();
+            }
+        ])->first();
+        $referral = $user['referral'];
         $referral_link = '';
-        if (($referral = $user->referral_codes()->first()) && $referral['code']) {
-            $referral_link = url('/')."?r={$referral['code']}";
+        if ($code = ($referral['code'] ?? null)) {
+            $referral_link = url("/?r={$code}");
         }
         return response()->json([
-            'referral_link' => $referral_link
+            'referral_link' => $referral_link,
+            'clicks'        => $referral['clicks'] ?? 0,
+            'signups'       => $referral['signups'] ?? 0,
+            'upgrades'      => $referral['upgrades'] ?? 0,
+            'balance'       => floatval($user['profile']['referral_balance'] ?? 0),
+            'withdrawal'    => !!count($user['withdrawals']),
         ]);
     }
 
     public function create() {
         $user = auth()->user();
-        do {
-            $ref_code = str_shuffle(Str::random(6).$user['id']);
-        } while (Referral::where('code', $ref_code)->exists());
-        $referral = $user->referral_codes()->create(['code' => $ref_code]);
-        $referral_link = url('/')."?r={$referral['code']}";
+        $referral = $user->referral()->withTrashed()->updateOrCreate([
+            'user_id' => $user['id'],
+        ], [
+            'code' => Referral::generateCode($user['id'])
+        ]);
+        $referral->restore();
+        $referral_link = url("/?r={$referral['code']}");
         return response()->json([
             'referral_link' => $referral_link
         ]);

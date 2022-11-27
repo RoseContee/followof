@@ -1,4 +1,14 @@
 {
     "/js/app.js": "/js/app.js",
-    "/css/app.css": "/css/app.css"
+    "/css/app.css": "/css/app.css",
+    "/favicon.png": "/favicon.png",
+    "/images/video/intro.mov": "/images/video/intro.mov",
+    "/images/cards/amex.svg": "/images/cards/amex.svg",
+    "/images/cards/dinersclub.svg": "/images/cards/dinersclub.svg",
+    "/images/cards/discover.svg": "/images/cards/discover.svg",
+    "/images/cards/jcb.svg": "/images/cards/jcb.svg",
+    "/images/cards/master-card.svg": "/images/cards/master-card.svg",
+    "/images/cards/unionpay.svg": "/images/cards/unionpay.svg",
+    "/images/cards/unknown.svg": "/images/cards/unknown.svg",
+    "/images/cards/visa.svg": "/images/cards/visa.svg"
 }

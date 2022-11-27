@@ -35,5 +35,5 @@ import { useStore } from 'vuex'
 const router = useRouter()
 const store = useStore()
 
-const loggedIn = computed(() => !!store.getters['user'])
+const loggedIn = computed(() => !!store.getters.user)
 </script>

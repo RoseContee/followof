@@ -25,10 +25,11 @@ __webpack_require__.r(__webpack_exports__);
     var expose = _ref.expose;
     expose();
     var store = (0,vuex__WEBPACK_IMPORTED_MODULE_2__.useStore)();
-    var router = (0,vue_router__WEBPACK_IMPORTED_MODULE_3__.useRouter)();
-    var loading = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(false);
-    var email = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(''),
-      password = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)('');
+    var router = (0,vue_router__WEBPACK_IMPORTED_MODULE_3__.useRouter)(),
+      route = (0,vue_router__WEBPACK_IMPORTED_MODULE_3__.useRoute)();
+    var loading = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)();
+    var email = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(),
+      password = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)();
     var error_bag = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(initErrors());
     var password_type = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)('password');
     var validated = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(function () {
@@ -47,9 +48,10 @@ __webpack_require__.r(__webpack_exports__);
       loading.value = true;
       _axios_request_user_guest__WEBPACK_IMPORTED_MODULE_1__["default"].register({
         email: email.value,
-        password: password.value
-      }).then(function (response) {
-        store.dispatch('getUser');
+        password: password.value,
+        offer: (store.getters.offer || {}).ref_by
+      }, route.query).then(function (response) {
+        store.dispatch('fetchUser');
         router.push({
           name: 'dashboard'
         });
@@ -72,6 +74,7 @@ __webpack_require__.r(__webpack_exports__);
     var __returned__ = {
       store: store,
       router: router,
+      route: route,
       loading: loading,
       email: email,
       password: password,
@@ -88,6 +91,9 @@ __webpack_require__.r(__webpack_exports__);
       },
       get useRouter() {
         return vue_router__WEBPACK_IMPORTED_MODULE_3__.useRouter;
+      },
+      get useRoute() {
+        return vue_router__WEBPACK_IMPORTED_MODULE_3__.useRoute;
       },
       get request() {
         return _axios_request_user_guest__WEBPACK_IMPORTED_MODULE_1__["default"];

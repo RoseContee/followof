@@ -19,6 +19,7 @@ class CreateFaqsTable extends Migration
             $table->text('answer')->nullable();
             $table->integer('order')->default(0);
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

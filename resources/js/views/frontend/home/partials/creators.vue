@@ -7,7 +7,7 @@
                         "Built by onlyfans creators, for onlyfans creators - we have used this tool on our own accounts
                         to save time, increase our sub retention and messaging earnings."
                     </h5>
-                    <img :src="$env.root + '/public/images/olivia.png'" alt="Olivia" class="img-fluid">
+                    <img :src="asset(Olivia)" alt="Olivia" class="img-fluid">
                     <h6 class="mt-2">Olivia</h6>
                     <p class="text-muted mb-0">Top 0.02% Onlyfans Creator</p>
                 </div>
@@ -15,3 +15,9 @@
         </div>
     </div>
 </template>
+
+<script setup>
+import Olivia from '@assets/images/olivia.png'
+
+import { asset } from '@/lib/helpers'
+</script>

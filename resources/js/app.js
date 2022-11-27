@@ -13,12 +13,11 @@ import { fab } from '@fortawesome/free-brands-svg-icons'
 library.add(fas, far, fab)
 
 import 'bootstrap'
-import 'bootstrap/dist/css/bootstrap.min.css'
 
 import VueClipboard from 'vue3-clipboard'
 
-let app = createApp(App)
-app.use(router)
+createApp(App)
+    .use(router)
     .use(store)
     .use(VueClipboard, {
         autoSetContainer: true,
@@ -27,8 +26,4 @@ app.use(router)
     .component('font-awesome-icon', FontAwesomeIcon)
     .mount('#app')
 
-import { root } from './config'
-
-app.config.globalProperties.$env = {
-    root: root
-}
+import 'bootstrap/dist/css/bootstrap.min.css'

@@ -2,7 +2,7 @@ import axios from 'axios'
 import router from '../../router'
 import authService from '../../service/auth'
 
-let isRefreshingAccessToken = false, isAlreadyRefreshAttempted = false
+let isRefreshingAccessToken = false
 let requests = []
 
 const onAccessTokenRefreshed = access_token => {
@@ -13,19 +13,15 @@ const addRequestQueue = callback => requests.push(callback)
 
 export default {
     requestInterceptor: config => {
+        const token = authService.adminToken()
+        token && (config.headers['Authorization'] = `Bearer ${token}`)
         const guard = config.headers['guard']
-        if (guard) {
-            const token = authService.adminToken()
-            if (guard === 'guest:admin') {
-            } else if (guard === 'auth:admin') {
-                if (token) {
-                    config.headers['Authorization'] = `Bearer ${token}`
-                } else {
-                    config.cancelToken = new axios.CancelToken(cancel => cancel('Unauthorized'))
-                }
-            }
-            delete config.headers['guard']
+        if (guard === 'guest:admin') {
+            delete config.headers['Authorization']
+        } else if (guard === 'auth:admin' && !token) {
+            config.cancelToken = new axios.CancelToken(cancel => cancel('Unauthorized'))
         }
+        delete config.headers['guard']
         return config
     },
 
@@ -34,21 +30,17 @@ export default {
     },
 
     responseInterceptor: response => {
-        if (response.config.url !== 'refresh-token') {
-            isAlreadyRefreshAttempted = false
-        }
         return response
     },
 
     responseRejectedInterceptor: error => {
         const { config, response } = error
         const originalRequest = config
-        if (response && response.status === 401 && config.url !== 'login') {
-            if (!isAlreadyRefreshAttempted && config.url !== 'refresh-token') {
-                isAlreadyRefreshAttempted = true
+        if ((response || {}).status === 401 && config.url !== 'login') {
+            if (config.url !== 'refresh-token') {
                 if (!isRefreshingAccessToken) {
                     isRefreshingAccessToken = true
-                    authService.adminRefreshToken().then(response => {
+                    authService.refreshAdminToken().then(response => {
                         isRefreshingAccessToken = false
                         onAccessTokenRefreshed(response.data.access_token)
                     })
@@ -61,7 +53,7 @@ export default {
                     })
                 })
             }
-            isRefreshingAccessToken = isAlreadyRefreshAttempted = false
+            isRefreshingAccessToken = false
             requests = []
             authService.removeAdminToken()
             router.push({name: 'admin.logout'})

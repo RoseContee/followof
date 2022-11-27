@@ -3,13 +3,19 @@
 
     <p>Do you have a question or feature suggestion? Get in touch!</p>
 
-    <div class="alert alert-success alert-dismissible" v-if="submitted">
+    <div class="alert alert-success alert-dismissible message" v-if="submitted">
         You feedback has been submitted.
-        <button type="button" class="btn-close" data-bs-dismiss="alert"
-                @click="submitted = false"></button>
+        <button type="button" class="btn-close" @click="submitted = false"></button>
     </div>
-    <textarea class="form-control custom-control" rows="10"
-              v-model="message"></textarea>
+    <div class="alert alert-danger alert-dismissible message" v-if="error_message">
+        {{ error_message }}
+        <button type="button" class="btn-close" @click="error_message = ''"></button>
+    </div>
+    <div class="form-sticky">
+        <textarea class="form-control custom-control" rows="10"
+                  v-model="message" @input="validateMessage"></textarea>
+        <label class="form-label">{{ message.length }} / 2000</label>
+    </div>
     <label class="text-danger small">{{ error_bag.message }}</label>
 
     <input type="file" id="file" class="d-none"
@@ -36,19 +42,28 @@ import LoadingView from '../../partials/loading'
 import { ref, computed } from 'vue'
 import request from '@/axios/request/user/auth'
 
-const loading = ref(false)
-const message = ref(''), selected_file = ref('')
-const submitted = ref(false)
+const loading = ref()
+const submitted = ref()
+const error_message = ref()
+const message = ref(''), selected_file = ref()
 let attach = null
 const error_bag = ref(initErrors())
 
-const validated = computed(() => !!message.value)
+const validated = computed(() => {
+    return !loading.value && !submitted.value
+        && message.value && message.value.length <= 2000
+})
 
 function initErrors() {
     return {
         message: '',
         attach: '',
     }
+}
+
+const validateMessage = () => {
+    if (message.value.length > 2000) error_bag.messgae = 'The message must not be greater than 2000 characters.'
+    else error_bag.message = ''
 }
 
 const selectFiles = (e) => {
@@ -76,10 +91,14 @@ const submit = () => {
         message.value = selected_file.value = ''
         attach = null
     }).catch(({ response }) => {
-        if (response && response.data) {
-            const bag = initErrors(), errors = response.data.errors
-            for (const field in errors) bag[field] = errors[field][0]
-            error_bag.value = bag
+        if (response) {
+            if (response.data.errors) {
+                const bag = initErrors(), errors = response.data.errors
+                for (const field in errors) bag[field] = errors[field][0]
+                error_bag.value = bag
+            } else if (response.data.message) {
+                error_message.value = response.data.message
+            }
         }
     }).finally(() => loading.value = false)
 }

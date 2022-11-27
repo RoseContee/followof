@@ -25,7 +25,7 @@ __webpack_require__.r(__webpack_exports__);
     var router = (0,vue_router__WEBPACK_IMPORTED_MODULE_1__.useRouter)();
     var store = (0,vuex__WEBPACK_IMPORTED_MODULE_2__.useStore)();
     var loggedIn = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(function () {
-      return !!store.getters['user'];
+      return !!store.getters.user;
     });
     var __returned__ = {
       router: router,

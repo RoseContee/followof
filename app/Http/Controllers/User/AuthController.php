@@ -12,14 +12,6 @@ use Tymon\JWTAuth\Facades\JWTAuth;
 
 class AuthController extends Controller
 {
-    protected function tokenInfo($token) {
-        return [
-            'access_token' => $token,
-            'token_type'   => 'Bearer',
-            'expires_in'   => auth()->factory()->getTTL() * 60,
-        ];
-    }
-
     public function login(Request $request) {
         $rule = [
             'email'    => ['required', 'email'],
@@ -41,13 +33,22 @@ class AuthController extends Controller
         }
         $user = auth()->user();
         if (!$user['active']) {
+            auth()->logout();
             $validator->errors()->add('email', 'Your account has been deactivated.');
             return response()->json([
                 'status' => 'Forbidden',
                 'errors' => $validator->errors()->messages()
             ], 403);
         }
-        return response()->json($this->tokenInfo($token));
+        if (!$user['membership_id']
+            && ($referral_id = $request['offer'])
+            && Referral::find($referral_id)
+            && $user['referral_id'] != $referral_id
+        ) {
+            $user['referral_id'] = $referral_id;
+            $user->save();
+        }
+        return response()->json(accessTokenInfo($token));
     }
 
     public function refreshToken(Request $request) {
@@ -59,7 +60,7 @@ class AuthController extends Controller
                 'message' => $exception->getMessage()
             ], 401);
         }
-        return response()->json($this->tokenInfo($token));
+        return response()->json(accessTokenInfo($token));
     }
 
     public function forgot(Request $request) {
@@ -80,19 +81,21 @@ class AuthController extends Controller
                 'errors' => $validator->errors()->messages()
             ], 400);
         }
-        $ref_by = Referral::where('code', $request['r'])->first();
+        if (($referral_id = $request['offer']) && ($referral = Referral::find($referral_id))) {
+            $referral['signups'] = $referral['signups'] + 1;
+            $referral->save();
+        }
         $user = User::create([
             'email' => $request['email'],
             'password' => bcrypt($request['password']),
-            'ref_by' => $ref_by['user_id'] ?? null,
+            'referral_id' => $referral['id'] ?? null,
             'active' => true,
         ]);
         $user->profile()->create();
-        do {
-            $ref_code = str_shuffle(Str::random(6).$user['id']);
-        } while (Referral::where('code', $ref_code)->exists());
-        $user->referral_codes()->create(['code' => $ref_code]);
+        $user->referral()->create([
+            'code' => Referral::generateCode($user['id'])
+        ]);
         $token = auth()->attempt($request->only(['email', 'password']));
-        return response()->json($this->tokenInfo($token));
+        return response()->json(accessTokenInfo($token));
     }
 }

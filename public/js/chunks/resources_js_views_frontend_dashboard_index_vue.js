@@ -13,8 +13,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
 /* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
-/* harmony import */ var _lib_utils__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/lib/utils */ "./resources/js/src/lib/utils.js");
+/* harmony import */ var vue_router__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! vue-router */ "./node_modules/vue-router/dist/vue-router.mjs");
+/* harmony import */ var _lib_helpers__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @/lib/helpers */ "./resources/js/src/lib/helpers.js");
 /* harmony import */ var _axios_request_user_auth__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @/axios/request/user/auth */ "./resources/js/src/axios/request/user/auth.js");
+
 
 
 
@@ -25,16 +27,29 @@ __webpack_require__.r(__webpack_exports__);
     var expose = _ref.expose;
     expose();
     var store = (0,vuex__WEBPACK_IMPORTED_MODULE_3__.useStore)();
-    var installed = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(true);
-    var username = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)('');
+    var router = (0,vue_router__WEBPACK_IMPORTED_MODULE_4__.useRouter)();
+    var me = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(function () {
+      return store.getters.user;
+    });
+    var username = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)();
     var active_followers = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)('-'),
       expired_followers = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)('-'),
       following = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)('-');
-    var chrome_store = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)('');
-    var subscription = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(null),
-      follow_limit = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)('-');
+    var installed = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)();
+    var chrome_store = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(function () {
+      return store.getters.setting('chrome_store');
+    });
+    var subscription = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(function () {
+      return me && me.value.subscription;
+    });
+    var total_followed = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(0);
+    var follow_limit_info = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(function () {
+      var follow_limit = subscription.value && subscription.value.follow_limit || store.getters.setting('free_follow_limit');
+      var total_followed = Math.min(total_followed.value, follow_limit);
+      return "".concat(total_followed, "/").concat(follow_limit, " Limit");
+    });
     var today_followed = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(0),
-      hit_daily_limit = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(false);
+      hit_daily_limit = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)();
     var follow_tool = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(true);
     var follow_active_subs = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(true),
       follow_expired_subs = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(true),
@@ -49,19 +64,12 @@ __webpack_require__.r(__webpack_exports__);
     var subs = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)([]);
     var error_bag = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(initErrors());
     (0,vue__WEBPACK_IMPORTED_MODULE_0__.onMounted)(function () {
-      var me = store.getters['user'];
-      if (me) {
-        username.value = me.username;
-        subscription.value = me.subscription;
-      }
       _axios_request_user_auth__WEBPACK_IMPORTED_MODULE_2__["default"].dashboard().then(function (_ref2) {
         var data = _ref2.data;
         username.value = data.username;
         active_followers.value = data.active_followers;
         expired_followers.value = data.expired_followers;
         following.value = data.following;
-        chrome_store.value = data.chrome_store;
-        subscription.value = data.subscription;
         follow_tool.value = data.follow_tool;
         follow_active_subs.value = data.follow_active_subs;
         follow_expired_subs.value = data.follow_expired_subs;
@@ -71,11 +79,13 @@ __webpack_require__.r(__webpack_exports__);
         scan_interval.value = data.scan_interval;
         scan_intervals.value = data.scan_intervals;
         scanned_at.value = data.scanned_at;
+        installed.value = data.installed;
+        total_followed.value = data.total_followed;
         today_followed.value = data.followed_active + data.followed_expired;
         hit_daily_limit.value = daily_max_follow.value && daily_max_follow.value <= today_followed.value;
-        var free_follow_limit = data.free_follow_limit;
-        var total_followed = data.total_followed;
-        follow_limit.value = "".concat(total_followed, "/").concat(subscription.value && subscription.value.follow_limit || free_follow_limit, " Limit");
+        store.commit('UPDATE_USER', {
+          username: username.value
+        });
       });
       _axios_request_user_auth__WEBPACK_IMPORTED_MODULE_2__["default"].subs().then(function (_ref3) {
         var data = _ref3.data;
@@ -122,14 +132,17 @@ __webpack_require__.r(__webpack_exports__);
     };
     var __returned__ = {
       store: store,
-      installed: installed,
+      router: router,
+      me: me,
       username: username,
       active_followers: active_followers,
       expired_followers: expired_followers,
       following: following,
+      installed: installed,
       chrome_store: chrome_store,
       subscription: subscription,
-      follow_limit: follow_limit,
+      total_followed: total_followed,
+      follow_limit_info: follow_limit_info,
       today_followed: today_followed,
       hit_daily_limit: hit_daily_limit,
       follow_tool: follow_tool,
@@ -147,15 +160,19 @@ __webpack_require__.r(__webpack_exports__);
       validateDailyMaxFollow: validateDailyMaxFollow,
       saveChange: saveChange,
       ref: vue__WEBPACK_IMPORTED_MODULE_0__.ref,
+      computed: vue__WEBPACK_IMPORTED_MODULE_0__.computed,
       onMounted: vue__WEBPACK_IMPORTED_MODULE_0__.onMounted,
       get useStore() {
         return vuex__WEBPACK_IMPORTED_MODULE_3__.useStore;
       },
+      get useRouter() {
+        return vue_router__WEBPACK_IMPORTED_MODULE_4__.useRouter;
+      },
       get formattedNumber() {
-        return _lib_utils__WEBPACK_IMPORTED_MODULE_1__.formattedNumber;
+        return _lib_helpers__WEBPACK_IMPORTED_MODULE_1__.formattedNumber;
       },
       get getUTCDate() {
-        return _lib_utils__WEBPACK_IMPORTED_MODULE_1__.getUTCDate;
+        return _lib_helpers__WEBPACK_IMPORTED_MODULE_1__.getUTCDate;
       },
       get request() {
         return _axios_request_user_auth__WEBPACK_IMPORTED_MODULE_2__["default"];
@@ -214,13 +231,14 @@ var _hoisted_11 = {
   key: 1
 };
 var _hoisted_12 = {
-  key: 0
+  key: 0,
+  "class": "text-primary fw-bold"
 };
 var _hoisted_13 = {
-  "class": "fw-bold text-danger"
+  key: 1
 };
 var _hoisted_14 = {
-  "class": "btn btn-primary"
+  "class": "fw-bold text-danger"
 };
 var _hoisted_15 = {
   "class": "fw-bold"
@@ -373,14 +391,22 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "far fa-circle-user"
-  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h3", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.username && $setup.username + "'s" || '') + " Dashboard", 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Active Followers: " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.formattedNumber($setup.active_followers)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_5, "Expired Followers: " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.formattedNumber($setup.expired_followers)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_6, "Following: " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.formattedNumber($setup.following)), 1 /* TEXT */)])])]), !$setup.installed ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_7, [_hoisted_8, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, [$setup.chrome_store ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("a", {
+  })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h3", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.username && "".concat($setup.username, "'s") || 'My') + " Dashboard", 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Active Followers: " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.formattedNumber($setup.active_followers)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_5, "Expired Followers: " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.formattedNumber($setup.expired_followers)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_6, "Following: " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.formattedNumber($setup.following)), 1 /* TEXT */)])])]), !$setup.installed ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_7, [_hoisted_8, (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, [$setup.chrome_store ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("a", {
     key: 0,
     href: $setup.chrome_store,
-    "class": "btn btn-primary"
-  }, "INSTALL EXTENSION", 8 /* PROPS */, _hoisted_9)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_10])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_11, [!$setup.subscription || $setup.subscription.follow_limit ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Fans followed: "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_13, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.follow_limit), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", _hoisted_14, "UPGRADE " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(!$setup.subscription && 'TO UNLIMITED FOLLOWS' || 'PLAN'), 1 /* TEXT */)])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Fans followed today: "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.today_followed) + ". ", 1 /* TEXT */), $setup.hit_daily_limit ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_16, "Hit Daily Limit")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_18, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Follow tool: "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    "class": "btn btn-primary",
+    target: "_blank"
+  }, "INSTALL EXTENSION", 8 /* PROPS */, _hoisted_9)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _hoisted_10])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_11, [$setup.subscription ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_12, " Subscription expires in " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.getUTCDate($setup.subscription.expired_at)) + ". ", 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), !$setup.subscription || $setup.subscription.follow_limit ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Fans followed: "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_14, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.follow_limit_info), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    "class": "btn btn-primary",
+    onClick: _cache[0] || (_cache[0] = function ($event) {
+      return $setup.router.push({
+        name: 'upgrade'
+      });
+    })
+  }, " UPGRADE " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(!$setup.subscription && 'TO UNLIMITED FOLLOWS' || 'PLAN'), 1 /* TEXT */)])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Fans followed today: "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.today_followed) + ". ", 1 /* TEXT */), $setup.hit_daily_limit ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_16, "Hit Daily Limit")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_18, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Follow tool: "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "checkbox",
     "class": "form-check-input",
-    "onUpdate:modelValue": _cache[0] || (_cache[0] = function ($event) {
+    "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
       return $setup.follow_tool = $event;
     }),
     onChange: $setup.saveChange
@@ -395,7 +421,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.follow_active_subs && 'On' || 'Off'), 3 /* TEXT, CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_23, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "checkbox",
     "class": "form-check-input",
-    "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
+    "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
       return $setup.follow_active_subs = $event;
     }),
     onChange: $setup.saveChange
@@ -406,7 +432,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.follow_expired_subs && 'On' || 'Off'), 3 /* TEXT, CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_25, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "checkbox",
     "class": "form-check-input",
-    "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
+    "onUpdate:modelValue": _cache[3] || (_cache[3] = function ($event) {
       return $setup.follow_expired_subs = $event;
     }),
     onChange: $setup.saveChange
@@ -415,10 +441,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     style: {
       "width": "100px"
     },
-    "onUpdate:modelValue": _cache[3] || (_cache[3] = function ($event) {
+    "onUpdate:modelValue": _cache[4] || (_cache[4] = function ($event) {
       return $setup.follow_priority = $event;
     }),
-    onChange: _cache[4] || (_cache[4] = function ($event) {
+    onChange: _cache[5] || (_cache[5] = function ($event) {
       return $setup.saveChange(), $setup.error_bag.follow_priority = '';
     })
   }, _hoisted_30, 544 /* HYDRATE_EVENTS, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $setup.follow_priority]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_31, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.error_bag.follow_priority), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_32, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_33, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Maximum fans to follow a day "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
@@ -429,7 +455,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     style: {
       "width": "100px"
     },
-    "onUpdate:modelValue": _cache[5] || (_cache[5] = function ($event) {
+    "onUpdate:modelValue": _cache[6] || (_cache[6] = function ($event) {
       return $setup.daily_max_follow = $event;
     }),
     onChange: $setup.saveChange,
@@ -441,7 +467,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.scan_tool ? 'On' : 'Off'), 3 /* TEXT, CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_38, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "checkbox",
     "class": "form-check-input",
-    "onUpdate:modelValue": _cache[6] || (_cache[6] = function ($event) {
+    "onUpdate:modelValue": _cache[7] || (_cache[7] = function ($event) {
       return $setup.scan_tool = $event;
     }),
     onChange: $setup.saveChange
@@ -450,10 +476,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     style: {
       "width": "100px"
     },
-    "onUpdate:modelValue": _cache[7] || (_cache[7] = function ($event) {
+    "onUpdate:modelValue": _cache[8] || (_cache[8] = function ($event) {
       return $setup.scan_interval = $event;
     }),
-    onChange: _cache[8] || (_cache[8] = function ($event) {
+    onChange: _cache[9] || (_cache[9] = function ($event) {
       return $setup.saveChange(), $setup.error_bag.scan_interval = '';
     })
   }, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($setup.scan_intervals, function (value, key) {
@@ -469,63 +495,6 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }, _hoisted_65);
   }), 128 /* KEYED_FRAGMENT */))])])])], 64 /* STABLE_FRAGMENT */);
 }
-
-/***/ }),
-
-/***/ "./resources/js/src/lib/utils.js":
-/*!***************************************!*\
-  !*** ./resources/js/src/lib/utils.js ***!
-  \***************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "formattedNumber": () => (/* binding */ formattedNumber),
-/* harmony export */   "getUTCDate": () => (/* binding */ getUTCDate)
-/* harmony export */ });
-var formattedNumber = function formattedNumber(number) {
-  if (!Number(number)) return number;
-  if (number < 1e4) {
-    return new Intl.NumberFormat().format(number);
-  } else if (number < 1e6) {
-    number = Math.round(number / 1e2) / 10;
-    return new Intl.NumberFormat().format(number) + 'K';
-  } else if (number < 1e9) {
-    number = Math.round(number / 1e5) / 10;
-    return new Intl.NumberFormat().format(number) + 'M';
-  }
-  return '1000M+';
-};
-var getUTCDate = function getUTCDate(time) {
-  if (!time || !Number(time)) return '-';
-  time = new Date(Number(time));
-  var week = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  var month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  var date = time.getUTCDate() + '';
-  switch (date.slice(-1)) {
-    case 1:
-      date += 'st';
-      break;
-    case 2:
-      date += 'nd';
-      break;
-    case 3:
-      date += 'rd';
-      break;
-    default:
-      date += 'th';
-  }
-  var hour = time.getUTCHours(),
-    l;
-  if (hour < 12) {
-    hour++, l = 'AM';
-  } else {
-    hour -= 11, l = 'PM';
-  }
-  hour = ('0' + hour).slice(-2);
-  var minute = ('0' + time.getUTCMinutes()).slice(-2);
-  return "".concat(week[time.getUTCDay()], ", ").concat(date, " ").concat(month[time.getUTCMonth()], ", ").concat(hour, ":").concat(minute).concat(l);
-};
 
 /***/ }),
 

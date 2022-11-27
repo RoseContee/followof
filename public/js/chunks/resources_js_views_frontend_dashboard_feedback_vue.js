@@ -22,14 +22,15 @@ __webpack_require__.r(__webpack_exports__);
   setup: function setup(__props, _ref) {
     var expose = _ref.expose;
     expose();
-    var loading = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(false);
+    var loading = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)();
+    var submitted = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)();
+    var error_message = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)();
     var message = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(''),
-      selected_file = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)('');
-    var submitted = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(false);
+      selected_file = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)();
     var attach = null;
     var error_bag = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(initErrors());
     var validated = (0,vue__WEBPACK_IMPORTED_MODULE_1__.computed)(function () {
-      return !!message.value;
+      return !loading.value && !submitted.value && message.value && message.value.length <= 2000;
     });
     function initErrors() {
       return {
@@ -37,6 +38,9 @@ __webpack_require__.r(__webpack_exports__);
         attach: ''
       };
     }
+    var validateMessage = function validateMessage() {
+      if (message.value.length > 2000) error_bag.messgae = 'The message must not be greater than 2000 characters.';else error_bag.message = '';
+    };
     var selectFiles = function selectFiles(e) {
       attach = e.target.files.length ? e.target.files[0] : null;
       if (attach) {
@@ -61,13 +65,17 @@ __webpack_require__.r(__webpack_exports__);
         attach = null;
       })["catch"](function (_ref2) {
         var response = _ref2.response;
-        if (response && response.data) {
-          var bag = initErrors(),
-            errors = response.data.errors;
-          for (var field in errors) {
-            bag[field] = errors[field][0];
+        if (response) {
+          if (response.data.errors) {
+            var bag = initErrors(),
+              errors = response.data.errors;
+            for (var field in errors) {
+              bag[field] = errors[field][0];
+            }
+            error_bag.value = bag;
+          } else if (response.data.message) {
+            error_message.value = response.data.message;
           }
-          error_bag.value = bag;
         }
       })["finally"](function () {
         return loading.value = false;
@@ -75,9 +83,10 @@ __webpack_require__.r(__webpack_exports__);
     };
     var __returned__ = {
       loading: loading,
+      submitted: submitted,
+      error_message: error_message,
       message: message,
       selected_file: selected_file,
-      submitted: submitted,
       get attach() {
         return attach;
       },
@@ -87,6 +96,7 @@ __webpack_require__.r(__webpack_exports__);
       error_bag: error_bag,
       validated: validated,
       initErrors: initErrors,
+      validateMessage: validateMessage,
       selectFiles: selectFiles,
       openFileDialog: openFileDialog,
       submit: submit,
@@ -127,49 +137,65 @@ var _hoisted_1 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementV
 var _hoisted_2 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", null, "Do you have a question or feature suggestion? Get in touch!", -1 /* HOISTED */);
 var _hoisted_3 = {
   key: 0,
-  "class": "alert alert-success alert-dismissible"
+  "class": "alert alert-success alert-dismissible message"
 };
 var _hoisted_4 = {
-  "class": "text-danger small"
+  key: 1,
+  "class": "alert alert-danger alert-dismissible message"
 };
 var _hoisted_5 = {
-  "class": "d-flex justify-content-between mt-3"
+  "class": "form-sticky"
 };
-var _hoisted_6 = ["disabled"];
+var _hoisted_6 = {
+  "class": "form-label"
+};
 var _hoisted_7 = {
-  "class": "fst-italic mt-2 mb-0"
+  "class": "text-danger small"
 };
 var _hoisted_8 = {
+  "class": "d-flex justify-content-between mt-3"
+};
+var _hoisted_9 = ["disabled"];
+var _hoisted_10 = {
+  "class": "fst-italic mt-2 mb-0"
+};
+var _hoisted_11 = {
   "class": "text-danger small"
 };
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [_hoisted_1, _hoisted_2, $setup.submitted ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" You feedback has been submitted. "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     "class": "btn-close",
-    "data-bs-dismiss": "alert",
     onClick: _cache[0] || (_cache[0] = function ($event) {
       return $setup.submitted = false;
     })
-  })])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("textarea", {
+  })])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $setup.error_message ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.error_message) + " ", 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "button",
+    "class": "btn-close",
+    onClick: _cache[1] || (_cache[1] = function ($event) {
+      return $setup.error_message = '';
+    })
+  })])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("textarea", {
     "class": "form-control custom-control",
     rows: "10",
-    "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
+    "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
       return $setup.message = $event;
-    })
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $setup.message]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.error_bag.message), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }),
+    onInput: $setup.validateMessage
+  }, null, 544 /* HYDRATE_EVENTS, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $setup.message]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_6, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.message.length) + " / 2000", 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_7, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.error_bag.message), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "file",
     id: "file",
     "class": "d-none",
     onChange: $setup.selectFiles
-  }, null, 32 /* HYDRATE_EVENTS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, null, 32 /* HYDRATE_EVENTS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     "class": "btn btn-default",
     onClick: $setup.openFileDialog
   }, " Attach File "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     "class": "btn btn-primary",
     disabled: !$setup.validated,
     onClick: $setup.submit
-  }, " Send ", 8 /* PROPS */, _hoisted_6)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_7, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.selected_file), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_8, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.error_bag.attach), 1 /* TEXT */), $setup.loading ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)($setup["LoadingView"], {
-    key: 1
+  }, " Send ", 8 /* PROPS */, _hoisted_9)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_10, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.selected_file), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_11, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($setup.error_bag.attach), 1 /* TEXT */), $setup.loading ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)($setup["LoadingView"], {
+    key: 2
   })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
 }
 

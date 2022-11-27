@@ -27,10 +27,12 @@ mix.webpackConfig({
     .vue()
     .js('resources/js/app.js', 'public/js')
     .sass('resources/scss/app.scss', 'public/css')
+    .copy('resources/assets/favicon.png', 'public')
+    .copy('resources/assets/images/video/intro.mov', 'public/images/video/intro.mov')
+    .copyDirectory('resources/assets/images/cards', 'public/images/cards')
     //.postCss('resources/css/app.css', 'public/css', [
         //
     //])
-    //.copyDirectory('resources/assets/images', 'public/images')
 
 
 if (mix.inProduction()) {

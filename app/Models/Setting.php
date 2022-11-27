@@ -28,7 +28,7 @@ class Setting extends Model
             case 'array':
                 $settings = self::whereIn('key', $keys)->pluck('value', 'key');
                 foreach ($keys as $key) {
-                    $setting[$key] = $settings[$key] ?? null;
+                    $setting[$key] = $settings[$key] ?? ($default[$key] ?? null);
                 }
                 break;
             default :

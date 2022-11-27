@@ -6,9 +6,10 @@
             from experimenting and speaking to many creators on how to maximise
             income using this tool.</p>
         <p><b>Tips are only available to upgraded members</b></p>
-        <p class="mb-0" v-if="!me || !me.subscription">
-            👉 <a href="javascript:void(0)">Upgrade Now</a> (with 50% lifetime discount!)
-        </p>
+        <div v-if="!subscription">
+            <p class="mb-1" v-if="offer">{{ offer }}</p>
+            👉 <router-link :to="{name: 'upgrade'}">Upgrade Now</router-link>
+        </div>
     </div>
     <h3 class="mt-5 mb-4">F&Q</h3>
     <div class="faq-item border-top" v-for="(faq, index) in faqs">
@@ -30,6 +31,11 @@ import { useStore } from 'vuex'
 
 const store = useStore()
 
-const me = computed(() => store.getters.user)
+const subscription = computed(() => (store.getters.user || {}).subscription)
+const offer = computed(() => {
+    return (store.getters.offer || {}).message
+        || (store.getters.user || {}).offer
+        || store.getters.setting('offer')
+})
 const faqs = computed(() => store.getters.faqs)
 </script>

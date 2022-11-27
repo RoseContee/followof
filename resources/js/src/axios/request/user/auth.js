@@ -29,6 +29,10 @@ class Auth {
         return this.axios.post('profile', payload)
     }
 
+    settings() {
+        return this.axios.get('settings')
+    }
+
     updateAccount(payload) {
         return this.axios.put('account', payload)
     }
@@ -41,6 +45,18 @@ class Auth {
         return this.axios.delete('account')
     }
 
+    addBank(payload) {
+        return this.axios.post('bank', payload)
+    }
+
+    updateBank(payload) {
+        return this.axios.put('bank', payload)
+    }
+
+    deleteBank() {
+        return this.axios.delete('bank')
+    }
+
     referral() {
         return this.axios.get('referral')
     }
@@ -49,12 +65,20 @@ class Auth {
         return this.axios.post('referral')
     }
 
+    requestWithdraw(payload) {
+        return this.axios.post('withdraw', payload)
+    }
+
     feedback(payload) {
-        return this.axios.post('feedback', payload, {
-            headers: {
-                'Content-Type': 'multipart/form-data'
-            }
-        })
+        return this.axios.post('feedback', payload)
+    }
+
+    prerequisiteUpgrade () {
+        return this.axios.get('upgrade')
+    }
+
+    removeCard(payload) {
+        return this.axios.delete('card', payload)
     }
 }
 export default new Auth()

@@ -25,10 +25,10 @@ __webpack_require__.r(__webpack_exports__);
     var expose = _ref.expose;
     expose();
     var router = (0,vue_router__WEBPACK_IMPORTED_MODULE_3__.useRouter)();
-    var loading = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(false);
-    var email = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)('');
+    var loading = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)();
+    var email = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)();
     var error_bag = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(initErrors());
-    var sent = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(false);
+    var sent = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)();
     var validated = (0,vue__WEBPACK_IMPORTED_MODULE_1__.computed)(function () {
       return !loading.value && email.value;
     });

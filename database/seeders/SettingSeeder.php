@@ -27,6 +27,9 @@ class SettingSeeder extends Seeder
             'key' => 'signinfo_link',
             'value' => 'https://ofautofollower.com/pilot/onlyfans/signinfo.json',
         ], [
+            'key' => 'referral_discount',
+            'value' => 50, // % percent
+        ], [
             'key' => 'referral_credit',
             'value' => 50, // USD
         ], [

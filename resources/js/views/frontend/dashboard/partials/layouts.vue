@@ -3,37 +3,42 @@
         <aside class="sidebar" :class="{'collapsed': toggleSidebar}">
             <div class="sidebar-content">
                 <a href="javascript:void(0)" class="sidebar-brand">
-                    <img :src="$env.root + '/public/images/logo1.png'" alt="Logo" class="rounded-pill">
+                    <img :src="asset(Logo)" alt="Logo" class="rounded-pill">
                     <b>Follow</b>OF
                 </a>
                 <nav class="navbar">
                     <ul class="navbar-nav">
                         <li class="nav-item">
-                            <router-link class="nav-link active" :to="{name: 'dashboard'}">
+                            <router-link class="nav-link" :class="{'active': route.name === 'dashboard'}"
+                                         :to="{name: 'dashboard'}">
                                 <font-awesome-icon icon="house-user" class="nav-icon" />
                                 Dashboard
                             </router-link>
                         </li>
                         <li class="nav-item">
-                            <router-link class="nav-link" :to="{name: 'faq'}">
+                            <router-link class="nav-link" :class="{'active': route.name === 'faq'}"
+                                         :to="{name: 'faq'}">
                                 <font-awesome-icon icon="circle-question" class="nav-icon" />
                                 Tips and FAQ
                             </router-link>
                         </li>
                         <li class="nav-item">
-                            <router-link class="nav-link" :to="{name: 'settings'}">
+                            <router-link class="nav-link" :class="{'active': route.name === 'settings'}"
+                                         :to="{name: 'settings'}">
                                 <font-awesome-icon icon="gear" class="nav-icon" />
                                 Settings
                             </router-link>
                         </li>
                         <li class="nav-item">
-                            <router-link class="nav-link" :to="{name: 'referral'}">
+                            <router-link class="nav-link" :class="{'active': route.name === 'referral'}"
+                                         :to="{name: 'referral'}">
                                 <font-awesome-icon icon="sack-dollar" class="nav-icon" />
                                 Referral
                             </router-link>
                         </li>
                         <li class="nav-item">
-                            <router-link class="nav-link" :to="{name: 'feedback'}">
+                            <router-link class="nav-link" :class="{'active': route.name === 'feedback'}"
+                                         :to="{name: 'feedback'}">
                                 <font-awesome-icon icon="comment" class="nav-icon" />
                                 Feedback
                             </router-link>
@@ -49,7 +54,7 @@
             </div>
         </aside>
         <div class="main-content">
-            <a class="sidebar-toggle" @click="toggleSidebar = !!toggleSidebar">
+            <a class="sidebar-toggle" @click="toggleSidebar = !toggleSidebar">
                 <i class="hamburger align-self-center"></i>
             </a>
             <main class="content">
@@ -62,10 +67,13 @@
 </template>
 
 <script setup>
+import Logo from '@assets/images/logo/logo1.png'
+
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { asset } from '@/lib/helpers'
 
-const router = useRouter()
+const route = useRoute(), router = useRouter()
 
-const toggleSidebar = ref(false)
+const toggleSidebar = ref()
 </script>

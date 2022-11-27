@@ -17,12 +17,14 @@ class CreateMembershipsTable extends Migration
             $table->id();
             $table->string('name')->unique();
             $table->text('description')->nullable();
-            $table->decimal('origin_price')->nullable();
             $table->decimal('price');
             $table->tinyInteger('period');
             $table->enum('unit', ['month', 'year'])->default('month');
             $table->integer('follow_limit')->nullable();
+            $table->integer('order')->default(0);
+            $table->boolean('default')->default(false);
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

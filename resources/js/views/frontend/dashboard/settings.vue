@@ -2,71 +2,131 @@
     <h3 class="mb-4">Settings</h3>
 
     <div class="row">
-        <div class="col-sm-8 col-md-7 col-lg-6 col-xl-5">
-            <h5>Account</h5>
-            <div v-if="!me || !me.subscription">
-                <p>Free Account, limited to 25 follows.</p>
-                <button class="btn btn-primary">
-                    UPGRADE TO UNLIMITED
+        <div class="col-sm-8 col-md-7 col-lg-6">
+            <div>
+                <h5>Account</h5>
+                <div v-if="!subscription">
+                    <p>Free Account, limited to {{ free_follow_limit || 25 }} follows.</p>
+                    <button class="btn btn-primary" @click="router.push({name: 'upgrade'})">
+                        UPGRADE TO UNLIMITED
+                    </button>
+                </div>
+                <div v-else>
+                    <h4>
+                        Unlimited Follows<span v-if="subscription.follow_limit">, limited to {{ subscription.follow_limit }} follows</span>
+                        -
+                        <span class="text-success fw-bold" v-if="subscription.active">Active</span>
+                        <span class="text-danger fw-bold" v-else>Canceled</span>
+                    </h4>
+                    <p class="text-muted small">
+                        {{ subscription.active && 'Next Rebill' || 'Unlimited ends' }}, {{ getUTCDate(subscription.expired_at, true) }}
+                        <span v-if="subscription.active"> - ${{ subscription.price }}</span>
+                    </p>
+                    <p v-if="!subscription.active">
+                        Click below to make sure you don't lose your unlimited follows!
+                    </p>
+                    <button class="btn btn-default" data-bs-toggle="modal" data-bs-target="#cancelBillModel" v-if="subscription.active">
+                        Cancel bill
+                    </button>
+                    <button class="btn btn-primary" @click="router.push({name: 'upgrade'})" v-else>
+                        Renew subscription
+                    </button>
+                </div>
+            </div>
+
+            <hr>
+
+            <div>
+                <h5 class="mb-3">Account Information</h5>
+                <div class="alert alert-success alert-dismissible message" v-if="updatedAccount">
+                    Your account information has been updated.
+                    <button type="button" class="btn-close" @click="updatedAccount = false"></button>
+                </div>
+                <div class="mb-3">
+                    <input id="username" class="form-control"
+                           :class="{'is-invalid': error_bag.username}"
+                           v-model="username" @input="error_bag.username = ''"
+                           placeholder="Username"/>
+                    <label for="username" class="invalid-feedback mt-0">{{ error_bag.username }}</label>
+                </div>
+                <div class="mb-3">
+                    <input type="email" id="email" class="form-control"
+                           :class="{'is-invalid': error_bag.email}"
+                           v-model="email" @input="error_bag.email = ''"
+                           placeholder="Email">
+                    <label for="email" class="invalid-feedback mt-0">{{ error_bag.email }}</label>
+                </div>
+                <button class="btn btn-default"
+                        :disabled="!validateAccount" @click="updateAccount">
+                    Save details
                 </button>
             </div>
-            <div v-else>
-                <p>
-                    {{ me.subscription.name }}<span v-if="me.subscription.follow_limit">, limited to {{ me.subscription.follow_limit }} follows</span>
-                </p>
-                <p>Your membership will be expired at {{ getUTCDate(me.subscription.expired_at) }}</p>
+
+            <hr>
+
+            <div>
+                <h5 class="mb-3">Change Password</h5>
+                <div class="alert alert-success alert-dismissible message" v-if="updatedPassword">
+                    Your password has been updated.
+                    <button type="button" class="btn-close" @click="updatedPassword = false"></button>
+                </div>
+                <div class="mb-3">
+                    <input type="password" id="old-password" class="form-control"
+                           :class="{'is-invalid': error_bag.old_password}"
+                           v-model="old_password" @input="error_bag.old_password = ''"
+                           placeholder="Old password">
+                    <label for="old-password" class="invalid-feedback mt-0">{{ error_bag.old_password }}</label>
+                </div>
+                <div class="mb-3">
+                    <input type="password" id="new-password" class="form-control"
+                           :class="{'is-invalid': error_bag.password}"
+                           v-model="password" @input="checkPassword"
+                           placeholder="New password">
+                    <label for="new-password" class="invalid-feedback mt-0">{{ error_bag.password }}</label>
+                </div>
+                <div class="mb-3">
+                    <input type="password" id="confirm-password" class="form-control"
+                           :class="{'is-invalid': error_bag.password_confirmation}"
+                           v-model="password_confirmation" @input="checkPassword"
+                           placeholder="Confirm password">
+                    <label for="confirm-password" class="invalid-feedback mt-0">{{ error_bag.password_confirmation }}</label>
+                </div>
+                <button class="btn btn-default"
+                        :disabled="!validatePassword" @click="updatePassword">
+                    Update password
+                </button>
             </div>
 
             <hr>
 
-            <h5>Account Information</h5>
-            <div class="mb-3">
-                <input id="username" class="form-control" v-if="me && me.username"
-                       :class="{'is-invalid': error_bag.username}"
-                       v-model="username" @input="error_bag.username = ''"
-                       placeholder="Username"/>
-                <label for="username" class="invalid-feedback mt-0">{{ error_bag.username }}</label>
+            <div>
+                <h5>Bank Information</h5>
+                <div class="alert alert-success alert-dismissible message" v-if="addedBank">
+                    Your bank information has been added.
+                    <button type="button" class="btn-close" @click="addedBank = false"></button>
+                </div>
+                <div class="alert alert-success alert-dismissible message" v-if="updatedBank">
+                    Your bank information has been updated.
+                    <button type="button" class="btn-close" @click="updatedBank = false"></button>
+                </div>
+                <div class="alert alert-warning alert-dismissible message" v-if="deletedBank">
+                    Your bank information has been deleted.
+                    <button type="button" class="btn-close" @click="deletedBank = false"></button>
+                </div>
+                <div class="border p-2 mb-3" v-if="bank">
+                    <div class="fw-bold">{{ bank.holder_name }}</div>
+                    <p class="mb-0">
+                        <font-awesome-icon icon="building-columns" />
+                        <span class="ms-2">{{ bank.bank_name }}</span>,
+                        <span class="ms-2">{{ bank.currency }}</span>,
+                        <span class="ms-2">{{ bank.account_number }}</span>
+                    </p>
+                </div>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#bankModal">
+                    {{ bank && 'Edit' || 'Add'}} Bank
+                </button>
+                <button class="btn btn-danger ms-3" @click="deleteBank" v-if="bank">Delete</button>
             </div>
-            <div class="mb-3">
-                <input type="email" id="email" class="form-control"
-                       :class="{'is-invalid': error_bag.email}"
-                       v-model="email" @input="error_bag.email = ''"
-                       placeholder="Email">
-                <label for="email" class="invalid-feedback mt-0">{{ error_bag.email }}</label>
-            </div>
-            <button class="btn btn-default"
-                    :disabled="!validateAccount" @click="updateAccount">
-                Save details
-            </button>
-
-            <hr>
-
-            <h5>Change Password</h5>
-            <div class="mb-3">
-                <input type="password" id="old-password" class="form-control"
-                       :class="{'is-invalid': error_bag.old_password}"
-                       v-model="old_password" @input="error_bag.old_password = ''"
-                       placeholder="Old password">
-                <label for="old-password" class="invalid-feedback mt-0">{{ error_bag.old_password }}</label>
-            </div>
-            <div class="mb-3">
-                <input type="password" id="new-password" class="form-control"
-                       :class="{'is-invalid': error_bag.password}"
-                       v-model="password" @input="checkPassword"
-                       placeholder="New password">
-                <label for="new-password" class="invalid-feedback mt-0">{{ error_bag.password }}</label>
-            </div>
-            <div class="mb-3">
-                <input type="password" id="confirm-password" class="form-control"
-                       :class="{'is-invalid': error_bag.password_confirmation}"
-                       v-model="password_confirmation" @input="checkPassword"
-                       placeholder="Confirm password">
-                <label for="confirm-password" class="invalid-feedback mt-0">{{ error_bag.password_confirmation }}</label>
-            </div>
-            <button class="btn btn-default"
-                    :disabled="!validatePassword" @click="updatePassword">
-                Update password
-            </button>
 
             <hr>
 
@@ -91,70 +151,203 @@
                     <button type="button" class="btn btn-danger" @click="closeAccount">Yes</button>
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">No</button>
                 </div>
-
             </div>
         </div>
     </div>
+
+    <div id="bankModal" class="modal fade">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{ bank && 'Update' || 'Add' }} Bank information</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="country">Country of Bank Account</label>
+                        <input id="country" class="form-control"
+                               :class="{'is-invalid': error_bag.country}"
+                               v-model="country" @input="error_bag.country = ''" />
+                        <label for="country" class="invalid-feedback mt-0">{{ error_bag.country }}</label>
+                        <p class="text-muted small mb-0">
+                            We will convert funds to the local currency of that country
+                        </p>
+                    </div>
+                    <div class="mb-3">
+                        <label for="currency">Currency</label>
+                        <input id="currency" class="form-control"
+                               :class="{'is-invalid': error_bag.currency}"
+                               v-model="currency" @input="error_bag.currency = ''" />
+                        <label for="currency" class="invalid-feedback mt-0">{{ error_bag.currency }}</label>
+                    </div>
+                    <div class="mb-3">
+                        <label for="holder_name">Full name of the account holder</label>
+                        <input id="holder_name" class="form-control"
+                               :class="{'is-invalid': error_bag.holder_name}"
+                               v-model="holder_name" @input="error_bag.holder_name = ''" />
+                        <label for="holder_name" class="invalid-feedback mt-0">{{ error_bag.holder_name }}</label>
+                    </div>
+                    <div class="mb-3">
+                        <label for="bank_name">Bank Name</label>
+                        <input id="bank_name" class="form-control"
+                               :class="{'is-invalid': error_bag.bank_name}"
+                               v-model="bank_name" @input="error_bag.bank_name = ''" />
+                        <label for="bank_name" class="invalid-feedback mt-0">{{ error_bag.bank_name }}</label>
+                    </div>
+                    <div class="mb-3">
+                        <label for="routing_number">ACH Routing Number / Sort Code</label>
+                        <input id="routing_number" class="form-control"
+                               :class="{'is-invalid': error_bag.routing_number}"
+                               v-model="routing_number" @input="error_bag.routing_number = ''" />
+                        <label for="routing_number" class="invalid-feedback mt-0">{{ error_bag.routing_number }}</label>
+                    </div>
+                    <div class="mb-3">
+                        <label for="account_number">Account Number</label>
+                        <input id="account_number" class="form-control"
+                               :class="{'is-invalid': error_bag.account_number}"
+                               v-model="account_number" @input="error_bag.account_number = ''" />
+                        <label for="account_number" class="invalid-feedback mt-0">{{ error_bag.account_number }}</label>
+                    </div>
+                    <div class="mb-3">
+                        Or
+                    </div>
+                    <div class="mb-3">
+                        <label for="iban">IBAN</label>
+                        <input id="iban" class="form-control"
+                               :class="{'is-invalid': error_bag.iban}"
+                               v-model="iban" @input="error_bag.iban = ''" />
+                        <label for="iban" class="invalid-feedback mt-0">{{ error_bag.iban }}</label>
+                    </div>
+                </div>
+                <div class="modal-footer d-flex justify-content-between">
+                    <button type="button" class="btn btn-primary" :disabled="!validateBank" @click="submitBank">
+                        {{ bank && 'Update' || 'Add' }}
+                    </button>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cancelBillModel" class="modal fade">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Cancel Bill</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure to cancel your subscription?
+                </div>
+                <div class="modal-footer d-flex justify-content-between">
+                    <button type="button" class="btn btn-danger" @click="cancelBill">Yes</button>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">No</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <loading-view v-if="loading" />
 </template>
 
 <script setup>
-import { ref, computed, watchEffect, onMounted } from 'vue'
+import LoadingView from '../../partials/loading'
+
+import { ref, computed, onMounted } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
 import { Modal } from 'bootstrap'
-import { getUTCDate } from '@/lib/utils'
+import { getUTCDate } from '@/lib/helpers'
 import request from '@/axios/request/user/auth'
 
 const store = useStore()
 const router = useRouter()
 
-const username = ref(''), email = ref('')
-const old_password = ref(''), password = ref(''), password_confirmation = ref('')
-const error_bag = ref(initErrors())
-
 const me = computed(() => store.getters.user)
+const subscription = computed(() => (store.getters.user || {}).subscription)
+const free_follow_limit = computed(() => store.getters.setting('free_follow_limit'))
+const updatedAccount = ref()
+const username = ref(), email = ref()
 const validateAccount = computed(() => {
-    return (!me.value || !me.value.username || (username.value && username.value !== me.value.username))
-        && email.value && email.value !== me.value.email
+    return username.value && email.value && me.value && (username.value !== me.value.username || email.value !== me.value.email)
 })
+const updatedPassword = ref()
+const old_password = ref(), password = ref(), password_confirmation = ref()
 const validatePassword = computed(() => {
     return old_password.value && password.value && password.value === password_confirmation.value
 })
-
-watchEffect(() => {
-    if (me.value) {
-        email.value = me.value.email
-        username.value = me.value.username
-    }
+const addedBank = ref(), updatedBank = ref(), deletedBank = ref()
+const bank = ref()
+let bankModal
+const country = ref(), currency = ref(), holder_name = ref(), bank_name = ref()
+const routing_number = ref(), account_number = ref(), iban = ref()
+const validateBank = computed(() => {
+    return country.value && currency.value && holder_name.value && bank_name.value
+        && routing_number.value && (account_number.value || iban.value)
+        && (!bank.value
+            || currency.value !== bank.value.currency
+            || country.value !== bank.value.country
+            || holder_name.value !== bank.value.holder_name
+            || bank_name.value !== bank.value.bank_name
+            || routing_number.value !== bank.value.routing_number
+            || account_number.value !== bank.value.account_number
+            || iban.value !== bank.value.iban
+        )
 })
-
 let deleteModal
+
+const error_bag = ref(initErrors())
+
 onMounted(() => {
+    request.settings().then(({ data }) => {
+        username.value = data.username
+        email.value = data.email
+        bank.value = data.bank
+        initBankForm()
+    })
+    const elem = document.getElementById('bankModal')
+    bankModal = new Modal(elem)
+    elem.addEventListener('hidden.bs.modal', event => initBankForm())
     deleteModal = new Modal(document.getElementById('deleteModal'))
 })
 
 function initErrors() {
     return {
-        username: '',
-        email: '',
-        old_password: '',
-        password: '',
-        password_confirmation: '',
+        username: '', email: '',
+        old_password: '', password: '', password_confirmation: '',
+        country: '', currency: '', holder_name: '', bank_name: '',
+        routing_number: '', account_number: '', iban: ''
     }
 }
 
+function initBankForm() {
+    country.value = bank.value && bank.value.country || ''
+    currency.value = bank.value && bank.value.currency || ''
+    holder_name.value = bank.value && bank.value.holder_name || ''
+    bank_name.value = bank.value && bank.value.bank_name || ''
+    routing_number.value = bank.value && bank.value.routing_number || ''
+    account_number.value = bank.value && bank.value.account_number || ''
+    iban.value = bank.value && bank.value.iban || ''
+}
+
 const updateAccount = () => {
+    loading.value = true
     const payload = {
         username: username.value,
         email: email.value
     }
-    request.updateAccount(payload).catch(({ response }) => {
+    request.updateAccount(payload).then(() =>{
+        store.dispatch('updateUser', payload)
+        updatedAccount.value = true
+    }).catch(({ response }) => {
         if (response && response.data) {
             const bag = initErrors(), errors = response.data.errors
             for (const field in errors) bag[field] = errors[field][0]
             error_bag.value = bag
         }
-    })
+    }).finally(() => loading.value = false)
 }
 
 const checkPassword = () => {
@@ -170,21 +363,62 @@ const checkPassword = () => {
 }
 
 const updatePassword = () => {
+    loading.value = true
     const payload = {
         old_password: old_password.value,
         password: password.value,
         password_confirmation: password_confirmation.value
     }
-    request.updatePassword(payload).catch(({ response }) => {
+    request.updatePassword(payload).then(() => {
+        updatedPassword.value = true
+    }).catch(({ response }) => {
         if (response && response.data) {
             const bag = initErrors(), errors = response.data.errors
             for (const field in errors) bag[field] = errors[field][0]
             error_bag.value = bag
         }
+    }).finally(() => loading.value = false)
+}
+
+const submitBank = () => {
+    loading.value = true
+    const payload = {
+        country: country.value,
+        currency: currency.value,
+        holder_name: holder_name.value,
+        bank_name: bank_name.value,
+        routing_number: routing_number.value,
+        account_number: account_number.value,
+        iban: iban.value,
+    };
+    (bank.value && request.updateBank(payload) || request.addBank(payload)).then(() => {
+        deletedBank.value = false
+        if (bank.value) updatedBank.value = true
+        else addedBank.value = true
+        bank.value = payload
+        bankModal.hide()
+    }).catch(({ response }) => {
+        if (response && response.data) {
+            const bag = initErrors(), errors = response.data.errors
+            for (const field in errors) bag[field] = errors[field][0]
+            error_bag.value = bag
+        }
+    }).finally(() => loading.value = false)
+}
+
+const deleteBank = () => {
+    request.deleteBank().then(() => {
+        addedBank.value = updatedBank.value = false
+        deletedBank.value = true
+        bank.value = null
+        initBankForm()
     })
 }
 
 const closeAccount = () => {
     request.closeAccount().finally(() => deleteModal.hide())
+}
+
+const cancelBill = () => {
 }
 </script>

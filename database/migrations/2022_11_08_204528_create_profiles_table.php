@@ -15,7 +15,8 @@ class CreateProfilesTable extends Migration
     {
         Schema::create('profiles', function (Blueprint $table) {
             $table->bigInteger('user_id')->primary();
-            $table->string('username')->nullable();
+            $table->decimal('referral_balance')->default(0)->comment('The credit amount they received when someone used their referral link.');
+            $table->string('name')->nullable()->comment('The name they input when start subscription.');
             $table->integer('total_followed')->default(0);
             $table->boolean('follow_tool')->default(true);
             $table->boolean('follow_active_subs')->default(true);
@@ -24,7 +25,8 @@ class CreateProfilesTable extends Migration
             $table->integer('daily_max_follow')->nullable();
             $table->boolean('scan_tool')->default(true);
             $table->bigInteger('scan_interval')->default(172800000); //2 days
-            $table->bigInteger('onlyfans_id')->nullable();
+            $table->bigInteger('onlyfans_id')->nullable()->comment('The id of onlyfans account.');
+            $table->string('username')->nullable()->comment('The username of onlyfans account but they can change.');
             $table->timestamps();
         });
     }

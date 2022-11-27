@@ -22,7 +22,7 @@ class LogController extends Controller
         auth()->user()->logs()->create($request->only([
             'type', 'log'
         ]));
-        return response()->json([]);
+        return response()->json(null, 204);
     }
 
     public function saveAPILog(Request $request) {
@@ -41,6 +41,6 @@ class LogController extends Controller
         auth()->user()->api_logs()->create($request->only([
             'site', 'url', 'method', 'body', 'status', 'response',
         ]));
-        return response()->json([]);
+        return response()->json(null, 204);
     }
 }

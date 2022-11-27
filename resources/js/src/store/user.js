@@ -1,25 +1,22 @@
 import request from '../axios/request/user/auth'
+import { cloneObject } from '../lib/helpers'
 
 export default {
     state: () => ({
         user: null
     }),
+    getters: {
+        user: state => cloneObject(state.user)
+    },
     mutations: {
-        setUser: (state, user) => state.user = user
+        SET_USER: (state, user) => state.user = user,
+        UPDATE_USER: (state, user) => state.user && (state.user = {...state.user, ...user})
     },
     actions: {
-        getUser: ({ commit }) => {
-            request.profile().then(response => {
-                commit('setUser', response.data)
-            }).catch(err => {
-                commit('setUser', null)
-            })
+        fetchUser: ({ commit }) => {
+            request.profile().then(({ data }) => commit('SET_USER', data))
         },
-        userLogout: ({ commit }) => {
-            commit('setUser', null)
-        }
-    },
-    getters: {
-        user: state => state.user
+        updateUser: ({ commit }, user) => commit('UPDATE_USER', user),
+        deleteUser: ({ commit }) => commit('SET_USER', null),
     }
 }

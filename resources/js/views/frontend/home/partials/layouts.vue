@@ -9,7 +9,7 @@
 
             </div>
             <div class="col-lg-4 text-center mt-5 mt-lg-0">
-                <video :src="$env.root + '/public/images/video/intro.mov'" controls autoplay loop
+                <video :src="asset('/images/video/intro.mov')" controls autoplay loop
                        class="intro-video"></video>
             </div>
         </div>
@@ -29,6 +29,7 @@ import FaqsArea from './faqs'
 import FooterArea from './footer'
 
 import { useRoute } from 'vue-router'
+import { asset } from '@/lib/helpers'
 
 const route = useRoute()
 </script>

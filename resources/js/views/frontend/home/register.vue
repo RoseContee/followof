@@ -42,21 +42,24 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useStore } from 'vuex'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import request from '@/axios/request/user/guest'
 
 const store = useStore()
-const router = useRouter()
+const router = useRouter(), route = useRoute()
 
-const loading = ref(false)
-const email = ref(''), password = ref('')
+const loading = ref()
+const email = ref(), password = ref()
 const error_bag = ref(initErrors())
 const password_type = ref('password')
 
 const validated = computed(() => !loading.value && email.value && password.value)
 
 function initErrors() {
-    return {email: '', password: ''}
+    return {
+        email: '',
+        password: ''
+    }
 }
 
 const inputPassword = () => {
@@ -68,9 +71,10 @@ const register = () => {
     loading.value = true
     request.register({
         email: email.value,
-        password: password.value
-    }).then(response => {
-        store.dispatch('getUser')
+        password: password.value,
+        offer: (store.getters.offer || {}).ref_by
+    }, route.query).then(response => {
+        store.dispatch('fetchUser')
         router.push({name: 'dashboard'})
     }).catch(({ response }) => {
         const bag = initErrors()

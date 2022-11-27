@@ -35,8 +35,10 @@ class Guest {
         return this.axios.post('password/reset', payload)
     }
 
-    register(payload) {
-        const request = this.axios.post('register', payload)
+    register(payload, query) {
+        const request = this.axios.post('register', payload, {
+            params: query
+        })
         request.then(response => authService.saveUserToken(response.data.access_token))
         return request
     }

@@ -28,9 +28,9 @@ __webpack_require__.r(__webpack_exports__);
     expose();
     var store = (0,vuex__WEBPACK_IMPORTED_MODULE_3__.useStore)();
     var router = (0,vue_router__WEBPACK_IMPORTED_MODULE_4__.useRouter)();
-    var loading = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(false);
-    var email = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(''),
-      password = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)('');
+    var loading = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)();
+    var email = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(),
+      password = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)();
     var error_bag = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(initErrors());
     var password_type = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)('password');
     var validated = (0,vue__WEBPACK_IMPORTED_MODULE_1__.computed)(function () {
@@ -46,9 +46,10 @@ __webpack_require__.r(__webpack_exports__);
       loading.value = true;
       _axios_request_user_guest__WEBPACK_IMPORTED_MODULE_2__["default"].login({
         email: email.value,
-        password: password.value
+        password: password.value,
+        offer: (store.getters.offer || {}).ref_by
       }).then(function (response) {
-        store.dispatch('getUser');
+        store.dispatch('fetchUser');
         router.push({
           name: 'dashboard'
         });

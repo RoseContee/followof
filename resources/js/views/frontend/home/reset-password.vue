@@ -49,15 +49,18 @@ import request from '@/axios/request/user/guest'
 
 const router = useRouter()
 
-const loading = ref(false)
-const password = ref(''), password_confirmation = ref('')
+const loading = ref()
+const password = ref(), password_confirmation = ref()
 const error_bag = ref(initErrors())
 const password_type = ref('password')
 
 const validated = computed(() => !loading.value && password.value && password_confirmation.value)
 
 function initErrors() {
-    return {password: '', password_confirmation: ''}
+    return {
+        password: '',
+        password_confirmation: ''
+    }
 }
 
 const resetPassword = () => {

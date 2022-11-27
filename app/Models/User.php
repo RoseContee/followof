@@ -20,8 +20,8 @@ class User extends Authenticatable implements JWTSubject
      */
     protected $fillable = [
         'email', 'password',
-        'balance', 'membership_id', 'membership_expired_at',
-        'ref_by', 'active'
+        'membership_id', 'membership_expired_at', 'membership_price', 'membership_active',
+        'referral_id', 'active'
     ];
 
     /**
@@ -72,16 +72,24 @@ class User extends Authenticatable implements JWTSubject
         return $this->belongsTo(Membership::class);
     }
 
-    public function ref_by() {
-        return $this->belongsTo(User::class, 'ref_by');
+    public function refer() {
+        return $this->belongsTo(Referral::class, 'referral_id');
     }
 
-    public function referral_codes() {
-        return $this->hasMany(Referral::class);
+    public function referral() {
+        return $this->hasOne(Referral::class);
     }
 
     public function saved_cards() {
         return $this->hasMany(SavedCard::class);
+    }
+
+    public function bank() {
+        return $this->hasOne(Bank::class);
+    }
+
+    public function withdrawals() {
+        return $this->hasMany(Withdrawal::class);
     }
 
     public function feedbacks() {

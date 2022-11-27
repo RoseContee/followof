@@ -4,7 +4,7 @@
             <font-awesome-icon icon="far fa-circle-user" />
         </div>
         <div class="ms-2">
-            <h3>{{ username && username + "'s" || '' }} Dashboard</h3>
+            <h3>{{ username && `${username}'s` || 'My' }} Dashboard</h3>
             <p class="text-muted small mb-0">
                 <span>Active Followers: {{ formattedNumber(active_followers) }}</span>
                 <span class="ms-3">Expired Followers: {{ formattedNumber(expired_followers) }}</span>
@@ -18,14 +18,21 @@
             Please install the chrome extension and follow the onscreen instructions to start following users.
         </p>
         <p>
-            <a :href="chrome_store" class="btn btn-primary" v-if="chrome_store">INSTALL EXTENSION</a>
+            <a :href="chrome_store" class="btn btn-primary" target="_blank" v-if="chrome_store">INSTALL EXTENSION</a>
         </p>
         <p>If you have any question, please <a href="javascript:void(0)" class="text-primary">contact us</a></p>
     </div>
     <div v-else>
+        <p class="text-primary fw-bold" v-if="subscription">
+            Subscription expires in {{ getUTCDate(subscription.expired_at) }}.
+        </p>
         <div v-if="!subscription || subscription.follow_limit">
-            <p>Fans followed: <span class="fw-bold text-danger">{{ follow_limit }}</span></p>
-            <p><button class="btn btn-primary">UPGRADE {{ !subscription && 'TO UNLIMITED FOLLOWS' || 'PLAN' }}</button></p>
+            <p>Fans followed: <span class="fw-bold text-danger">{{ follow_limit_info }}</span></p>
+            <p>
+                <button class="btn btn-primary" @click="router.push({name: 'upgrade'})">
+                    UPGRADE {{ !subscription && 'TO UNLIMITED FOLLOWS' || 'PLAN' }}
+                </button>
+            </p>
         </div>
 
         <p>
@@ -210,41 +217,45 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useStore } from 'vuex'
-import { formattedNumber, getUTCDate } from '@/lib/utils'
+import { useRouter } from 'vue-router'
+import { formattedNumber, getUTCDate } from '@/lib/helpers'
 import request from '@/axios/request/user/auth'
 
 const store = useStore()
+const router = useRouter()
 
-const installed = ref(true)
-const username = ref('')
+const me = computed(() => store.getters.user)
+const username = ref()
 const active_followers = ref('-'), expired_followers = ref('-'), following = ref('-')
-const chrome_store = ref('')
-const subscription = ref(null), follow_limit = ref('-')
-const today_followed = ref(0), hit_daily_limit = ref(false)
+const installed = ref()
+const chrome_store = computed(() => store.getters.setting('chrome_store'))
+const subscription = computed(() => me && me.value.subscription)
+const total_followed = ref(0)
+const follow_limit_info = computed(() => {
+    const follow_limit = subscription.value
+        && subscription.value.follow_limit
+        || store.getters.setting('free_follow_limit')
+    const total_followed = Math.min(total_followed.value, follow_limit)
+    return `${total_followed}/${follow_limit} Limit`
+})
+const today_followed = ref(0), hit_daily_limit = ref()
 const follow_tool = ref(true)
 const follow_active_subs = ref(true), follow_expired_subs = ref(true), follow_priority = ref('expired')
 const daily_max_follow = ref('')
 const scan_tool = ref(true), scan_interval = ref(172800000), scan_intervals = ref({172800000: '2 days'})
 const scanned_at = ref('-')
-const subs = ref([])
 
+const subs = ref([])
 const error_bag = ref(initErrors())
 
 onMounted(() => {
-    const me = store.getters['user']
-    if (me) {
-        username.value = me.username
-        subscription.value = me.subscription
-    }
     request.dashboard().then(({ data }) => {
         username.value          = data.username
         active_followers.value  = data.active_followers
         expired_followers.value = data.expired_followers
         following.value         = data.following
-        chrome_store.value      = data.chrome_store
-        subscription.value      = data.subscription
         follow_tool.value       = data.follow_tool
         follow_active_subs.value = data.follow_active_subs
         follow_expired_subs.value = data.follow_expired_subs
@@ -254,12 +265,15 @@ onMounted(() => {
         scan_interval.value     = data.scan_interval
         scan_intervals.value    = data.scan_intervals
         scanned_at.value        = data.scanned_at
-        today_followed.value = data.followed_active + data.followed_expired
-        hit_daily_limit.value = daily_max_follow.value && daily_max_follow.value <= today_followed.value
 
-        const free_follow_limit = data.free_follow_limit
-        const total_followed = data.total_followed
-        follow_limit.value = `${total_followed}/${subscription.value && subscription.value.follow_limit || free_follow_limit} Limit`
+        installed.value         = data.installed
+        total_followed.value    = data.total_followed
+        today_followed.value    = data.followed_active + data.followed_expired
+        hit_daily_limit.value   = daily_max_follow.value && daily_max_follow.value <= today_followed.value
+
+        store.commit('UPDATE_USER', {
+            username: username.value
+        })
     })
     request.subs().then(({ data }) => {
         subs.value = data.subs.data

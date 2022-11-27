@@ -2,7 +2,7 @@
     <nav class="navbar navbar-expand-sm">
         <div class="container">
             <router-link class="navbar-brand" :to="{name: 'index'}">
-                <img :src="$env.root + '/public/images/logo.png'" alt="Logo" style="width: 60px;" class="rounded-pill">
+                <img :src="asset(Logo)" alt="Logo" style="width: 60px;" class="rounded-pill">
                 <b>Follow</b>OF
             </router-link>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu">
@@ -11,7 +11,9 @@
             <div class="collapse navbar-collapse" id="mainMenu">
                 <ul class="navbar-nav text-center ms-auto">
                     <li class="nav-item me-0 me-sm-4">
-                        <a class="nav-link text-dark" href="javascript:void(0)">Contact</a>
+                        <router-link class="nav-link text-dark" :to="{name: 'contact'}">
+                            Contact
+                        </router-link>
                     </li>
                     <li class="nav-item" v-if="loggedIn">
                         <router-link class="nav-link text-dark" :to="{name: 'dashboard'}">
@@ -27,20 +29,35 @@
             </div>
         </div>
     </nav>
-    <div class="container" v-if="!loggedIn">
+    <div class="container" v-if="!subscription && offer">
         <div class="alert alert-success mt-3">
-            <p><b>You've received a 50% LIFETIME DISCOUNT because you got referred by @username</b></p>
-            👉 <router-link :to="{name: 'register'}">Start your free trial</router-link>
-            (no credit card required!) to get your discount.
+            <p><b>{{ offer }}</b></p>
+            <p class="mb-0" v-if="loggedIn">
+                👉 <router-link :to="{name: 'upgrade'}">Upgrade your membership</router-link>
+                to get your discount.
+            </p>
+            <p class="mb-0" v-else>
+                👉 <router-link :to="{name: 'register'}">Start your free trial</router-link>
+                (no credit card required!) to get your discount.
+            </p>
         </div>
     </div>
 </template>
 
 <script setup>
+import Logo from '@assets/images/logo/logo.png'
+
 import { computed } from 'vue'
 import { useStore } from 'vuex'
+import { asset } from '@/lib/helpers'
 
 const store = useStore()
 
+const subscription = computed(() => (store.getters.user || {}).subscription)
 const loggedIn = computed(() => !!store.getters.user)
+const offer = computed(() => {
+    return (store.getters.offer || {}).message
+        || (store.getters.user || {}).offer
+        || store.getters.setting('offer')
+})
 </script>

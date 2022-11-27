@@ -22,4 +22,8 @@ class Admin extends  Authenticatable implements JWTSubject
     public function getJWTCustomClaims() {
         return [];
     }
+
+    public function offers() {
+        return $this->morphMany(Referral::class, 'user');
+    }
 }

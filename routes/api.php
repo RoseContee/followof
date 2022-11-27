@@ -13,7 +13,9 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('faqs', 'IndexController@faqs');
+Route::get('settings'   , 'IndexController@settings');
+Route::post('tracking'  , 'IndexController@tracking');
+Route::post('contact'   , 'IndexController@contact');
 
 
 /*
@@ -45,11 +47,19 @@ Route::group([
         Route::put('account'    , 'SettingsController@updateAccount');
         Route::put('password'   , 'SettingsController@updatePassword');
         Route::delete('account' , 'SettingsController@closeAccount');
+        Route::post('bank'      , 'SettingsController@saveBank');
+        Route::put('bank'       , 'SettingsController@saveBank');
+        Route::delete('bank'    , 'SettingsController@deleteBank');
 
         Route::get('referral'   , 'ReferralController@index');
         Route::post('referral'  , 'ReferralController@create');
 
         Route::post('feedback'  , 'FeedbackController@submitFeedback');
+
+        Route::get('upgrade'    , 'UpgradeController@index');
+        Route::delete('card'    , 'UpgradeController@removeCard');
+
+        Route::post('withdraw'  , 'FinanceController@requestWithdraw');
     });
 });
 
@@ -61,21 +71,18 @@ Route::group([
     'prefix' => 'app',
 ], function() {
     Route::group([
+        'middleware' => ['guest'],
     ], function() {
-        Route::group([
-            'middleware' => ['guest'],
-        ], function() {
-            Route::post('login'         , 'AuthController@login');
-            Route::post('refresh-token' , 'AuthController@refreshToken');
-            Route::post('register'      , 'AuthController@register');
-        });
+        Route::post('login'         , 'AuthController@login');
+        Route::post('refresh-token' , 'AuthController@refreshToken');
+        Route::post('register'      , 'AuthController@register');
+    });
 
-        Route::group([
-            'middleware' => ['auth'],
-        ], function() {
-            Route::post('log'       ,'LogController@saveIntervalLog');
-            Route::post('log/api'   ,'LogController@saveAPILog');
-        });
+    Route::group([
+        'middleware' => ['auth'],
+    ], function() {
+        Route::post('log'       ,'LogController@saveIntervalLog');
+        Route::post('log/api'   ,'LogController@saveAPILog');
     });
 
     Route::group([

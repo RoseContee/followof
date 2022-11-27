@@ -23,7 +23,7 @@ class AuthController extends Controller
                 'errors' => $validator->errors()->messages()
             ], 400);
         }
-        if (!auth()->attempt($request->only(['email', 'password']))) {
+        if (!$token = auth()->attempt($request->only(['email', 'password']))) {
             $validator->errors()->add('email', 'Credentials do not match.');
             return response()->json([
                 'status' => 'Unauthorized',
@@ -32,15 +32,26 @@ class AuthController extends Controller
         }
         $user = auth()->user();
         if (!$user['active']) {
+            auth()->logout();
             $validator->errors()->add('email', 'Your account has been deactivated.');
             return response()->json([
                 'status' => 'Forbidden',
                 'errors' => $validator->errors()->messages()
             ], 403);
         }
-        return response()->json([
-            'token' => $user->createToken('extension-'.$request['email'])->plainTextToken
-        ]);
+        return response()->json(accessTokenInfo($token));
+    }
+
+    public function refreshToken(Request $request) {
+        try {
+            $token = auth()->refresh();
+        } catch (\Exception $exception) {
+            return response()->json([
+                'status' => 'Unauthorized',
+                'message' => $exception->getMessage()
+            ], 401);
+        }
+        return response()->json(accessTokenInfo($token));
     }
 
     public function register(Request $request) {
@@ -58,16 +69,13 @@ class AuthController extends Controller
         $user = User::create([
             'email' => $request['email'],
             'password' => bcrypt($request['password']),
-            'ref_by' => null,
             'active' => true,
         ]);
         $user->profile()->create();
-        do {
-            $ref_code = str_shuffle(Str::random(6).$user['id']);
-        } while (Referral::where('code', $ref_code)->exist());
-        $user->referral_codes()->create(['code' => $ref_code]);
-        return response()->json([
-            'token' => $user->createToken('extension-'.$request['email'])->plainTextToken
-        ], 201);
+        $user->referral()->create([
+            'code' => Referral::generateCode($user['id'])
+        ]);
+        $token = auth()->attempt($request->only(['email', 'password']));
+        return response()->json(accessTokenInfo($token));
     }
 }

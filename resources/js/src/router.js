@@ -10,7 +10,7 @@ const router = createRouter({
         // =============================================================================
         {
             path: '/',
-            component: () => import('@views/frontend/index'),
+            component: () => import('@views/frontend/layouts'),
             children: [
                 {
                     path: '/',
@@ -20,6 +20,11 @@ const router = createRouter({
                             path: '/',
                             name: 'index',
                             component: () => import('@views/frontend/home/index'),
+                        },
+                        {
+                            path: '/contact',
+                            name: 'contact',
+                            component: () => import('@views/frontend/home/contact'),
                         },
                         {
                             path: '/login',
@@ -92,39 +97,30 @@ const router = createRouter({
                     path: '/upgrade',
                     name: 'upgrade',
                     component: () => import('@views/frontend/dashboard/upgrade'),
+                    meta: {
+                        guard: 'auth:user'
+                    },
                 },
             ]
         },
         {
-            path: '/',
-            children: [
-                {
-                    path: '/:pathMatch(.*)*',
-                    redirect: '/'
-                }
-            ]
+            path: '/:pathMatch(.*)*',
+            name: 'not-found',
+            redirect: '/'
         }
     ]
 })
 
 router.beforeEach((to, from) => {
-    if (to.meta) {
-        const token = authService.userToken(), aToken = authService.adminToken()
-        if (to.meta.guard === 'guest:user' && token) {
-            return {name: 'dashboard'}
-        } else if (to.meta.guard === 'auth:user' && !token) {
-            return {name: 'login'}
-        } else if (to.meta.guard === 'guest:admin' && aToken) {
-            return {name: 'dashboard'}
-        } else if (to.meta.guard === 'auth:admin' && !aToken) {
-            return {name: 'login'}
-        }
-    }
-    if (from.query.r) {
-        to.query.r = from.query.r
-        //next({name: to.name, query: to.query})
-    } else {
-        //next()
+    const token = authService.userToken(), aToken = authService.adminToken()
+    if (to.meta.guard === 'guest:user' && token) {
+        return {name: 'dashboard'}
+    } else if (to.meta.guard === 'auth:user' && !token) {
+        return {name: 'login'}
+    } else if (to.meta.guard === 'guest:admin' && aToken) {
+        return {name: 'dashboard'}
+    } else if (to.meta.guard === 'auth:admin' && !aToken) {
+        return {name: 'login'}
     }
 })
 

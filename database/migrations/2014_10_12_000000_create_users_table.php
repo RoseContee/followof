@@ -19,10 +19,11 @@ class CreateUsersTable extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->rememberToken();
-            $table->decimal('balance')->default(0);
             $table->integer('membership_id')->nullable();
             $table->date('membership_expired_at')->nullable();
-            $table->bigInteger('ref_by')->nullable();
+            $table->decimal('membership_price')->nullable();
+            $table->boolean('membership_active')->nullable();
+            $table->bigInteger('referral_id')->nullable();
             $table->boolean('active')->default(true);
             $table->timestamps();
             $table->softDeletes();

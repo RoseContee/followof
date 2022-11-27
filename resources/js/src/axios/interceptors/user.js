@@ -2,7 +2,7 @@ import axios from 'axios'
 import router from '../../router'
 import authService from '../../service/auth'
 
-let isRefreshingAccessToken = false, isAlreadyRefreshAttempted = false
+let isRefreshingAccessToken = false
 let requests = []
 
 const onAccessTokenRefreshed = access_token => {
@@ -13,19 +13,15 @@ const addRequestQueue = callback => requests.push(callback)
 
 export default {
     requestInterceptor: config => {
+        const token = authService.userToken()
+        token && (config.headers['Authorization'] = `Bearer ${token}`)
         const guard = config.headers['guard']
-        if (guard) {
-            const token = authService.userToken()
-            if (guard === 'guest:user') {
-            } else if (guard === 'auth:user') {
-                if (token) {
-                    config.headers['Authorization'] = `Bearer ${token}`
-                } else {
-                    config.cancelToken = new axios.CancelToken(cancel => cancel('Unauthorized'))
-                }
-            }
-            delete config.headers['guard']
+        if (guard === 'guest:user') {
+            delete config.headers['Authorization']
+        } else if (guard === 'auth:user' && !token) {
+            config.cancelToken = new axios.CancelToken(cancel => cancel('Unauthorized'))
         }
+        delete config.headers['guard']
         return config
     },
 
@@ -34,8 +30,9 @@ export default {
     },
 
     responseInterceptor: response => {
-        if (response.config.url !== 'refresh-token') {
-            isAlreadyRefreshAttempted = false
+        if (response.config.url === 'me' && !response.data.active) {
+            response.data = null
+            router.push({name: 'logout'})
         }
         return response
     },
@@ -43,33 +40,27 @@ export default {
     responseRejectedInterceptor: error => {
         const { config, response } = error
         const originalRequest = config
-        if (response && response.status === 401 && config.url !== 'login') {
-            if (!(config.method === 'delete' && config.url === 'account')) {
-                if (!isAlreadyRefreshAttempted && config.url !== 'refresh-token') {
-                    isAlreadyRefreshAttempted = true
-                    if (!isRefreshingAccessToken) {
-                        isRefreshingAccessToken = true
-                        authService.userRefreshToken().then(response => {
-                            isRefreshingAccessToken = false
-                            onAccessTokenRefreshed(response.data.access_token)
-                        })
-                    }
-
-                    return new Promise((resolve) => {
-                        addRequestQueue(access_token => {
-                            originalRequest.headers.Authorization = 'Bearer ' + access_token
-                            resolve(axios(originalRequest))
-                        })
+        if ((response || {}).status === 401 && config.url !== 'login') {
+            if ((config.method !== 'delete' || config.url !== 'account') && config.url !== 'refresh-token') {
+                if (!isRefreshingAccessToken) {
+                    isRefreshingAccessToken = true
+                    authService.refreshUserToken().then(response => {
+                        isRefreshingAccessToken = false
+                        onAccessTokenRefreshed(response.data.access_token)
                     })
                 }
+
+                return new Promise((resolve) => {
+                    addRequestQueue(access_token => {
+                        originalRequest.headers.Authorization = 'Bearer ' + access_token
+                        resolve(axios(originalRequest))
+                    })
+                })
             }
-            isRefreshingAccessToken = isAlreadyRefreshAttempted = false
+            isRefreshingAccessToken = false
             requests = []
             authService.removeUserToken()
-            const { guard } = router.currentRoute.value.meta
-            if ((config.url !== 'me' && config.url !== 'refresh-token') || guard === 'auth:user') {
-                router.push({name: 'logout'})
-            }
+            router.push({name: 'logout'})
         }
         return Promise.reject(error)
     }

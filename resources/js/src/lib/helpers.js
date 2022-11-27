@@ -1,3 +1,10 @@
+import { public_path } from '../../config'
+
+export const asset = url => {
+    let link = public_path && public_path !== '/' && public_path || ''
+    return link + url
+}
+
 export const formattedNumber = number => {
     if (!Number(number)) return number
     if (number < 1e4) {
@@ -12,7 +19,7 @@ export const formattedNumber = number => {
     return '1000M+'
 }
 
-export const getUTCDate = time => {
+export const getUTCDate = (time, only_date = false) => {
     if (!time || !Number(time)) return '-'
     time = new Date(Number(time))
     const week = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -24,6 +31,8 @@ export const getUTCDate = time => {
         case 3: date += 'rd'; break
         default: date += 'th'
     }
+    date = `${week[time.getUTCDay()]}, ${date} ${month[time.getUTCMonth()]}`
+    if (only_date) return date
     let hour = time.getUTCHours(), l
     if (hour < 12) {
         hour++, l = 'AM'
@@ -32,5 +41,27 @@ export const getUTCDate = time => {
     }
     hour = ('0' + hour).slice(-2)
     let minute = ('0' + time.getUTCMinutes()).slice(-2)
-    return `${week[time.getUTCDay()]}, ${date} ${month[time.getUTCMonth()]}, ${hour}:${minute}${l}`
+    return `${date}, ${hour}:${minute}${l}`
+}
+
+export const currencyFormat = (number, precision = 2) => {
+    if (!Number(number)) return number
+    const formatter = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+    })
+    number = formatter.format(number)
+    if (!precision) {
+        const temp = number.split('.')
+        if (Number(temp[1]) === 0) number = temp[0]
+    }
+    return number
+}
+
+export const cloneObject = obj => {
+    try {
+        return JSON.parse(JSON.stringify(obj))
+    } catch {
+    }
+    return obj
 }

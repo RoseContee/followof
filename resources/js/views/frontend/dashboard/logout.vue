@@ -11,7 +11,7 @@ const store = useStore()
 const router = useRouter()
 
 onBeforeMount(() => {
-    store.dispatch('userLogout')
+    store.dispatch('deleteUser')
     auth.removeUserToken()
     router.push({name: 'login'})
 })
