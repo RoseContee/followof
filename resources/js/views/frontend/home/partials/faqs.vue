@@ -27,5 +27,5 @@ import { useStore } from 'vuex'
 
 const store = useStore()
 
-const faqs = computed(() => store.getters.faqs)
+const faqs = computed(() => store.getters.faqs('home'))
 </script>

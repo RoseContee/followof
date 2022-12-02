@@ -16,10 +16,11 @@ class CreateSavedCardsTable extends Migration
         Schema::create('saved_cards', function (Blueprint $table) {
             $table->id();
             $table->bigInteger('user_id');
-            $table->string('strip_id');
+            $table->string('customer_id');
             $table->string('brand');
             $table->string('brand_icon')->default('unknown.svg');
             $table->string('last4', 4);
+            $table->boolean('default')->default(false);
             $table->timestamps();
         });
     }

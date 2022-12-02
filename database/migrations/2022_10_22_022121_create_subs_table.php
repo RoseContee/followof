@@ -24,7 +24,7 @@ class CreateSubsTable extends Migration
             $table->bigInteger('subscribe_at')->nullable(); //subscribedOnData / subscribeAt
             $table->bigInteger('expired_at')->nullable(); //if subscribedOnExpiredNow, subscribedOnData / expiredAt
             $table->string('duration')->nullable(); //subscribedOnDuration, subscribedOnData / duration
-            $table->decimal('money_spent')->nullable(); //subscribedOnData / totalSumm
+            $table->string('money_spent')->nullable(); //subscribedOnData / totalSumm
             $table->bigInteger('last_seen')->nullable(); //lastSeen
             $table->enum('status', ['followed', 'skipped', 'pending']);
             $table->timestamps();

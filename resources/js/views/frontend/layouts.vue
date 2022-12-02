@@ -6,13 +6,14 @@
 import { onBeforeMount } from 'vue'
 import { useStore } from 'vuex'
 import { useRoute, useRouter } from 'vue-router'
-import request from '@/axios/request/home'
 import { trimStart } from 'lodash'
+import request from '@/axios/request/home'
 
 const store = useStore()
 const route = useRoute(), router = useRouter()
 
-onBeforeMount(() => {
+onBeforeMount(async () => {
+    store.dispatch('getCountry')
     store.dispatch('fetchSettings')
     store.dispatch('fetchUser')
     let referral = '', pathFrom = (route.redirectedFrom || {}).path

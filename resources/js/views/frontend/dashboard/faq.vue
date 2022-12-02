@@ -1,13 +1,12 @@
 <template>
     <h3 class="mb-4">Tips</h3>
     <div class="alert alert-success">
-        <p>FollowOF.com was built by onlyfans users for onlyfans users.
-            We share all the tips we use on our own accounts that we have learnt
-            from experimenting and speaking to many creators on how to maximise
-            income using this tool.</p>
-        <p><b>Tips are only available to upgraded members</b></p>
-        <div v-if="!subscription">
-            <p class="mb-1" v-if="offer">{{ offer }}</p>
+        <div v-if="tips.length">
+            <p>{{ tips[0]['answer'] }}</p>
+            <p><b>Tips are only available to upgraded members</b></p>
+        </div>
+        <div v-if="!subscribed">
+            <p class="mb-1" v-if="offer" v-html="offer.description"></p>
             👉 <router-link :to="{name: 'upgrade'}">Upgrade Now</router-link>
         </div>
     </div>
@@ -31,11 +30,8 @@ import { useStore } from 'vuex'
 
 const store = useStore()
 
-const subscription = computed(() => (store.getters.user || {}).subscription)
-const offer = computed(() => {
-    return (store.getters.offer || {}).message
-        || (store.getters.user || {}).offer
-        || store.getters.setting('offer')
-})
-const faqs = computed(() => store.getters.faqs)
+const subscribed = computed(() => store.getters.subscribed)
+const offer = computed(() => store.getters.applied_offer)
+const faqs = computed(() => store.getters.faqs('dashboard'))
+const tips = computed(() => store.getters.faqs('tip'))
 </script>

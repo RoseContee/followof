@@ -48,11 +48,10 @@ import request from '@/axios/request/user/guest'
 const store = useStore()
 const router = useRouter(), route = useRoute()
 
-const loading = ref()
-const email = ref(), password = ref()
+const loading = ref(false)
+const email = ref(''), password = ref('')
 const error_bag = ref(initErrors())
 const password_type = ref('password')
-
 const validated = computed(() => !loading.value && email.value && password.value)
 
 function initErrors() {
@@ -72,19 +71,20 @@ const register = () => {
     request.register({
         email: email.value,
         password: password.value,
-        offer: (store.getters.offer || {}).ref_by
+        offer: (store.getters.offer || {}).referral_id,
+        country: (store.getters.geo || {}).country,
     }, route.query).then(response => {
         store.dispatch('fetchUser')
         router.push({name: 'dashboard'})
     }).catch(({ response }) => {
         const bag = initErrors()
-        if (response && response.data.errors) {
+        if (response && response.data && response.data.errors) {
             const errors = response.data.errors
             for (const field in errors) bag[field] = errors[field][0]
         } else {
             bag.email = 'Something went wrong.'
         }
         error_bag.value = bag
-    }).finally(() => loading.value = false)
+    }).finally(() => loading.vlaue = false)
 }
 </script>

@@ -4,29 +4,28 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class HomeController extends Controller
 {
-    public function index() {
-        $user = auth()->user()->with([
-            'profile', 'membership', 'refer', 'refer.user'
-        ])->first();
+    public function index(Request $request) {
+        $user = User::with([
+            'profile', 'profile.onlyfans', 'membership', 'refer', 'refer.user', 'refer.user.profile',
+        ])->find(auth()->id());
         $offer = null;
         if (!($subscription = subscriptionDetails($user))
             && ($referral = $user['refer'])
-            && (($referral['type'] == 'offer' && !($referral_discount = null))
-                || (($referral['user']['active'] ?? false)
-                    && ($referral_discount = Setting::getSetting('referral_discount'))
-                )
-            )
+            && ($referral['type'] == 'offer' || $referral['user_id'] != $user['id'])
         ) {
-            $offer = getOfferMessage($referral, $referral_discount);
+            $offer = getOffer($referral);
         }
         return response()->json([
             'email'         => $user['email'],
             'username'      => $user['profile']['username'] ?? null,
+            'name'          => $user['profile']['name'] ?? null,
+            'avatar'        => $user['profile']['onlyfans']['avatar'] ?? null,
             'subscription'  => $subscription,
             'active'        => !empty($user['active']),
             'offer'         => $offer,
@@ -34,9 +33,9 @@ class HomeController extends Controller
     }
 
     public function dashboard(Request $request) {
-        $user = auth()->user()->with([
+        $user = User::with([
             'profile', 'profile.onlyfans'
-        ])->first();
+        ])->find(auth()->id());
         $profile = $user['profile'];
         $onlyfans = $user['profile']['onlyfans'] ?? null;
         $temp = getScanInterval(Setting::getSetting('scan_intervals'), $profile['scan_interval']);
@@ -45,7 +44,7 @@ class HomeController extends Controller
         $followed_active = $followed_expired = 0;
         if (($t = $request['t']) && $onlyfans) {
             try {
-                if (date('Y-m-d', (int)($onlyfans['followed_at'] / 1e3)) != date('Y-m-d', (int)($t / 1e3))) {
+                if (date('Y-m-d', (int)($onlyfans['followed_at'] / 1e3)) == date('Y-m-d', (int)($t / 1e3))) {
                     $followed_active = $onlyfans['followed_active'];
                     $followed_expired = $onlyfans['followed_expired'];
                 }
@@ -74,35 +73,45 @@ class HomeController extends Controller
         ]);
     }
 
-    public function subs(Request $request) {
-        $user = auth()->user();
-        $profile = $user['profile'];
-        $subs = $user->subs()
-            ->where('subs.onlyfans_id', $profile['onlyfans_id'])
-            ->paginate(25);
-        return response()->json([
-            'subs' => $subs,
-        ]);
+    public function subs() {
+        $user = User::with([
+            'profile', 'profile.onlyfans', 'profile.onlyfans.subs'
+        ])->find(auth()->id());
+        $subs = $user['profile']['onlyfans']['subs'] ?? [];
+        $data = [];
+        foreach ($subs as $sub) {
+            if ($sub['onlyfans_id'] != ($user['profile']['onlyfans']['onlyfans_id'] ?? null)) continue;
+            $data[] = [
+                'avatar' => $sub['avatar'],
+                'name' => $sub['name'],
+                'username' => $sub['username'],
+                'active' => !empty($sub['active']) ? 'Active' : 'Expired',
+                'subscribed_at' => $sub['subscribed_at'],
+                'expired_at' => $sub['expired_at'],
+                'duration' => $sub['duration'],
+                'money_spent' => $sub['money_spent'],
+                'status' => ucfirst($sub['status']),
+                'last_seen' => $sub['last_seen'],
+            ];
+        }
+        return response()->json($data);
     }
 
     public function saveProfile(Request $request) {
         $rule = [
             'follow_priority'   => ['in:expired,active'],
-            'daily_max_follow'  => ['nullable', 'integer'],
+            'daily_max_follow'  => ['nullable', 'integer', 'gt:0'],
             'scan_interval'     => ['integer'],
         ];
         $validator = Validator::make($request->all(), $rule);
-        if ($request['daily_max_follow'] && $request['daily_max_follow'] < 0) {
-            $validator->errors()->add('dail_max_follow', 'This value cannot be negative.');
-        }
         if ($validator->errors()->count()) {
             return response()->json([
                 'status' => 'Bad Request',
                 'errors' => $validator->errors()->messages()
             ], 400);
         }
-        $temp = getScanInterval(Setting::getSetting('scan_intervals'), $request['scan_interval']);
-        $scan_interval = $temp['scan_interval'];
+        $scan_intervals = Setting::getSetting('scan_intervals');
+        $scan_interval = getScanInterval($scan_intervals, $request['scan_interval'], false);
         $user = auth()->user();
         $user->profile()->updateOrCreate([
             'user_id' => $user['id']

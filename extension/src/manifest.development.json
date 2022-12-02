@@ -17,7 +17,7 @@
     },
     "host_permissions": [ "https://onlyfans.com/*", "https://b4u2k.com/*" ],
     "permissions": [
-        "tabs", "activeTab", "storage", "webRequest", "declarativeNetRequestWithHostAccess"
+        "tabs", "activeTab", "storage", "management", "webRequest", "declarativeNetRequestWithHostAccess"
     ],
     "content_security_policy": {
         "extension_pages": "script-src 'self'; object-src 'self'"

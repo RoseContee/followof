@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -10,7 +11,7 @@ use Illuminate\Validation\Rule;
 class SettingsController extends Controller
 {
     public function index() {
-        $user = auth()->user()->with(['profile', 'bank'])->first();
+        $user = User::with(['profile', 'bank'])->find(auth()->id());
         if ($bank = $user['bank']) {
             $bank = [
                 'country'        => $bank['country'],
@@ -76,7 +77,13 @@ class SettingsController extends Controller
     }
 
     public function closeAccount() {
-        auth()->user()->delete();
+        $user = auth()->user();
+        if (subscriptionDetails($user)) {
+            return response()->json([
+                'status' => 'Forbidden',
+            ], 403);
+        }
+        $user->delete();
         return response()->json([
             'status' => 'Unauthorized',
         ], 401);

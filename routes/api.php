@@ -13,9 +13,51 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+Route::get('test', 'TestController@test');
+
+Route::get('country'    , 'IndexController@country');
 Route::get('settings'   , 'IndexController@settings');
 Route::post('tracking'  , 'IndexController@tracking');
 Route::post('contact'   , 'IndexController@contact');
+
+/*
+ * Extension Route
+ */
+Route::group([
+    'namespace' => 'Extension',
+    'prefix' => 'app',
+], function() {
+    Route::get('settings', 'IndexController@settings');
+
+    Route::group([
+        'middleware' => ['guest'],
+    ], function() {
+        Route::post('login'         , 'AuthController@login');
+        Route::post('refresh-token' , 'AuthController@refreshToken');
+        Route::post('register'      , 'AuthController@register');
+    });
+
+    Route::group([
+        'middleware' => ['auth'],
+    ], function() {
+        Route::post('log'       ,'LogController@saveIntervalLog');
+        Route::post('log/api'   ,'LogController@saveAPILog');
+    });
+
+    Route::group([
+        'middleware' => ['auth'],
+        'prefix'    => 'v1',
+    ], function() {
+        Route::get('me' , 'V1Controller@me');
+        Route::post('me', 'V1Controller@saveProfile');
+
+        Route::post('onlyfans'                      , 'V1Controller@attachOnlyfans');
+        Route::put('onlyfans/{id}'                  , 'V1Controller@updateOnlyfans');
+        Route::post('onlyfans/{id}/subs'            , 'V1Controller@saveOnlyfanSubs');
+        Route::put('onlyfans/{id}/scan'             , 'V1Controller@saveOnlyfansScan');
+        Route::put('onlyfans/{id}/follow/{sub_id}'  , 'V1Controller@saveOnlyfansFollow');
+    });
+});
 
 
 /*
@@ -56,49 +98,47 @@ Route::group([
 
         Route::post('feedback'  , 'FeedbackController@submitFeedback');
 
-        Route::get('upgrade'    , 'UpgradeController@index');
-        Route::delete('card'    , 'UpgradeController@removeCard');
-
-        Route::post('withdraw'  , 'FinanceController@requestWithdraw');
+        Route::get('plans'                      , 'FinanceController@plans');
+        Route::post('withdraw'              , 'FinanceController@requestWithdraw');
+        Route::post('subscription'          , 'FinanceController@subscription');
+        Route::delete('subscription/cancel' , 'FinanceController@cancelSubscription');
     });
 });
 
+
 /*
- * Extension Route
+ * Admin Route
  */
 Route::group([
-    'namespace' => 'Extension',
-    'prefix' => 'app',
-], function() {
+    'namespace' => 'Admin',
+    'prefix' => 'admin',
+], function () {
     Route::group([
-        'middleware' => ['guest'],
-    ], function() {
-        Route::post('login'         , 'AuthController@login');
-        Route::post('refresh-token' , 'AuthController@refreshToken');
-        Route::post('register'      , 'AuthController@register');
+        'middleware' => ['guest:admin']
+    ], function () {
+        Route::post('login'             , 'AuthController@login');
+        Route::post('refresh-token'     , 'AuthController@refreshToken');
+        Route::post('password/forgot'   , 'AuthController@forgot');
+        Route::post('password/reset'    , 'AuthController@reset');
     });
 
     Route::group([
-        'middleware' => ['auth'],
-    ], function() {
-        Route::post('log'       ,'LogController@saveIntervalLog');
-        Route::post('log/api'   ,'LogController@saveAPILog');
-    });
+        'middleware' => ['auth:admin']
+    ], function () {
+        Route::post('faqs/order', 'FAQController@saveOrder');
 
-    Route::group([
-        'prefix'    => 'v1',
-    ], function() {
-        Route::group([
-            'middleware' => ['auth'],
-        ], function() {
-            Route::get('me' , 'V1Controller@me');
-            Route::post('me', 'V1Controller@saveProfile');
+        Route::put('referrals/prices'   , 'ReferralsController@savePrices');
 
-            Route::post('onlyfans'                      , 'V1Controller@attachOnlyfans');
-            Route::put('onlyfans/{id}'                  , 'V1Controller@updateOnlyfans');
-            Route::post('onlyfans/{id}/subs'            , 'V1Controller@saveOnlyfanSubs');
-            Route::put('onlyfans/{id}/scan'             , 'V1Controller@saveOnlyfansScan');
-            Route::put('onlyfans/{id}/follow/{sub_id}'  , 'V1Controller@saveOnlyfansFollow');
-        });
+        Route::resources([
+            'users'     => 'UsersController',
+            'subs'      => 'SubsController',
+            'faqs'      => 'FAQController',
+            'feedbacks' => 'FeedbacksController',
+            'referrals' => 'ReferralsController',
+        ]);
+
+        Route::get('settings', 'SettingsController@index');
+        Route::post('settings', 'SettingsController@saveSetting');
+        Route::post('password', 'SettingsController@updatePassword');
     });
 });

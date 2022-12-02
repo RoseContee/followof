@@ -15,11 +15,11 @@ class CreateFaqsTable extends Migration
     {
         Schema::create('faqs', function (Blueprint $table) {
             $table->id();
-            $table->string('question')->unique();
+            $table->enum('type', ['home', 'dashboard', 'tip']);
+            $table->string('question')->nullable();
             $table->text('answer')->nullable();
             $table->integer('order')->default(0);
             $table->timestamps();
-            $table->softDeletes();
         });
     }
 

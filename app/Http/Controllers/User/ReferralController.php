@@ -4,18 +4,18 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Referral;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class ReferralController extends Controller
 {
     public function index() {
-        $user = auth()->user()->with([
+        $user = User::with([
             'profile', 'referral',
             'withdrawals' => function($query) {
                 $query->pending();
             }
-        ])->first();
+        ])->find(auth()->id());
         $referral = $user['referral'];
         $referral_link = '';
         if ($code = ($referral['code'] ?? null)) {

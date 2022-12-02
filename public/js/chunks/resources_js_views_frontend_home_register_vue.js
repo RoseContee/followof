@@ -27,9 +27,9 @@ __webpack_require__.r(__webpack_exports__);
     var store = (0,vuex__WEBPACK_IMPORTED_MODULE_2__.useStore)();
     var router = (0,vue_router__WEBPACK_IMPORTED_MODULE_3__.useRouter)(),
       route = (0,vue_router__WEBPACK_IMPORTED_MODULE_3__.useRoute)();
-    var loading = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)();
-    var email = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(),
-      password = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)();
+    var loading = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(false);
+    var email = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(''),
+      password = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)('');
     var error_bag = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)(initErrors());
     var password_type = (0,vue__WEBPACK_IMPORTED_MODULE_0__.ref)('password');
     var validated = (0,vue__WEBPACK_IMPORTED_MODULE_0__.computed)(function () {
@@ -49,7 +49,8 @@ __webpack_require__.r(__webpack_exports__);
       _axios_request_user_guest__WEBPACK_IMPORTED_MODULE_1__["default"].register({
         email: email.value,
         password: password.value,
-        offer: (store.getters.offer || {}).ref_by
+        offer: (store.getters.offer || {}).referral_id,
+        country: (store.getters.geo || {}).country
       }, route.query).then(function (response) {
         store.dispatch('fetchUser');
         router.push({
@@ -58,7 +59,7 @@ __webpack_require__.r(__webpack_exports__);
       })["catch"](function (_ref2) {
         var response = _ref2.response;
         var bag = initErrors();
-        if (response && response.data.errors) {
+        if (response && response.data && response.data.errors) {
           var errors = response.data.errors;
           for (var field in errors) {
             bag[field] = errors[field][0];
@@ -68,7 +69,7 @@ __webpack_require__.r(__webpack_exports__);
         }
         error_bag.value = bag;
       })["finally"](function () {
-        return loading.value = false;
+        return loading.vlaue = false;
       });
     };
     var __returned__ = {

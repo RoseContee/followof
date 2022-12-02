@@ -1,6 +1,6 @@
 import axios from 'axios'
 import interceptors from '../../interceptors/user'
-import { baseURL } from './config'
+import { userBaseURL as baseURL } from '../config'
 
 class Auth {
     constructor() {
@@ -73,12 +73,16 @@ class Auth {
         return this.axios.post('feedback', payload)
     }
 
-    prerequisiteUpgrade () {
-        return this.axios.get('upgrade')
+    plans() {
+        return this.axios.get('plans')
     }
 
-    removeCard(payload) {
-        return this.axios.delete('card', payload)
+    upgrade(payload) {
+        return this.axios.post('subscription', payload)
+    }
+
+    cancelSubscription() {
+        return this.axios.delete('subscription/cancel')
     }
 }
 export default new Auth()

@@ -1,7 +1,7 @@
 import axios from 'axios'
 import interceptors from '../../interceptors/user'
 import authService from '../../../service/auth'
-import { baseURL } from './config'
+import { userBaseURL as baseURL } from '../config'
 
 class Guest {
     constructor() {

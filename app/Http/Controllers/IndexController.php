@@ -6,70 +6,56 @@ use App\Models\Faq;
 use App\Models\Membership;
 use App\Models\Referral;
 use App\Models\Setting;
+use GuzzleHttp\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class IndexController extends Controller
 {
-    public function settings() {
-        $faqs = Faq::orderBy('order')->get(['question', 'answer']);
-        $setting = Setting::getSetting([
-            'site_name', 'chrome_store', 'referral_discount', 'referral_credit',
-            'free_period', 'free_follow_limit',
-        ], [
-            'referral_discount' => 50, 'referral_credit' => 50, 'free_follow_limit' => 25
-        ]);
-        $plans = Membership::orderBy('order')->get([
-            'name', 'description', 'price', 'period', 'unit', 'follow_limit', 'default',
-        ]);
-        $offer = Referral::default()->first();
+    public function country(Request $request) {
+        $client = new Client();
+        $response = $client->get('http://ip-api.com/json/'.$request->ip());
+        $result = json_decode($response->getBody(), true);
         return response()->json([
-            'site_name'         => $setting['site_name'],
+            'country' => $result['countryCode'] ?? null,
+            'timezone' => $result['timezone'] ?? null,
+        ]);
+    }
+
+    public function settings() {
+        $faqs = Faq::orderBy('order')->get(['type', 'question', 'answer']);
+        $setting = Setting::getSetting([
+            'chrome_store', 'referral_discount', 'referral_credit', 'free_follow_limit',
+        ]);
+        $offer = getOffer(Referral::with(['user', 'user.profile'])->default()->first());
+        return response()->json([
             'chrome_store'      => $setting['chrome_store'],
             'referral_discount' => intval($setting['referral_discount']),
             'referral_credit'   => intval($setting['referral_credit']),
-            'free_period'       => $setting['free_period'],
             'free_follow_limit' => intval($setting['free_follow_limit']),
             'faqs'              => $faqs,
-            'plans'             => $plans,
-            'offer'             => getOfferMessage($offer ?? null),
+            'offer'             => $offer,
         ]);
     }
 
     public function tracking(Request $request) {
         if ($request['track'] == 'offer') {
+            $offer = null;
             if (($code = $request['r'])
-                && ($referral = Referral::with(['user'])->where('code', $code)->first())
+                && ($referral = Referral::with(['user', 'user.profile'])->where('code', $code)->first())
+                && ($referral['type'] == 'offer' || ($referral['user']['active'] ?? false))
+                && (!($user = auth()->user())
+                    || (empty(subscriptionDetails($user)['active'])
+                        && ($referral['type'] == 'offer' || $referral['user_id'] != $user['id'])
+                    )
+                )
             ) {
                 $referral['clicks'] = $referral['clicks'] + 1;
                 $referral->save();
-
-                $message = '';
-                if (($referral['type'] == 'offer' && !($referral_discount = null))
-                    || (($referral['user']['active'] ?? false)
-                        && ($referral_discount = Setting::getSetting('referral_discount'))
-                    )
-                ) {
-                    $message = getOfferMessage($referral, $referral_discount);
-                }
-                if (($user = auth()->user()) && !$user['membership_id']
-                    && (($message && ($user['referral_id'] = $referral['id']))
-                        || ($user['referral_id'] && !($user['referral_id'] = null))
-                    )
-                ) {
-                    $user->save();
-                }
-                if ($message) {
-                    return response()->json([
-                        'offer' => [
-                            'ref_by' => $referral['id'],
-                            'message' => $message
-                        ]
-                    ]);
-                }
+                $offer = getOffer($referral);
             }
             return response()->json([
-                'offer' => null
+                'offer' => $offer
             ]);
         }
         return response()->json(null, 204);

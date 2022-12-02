@@ -17,7 +17,8 @@ class CreateLogsTable extends Migration
             $table->id();
             $table->bigInteger('user_id');
             $table->enum('type', ['error', 'info'])->default('error');
-            $table->text('log');
+            $table->text('log')->nullable();
+            $table->bigInteger('api_log_id')->nullable();
             $table->timestamps();
         });
     }

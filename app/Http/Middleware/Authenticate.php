@@ -24,7 +24,7 @@ class Authenticate extends Middleware
 
         foreach ($guards as $guard) {
             if ($this->auth->guard($guard)->check()) {
-                if ($this->auth->guard($guard)->user()->active) {
+                if ($guard == 'admin' || $this->auth->guard($guard)->user()->active) {
                     return $this->auth->shouldUse($guard);
                 }
                 if (!$request->expectsJson() && !$request->is('api/*')) {

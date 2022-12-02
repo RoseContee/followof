@@ -32,7 +32,6 @@ class AuthController extends Controller
         }
         $user = auth()->user();
         if (!$user['active']) {
-            auth()->logout();
             $validator->errors()->add('email', 'Your account has been deactivated.');
             return response()->json([
                 'status' => 'Forbidden',

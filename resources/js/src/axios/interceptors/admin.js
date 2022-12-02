@@ -55,7 +55,6 @@ export default {
             }
             isRefreshingAccessToken = false
             requests = []
-            authService.removeAdminToken()
             router.push({name: 'admin.logout'})
         }
         return Promise.reject(error)

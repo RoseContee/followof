@@ -38,13 +38,9 @@
             </p>
         </div>
     </div>
-
-    <loading-view v-if="loading" />
 </template>
 
 <script setup>
-import LoadingView from '../../partials/loading'
-
 import { ref, computed } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
@@ -53,12 +49,11 @@ import request from '@/axios/request/user/guest'
 const store = useStore()
 const router = useRouter()
 
-const loading = ref()
-const email = ref(), password = ref()
-const error_bag = ref(initErrors())
+const loading = ref(false)
+const email = ref(''), password = ref('')
 const password_type = ref('password')
-
 const validated = computed(() => !loading.value && email.value && password.value)
+const error_bag = ref(initErrors())
 
 function initErrors() {
     return {
@@ -71,14 +66,13 @@ const login = () => {
     loading.value = true
     request.login({
         email: email.value,
-        password: password.value,
-        offer: (store.getters.offer || {}).ref_by
+        password: password.value
     }).then(response => {
         store.dispatch('fetchUser')
         router.push({name: 'dashboard'})
     }).catch(({ response }) => {
         const bag = initErrors()
-        if (response && response.data.errors) {
+        if (response && response.data && response.data.errors) {
             const errors = response.data.errors
             for (const field in errors) bag[field] = errors[field][0]
         } else {

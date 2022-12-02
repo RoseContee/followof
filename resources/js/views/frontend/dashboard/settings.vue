@@ -6,29 +6,34 @@
             <div>
                 <h5>Account</h5>
                 <div v-if="!subscription">
-                    <p>Free Account, limited to {{ free_follow_limit || 25 }} follows.</p>
+                    <p>Free Account, limited to {{ free_follow_limit }} follows.</p>
                     <button class="btn btn-primary" @click="router.push({name: 'upgrade'})">
                         UPGRADE TO UNLIMITED
                     </button>
                 </div>
                 <div v-else>
-                    <h4>
-                        Unlimited Follows<span v-if="subscription.follow_limit">, limited to {{ subscription.follow_limit }} follows</span>
-                        -
+                    <h5>
+                        Unlimited Follows -
                         <span class="text-success fw-bold" v-if="subscription.active">Active</span>
                         <span class="text-danger fw-bold" v-else>Canceled</span>
-                    </h4>
-                    <p class="text-muted small">
-                        {{ subscription.active && 'Next Rebill' || 'Unlimited ends' }}, {{ getUTCDate(subscription.expired_at, true) }}
-                        <span v-if="subscription.active"> - ${{ subscription.price }}</span>
-                    </p>
-                    <p v-if="!subscription.active">
-                        Click below to make sure you don't lose your unlimited follows!
-                    </p>
-                    <button class="btn btn-default" data-bs-toggle="modal" data-bs-target="#cancelBillModel" v-if="subscription.active">
+                    </h5>
+                    <div v-if="subscription.active">
+                        <p class="text-muted small">
+                            Next Rebill, on {{ getUTCDate(subscription.expires_on, true) }} - ${{ subscription.price }}
+                        </p>
+                    </div>
+                    <div v-else>
+                        <p class="text-muted small mb-1">
+                            Unlimited ends, on {{ getUTCDate(subscription.expires_on, true) }}
+                        </p>
+                        <p>Click below to make sure you don't lose your unlimited follows!</p>
+                    </div>
+                    <button class="btn btn-default" v-if="subscription.active"
+                            data-bs-toggle="modal" data-bs-target="#cancelBillModel">
                         Cancel bill
                     </button>
-                    <button class="btn btn-primary" @click="router.push({name: 'upgrade'})" v-else>
+                    <button class="btn btn-primary" v-else
+                            @click="router.push({name: 'upgrade'})">
                         Renew subscription
                     </button>
                 </div>
@@ -57,7 +62,7 @@
                     <label for="email" class="invalid-feedback mt-0">{{ error_bag.email }}</label>
                 </div>
                 <button class="btn btn-default"
-                        :disabled="!validateAccount" @click="updateAccount">
+                        :disabled="!validatedAccount" @click="updateAccount">
                     Save details
                 </button>
             </div>
@@ -92,7 +97,7 @@
                     <label for="confirm-password" class="invalid-feedback mt-0">{{ error_bag.password_confirmation }}</label>
                 </div>
                 <button class="btn btn-default"
-                        :disabled="!validatePassword" @click="updatePassword">
+                        :disabled="!validatedPassword" @click="updatePassword">
                     Update password
                 </button>
             </div>
@@ -137,18 +142,18 @@
         </div>
     </div>
 
-    <div id="deleteModal" class="modal fade">
+    <div id="cancelBillModel" class="modal fade">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
+            <div class="modal-content" v-if="(subscription || {}).active">
                 <div class="modal-header">
-                    <h4 class="modal-title">Delete Account</h4>
+                    <h4 class="modal-title">Cancel Subscription</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    Are you sure to close your account?
+                    <p>Are you sure to cancel your subscription?</p>
                 </div>
                 <div class="modal-footer d-flex justify-content-between">
-                    <button type="button" class="btn btn-danger" @click="closeAccount">Yes</button>
+                    <button type="button" class="btn btn-danger" @click="cancelSubscription">Yes</button>
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">No</button>
                 </div>
             </div>
@@ -220,7 +225,7 @@
                     </div>
                 </div>
                 <div class="modal-footer d-flex justify-content-between">
-                    <button type="button" class="btn btn-primary" :disabled="!validateBank" @click="submitBank">
+                    <button type="button" class="btn btn-primary" :disabled="!validatedBank" @click="submitBank">
                         {{ bank && 'Update' || 'Add' }}
                     </button>
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">
@@ -231,18 +236,18 @@
         </div>
     </div>
 
-    <div id="cancelBillModel" class="modal fade">
+    <div id="deleteModal" class="modal fade">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title">Cancel Bill</h4>
+                    <h4 class="modal-title">Delete Account</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    Are you sure to cancel your subscription?
+                    Are you sure to close your account?
                 </div>
                 <div class="modal-footer d-flex justify-content-between">
-                    <button type="button" class="btn btn-danger" @click="cancelBill">Yes</button>
+                    <button type="button" class="btn btn-danger" @click="closeAccount">Yes</button>
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">No</button>
                 </div>
             </div>
@@ -253,8 +258,6 @@
 </template>
 
 <script setup>
-import LoadingView from '../../partials/loading'
-
 import { ref, computed, onMounted } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
@@ -265,26 +268,30 @@ import request from '@/axios/request/user/auth'
 const store = useStore()
 const router = useRouter()
 
-const me = computed(() => store.getters.user)
-const subscription = computed(() => (store.getters.user || {}).subscription)
+const loading = ref(false)
+const subscription = computed(() => store.getters.subscription)
 const free_follow_limit = computed(() => store.getters.setting('free_follow_limit'))
-const updatedAccount = ref()
-const username = ref(), email = ref()
-const validateAccount = computed(() => {
-    return username.value && email.value && me.value && (username.value !== me.value.username || email.value !== me.value.email)
+const loadingAccount = ref(false), updatedAccount = ref(false)
+const username = ref(''), email = ref('')
+const validatedAccount = computed(() => {
+    const me = store.getters.user
+    return !loadingAccount.value && username.value && email.value
+        && (username.value !== (me || {}).username || email.value !== (me || {}).email)
 })
-const updatedPassword = ref()
-const old_password = ref(), password = ref(), password_confirmation = ref()
-const validatePassword = computed(() => {
-    return old_password.value && password.value && password.value === password_confirmation.value
+const loadingPassword = ref(false), updatedPassword = ref(false)
+const old_password = ref(''), password = ref(''), password_confirmation = ref('')
+const validatedPassword = computed(() => {
+    return !loadingPassword.value && old_password.value && password.value.length >= 6
+        && password.value === password_confirmation.value
 })
-const addedBank = ref(), updatedBank = ref(), deletedBank = ref()
-const bank = ref()
+const loadingBank = ref(false), addedBank = ref(false), updatedBank = ref(false), deletedBank = ref(false)
+const bank = ref(null)
 let bankModal
-const country = ref(), currency = ref(), holder_name = ref(), bank_name = ref()
-const routing_number = ref(), account_number = ref(), iban = ref()
-const validateBank = computed(() => {
-    return country.value && currency.value && holder_name.value && bank_name.value
+const country = ref(''), currency = ref(''), holder_name = ref(''), bank_name = ref('')
+const routing_number = ref(''), account_number = ref(''), iban = ref('')
+const validatedBank = computed(() => {
+    return !loadingBank.value
+        && country.value && currency.value && holder_name.value && bank_name.value
         && routing_number.value && (account_number.value || iban.value)
         && (!bank.value
             || currency.value !== bank.value.currency
@@ -296,7 +303,7 @@ const validateBank = computed(() => {
             || iban.value !== bank.value.iban
         )
 })
-let deleteModal
+let cancelModal, deleteModal
 
 const error_bag = ref(initErrors())
 
@@ -307,6 +314,7 @@ onMounted(() => {
         bank.value = data.bank
         initBankForm()
     })
+    cancelModal = new Modal(document.getElementById('cancelBillModel'))
     const elem = document.getElementById('bankModal')
     bankModal = new Modal(elem)
     elem.addEventListener('hidden.bs.modal', event => initBankForm())
@@ -333,7 +341,7 @@ function initBankForm() {
 }
 
 const updateAccount = () => {
-    loading.value = true
+    loadingAccount.value = true
     const payload = {
         username: username.value,
         email: email.value
@@ -343,11 +351,13 @@ const updateAccount = () => {
         updatedAccount.value = true
     }).catch(({ response }) => {
         if (response && response.data) {
-            const bag = initErrors(), errors = response.data.errors
-            for (const field in errors) bag[field] = errors[field][0]
-            error_bag.value = bag
+            if (response.data.errors) {
+                const bag = initErrors(), errors = response.data.errors
+                for (const field in errors) bag[field] = errors[field][0]
+                error_bag.value = bag
+            }
         }
-    }).finally(() => loading.value = false)
+    }).finally(() => loadingAccount.value = false)
 }
 
 const checkPassword = () => {
@@ -363,7 +373,7 @@ const checkPassword = () => {
 }
 
 const updatePassword = () => {
-    loading.value = true
+    loadingPassword.value = true
     const payload = {
         old_password: old_password.value,
         password: password.value,
@@ -377,11 +387,11 @@ const updatePassword = () => {
             for (const field in errors) bag[field] = errors[field][0]
             error_bag.value = bag
         }
-    }).finally(() => loading.value = false)
+    }).finally(() => loadingPassword.value = false)
 }
 
 const submitBank = () => {
-    loading.value = true
+    loadingBank.value = true
     const payload = {
         country: country.value,
         currency: currency.value,
@@ -399,11 +409,13 @@ const submitBank = () => {
         bankModal.hide()
     }).catch(({ response }) => {
         if (response && response.data) {
-            const bag = initErrors(), errors = response.data.errors
-            for (const field in errors) bag[field] = errors[field][0]
-            error_bag.value = bag
+            if (response.data.errors) {
+                const bag = initErrors(), errors = response.data.errors
+                for (const field in errors) bag[field] = errors[field][0]
+                error_bag.value = bag
+            }
         }
-    }).finally(() => loading.value = false)
+    }).finally(() => loadingBank.value = false)
 }
 
 const deleteBank = () => {
@@ -416,9 +428,23 @@ const deleteBank = () => {
 }
 
 const closeAccount = () => {
+    if ((subscription.value || {}).active) {
+        deleteModal.hide()
+        return
+    }
     request.closeAccount().finally(() => deleteModal.hide())
 }
 
-const cancelBill = () => {
+const cancelSubscription = () => {
+    loading.value = true
+    request.cancelSubscription().then(({ data }) => {
+        loading.value = false
+        store.dispatch('updateUser', {
+            subscription: {
+                ...subscription.value,
+                active: false
+            }
+        })
+    }).finally(() => cancelModal.hide())
 }
 </script>

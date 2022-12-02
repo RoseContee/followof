@@ -33,20 +33,11 @@ class AuthController extends Controller
         }
         $user = auth()->user();
         if (!$user['active']) {
-            auth()->logout();
             $validator->errors()->add('email', 'Your account has been deactivated.');
             return response()->json([
                 'status' => 'Forbidden',
                 'errors' => $validator->errors()->messages()
             ], 403);
-        }
-        if (!$user['membership_id']
-            && ($referral_id = $request['offer'])
-            && Referral::find($referral_id)
-            && $user['referral_id'] != $referral_id
-        ) {
-            $user['referral_id'] = $referral_id;
-            $user->save();
         }
         return response()->json(accessTokenInfo($token));
     }
@@ -72,7 +63,8 @@ class AuthController extends Controller
     public function register(Request $request) {
         $rule = [
             'email' => ['required', 'email', 'unique:users'],
-            'password' => ['required', 'min:6']
+            'password' => ['required', 'min:6'],
+            'country' => ['nullable', 'max:5'],
         ];
         $validator = Validator::make($request->all(), $rule);
         if ($validator->fails()) {
@@ -91,7 +83,9 @@ class AuthController extends Controller
             'referral_id' => $referral['id'] ?? null,
             'active' => true,
         ]);
-        $user->profile()->create();
+        $user->profile()->create([
+            'country' => $request['country'],
+        ]);
         $user->referral()->create([
             'code' => Referral::generateCode($user['id'])
         ]);

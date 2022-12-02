@@ -4,13 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Faq extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory;
 
     protected $fillable = [
-        'question', 'answer', 'order'
+        'type', 'question', 'answer', 'order',
     ];
+
+    public function scopeType($query, $type) {
+        $query->where('type', $type);
+    }
 }

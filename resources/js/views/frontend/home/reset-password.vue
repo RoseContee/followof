@@ -36,24 +36,19 @@
             </div>
         </div>
     </div>
-
-    <loading-view v-if="loading" />
 </template>
 
 <script setup>
-import LoadingView from '../../partials/loading'
-
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import request from '@/axios/request/user/guest'
 
 const router = useRouter()
 
-const loading = ref()
-const password = ref(), password_confirmation = ref()
+const loading = ref(false)
+const password = ref(''), password_confirmation = ref('')
 const error_bag = ref(initErrors())
 const password_type = ref('password')
-
 const validated = computed(() => !loading.value && password.value && password_confirmation.value)
 
 function initErrors() {
@@ -72,7 +67,7 @@ const resetPassword = () => {
         router.push({name: 'login'})
     }).catch(({ response }) => {
         const bag = initErrors()
-        if (response && response.data.errors) {
+        if (response && response.data && response.data.errors) {
             const errors = response.data.errors
             for (const field in errors) bag[field] = errors[field][0]
         } else {

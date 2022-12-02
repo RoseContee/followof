@@ -10,6 +10,8 @@ class Feedback extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected $table = 'feedbacks';
+
     protected $fillable = [
         'user_id', 'content', 'attach', 'read', 'replied'
     ];

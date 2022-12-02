@@ -54,9 +54,13 @@
             </div>
         </aside>
         <div class="main-content">
-            <a class="sidebar-toggle" @click="toggleSidebar = !toggleSidebar">
-                <i class="hamburger align-self-center"></i>
-            </a>
+            <nav class="navbar">
+                <div class="container-fluid">
+                    <a class="sidebar-toggle" @click="toggleSidebar = !toggleSidebar">
+                        <i class="hamburger align-self-center"></i>
+                    </a>
+                </div>
+            </nav>
             <main class="content">
 
                 <router-view />
@@ -75,5 +79,5 @@ import { asset } from '@/lib/helpers'
 
 const route = useRoute(), router = useRouter()
 
-const toggleSidebar = ref()
+const toggleSidebar = ref(false)
 </script>

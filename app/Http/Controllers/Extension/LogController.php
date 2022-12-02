@@ -38,9 +38,15 @@ class LogController extends Controller
                 'status' => 'Bad Request'
             ], 400);
         }
-        auth()->user()->api_logs()->create($request->only([
+        $user = auth()->user();
+        $api_log = $user->api_logs()->create($request->only([
             'site', 'url', 'method', 'body', 'status', 'response',
         ]));
+        $user->logs()->create([
+            'type' => 'error',
+            'log' => '',
+            'api_log_id' => $api_log['id'],
+        ]);
         return response()->json(null, 204);
     }
 }

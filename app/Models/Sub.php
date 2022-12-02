@@ -46,6 +46,6 @@ class Sub extends Model
 
 
     public function onlyfans() {
-        return $this->hasMany(Onlyfans::class, 'onlyfans_id', 'onlyfans_id');
+        return $this->belongsTo(Onlyfans::class, 'onlyfans_id', 'onlyfans_id');
     }
 }

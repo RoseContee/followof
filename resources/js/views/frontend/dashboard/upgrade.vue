@@ -3,15 +3,27 @@
         <div class="row pt-5">
             <div class="col-sm-11 col-md-8 col-lg-6 col-xl-5 mx-auto">
                 <div class="card shadow mt-5">
-                    <div class="card-body">
-                        <div class="alert alert-success" v-if="ref_by">
-                            <b>You've received a 50% LIFETIME DISCOUNT</b>
-                            because you got referred by <b>{{ ref_by }}</b>
+                    <div class="card-body" v-if="banned">
+                        <div class="alert alert-danger message">
+                            <h5>Sorry for inconvenience.</h5>
+                            There is construction going on on this page.<br>
+                            It will come soon.
                         </div>
+                        <div class="text-center mt-4">
+                            <router-link :to="{name: 'dashboard'}">Go to dashboard</router-link>
+                        </div>
+                    </div>
+                    <div class="card-body" v-else-if="!succeeded && !already_subscribed">
+                        <div class="alert alert-danger alert-dismissible message" v-if="error_message">
+                            {{ error_message }}
+                            <button type="button" class="btn-close" @click="error_message = ''"></button>
+                        </div>
+
+                        <div class="alert alert-success" v-if="offer" v-html="offer.description"></div>
 
                         <div class="membership-area">
                             <label class="membership-item" v-for="(plan, index) in plans" :key="index">
-                                <input type="radio" name="membership" class="d-none"
+                                <input type="radio" class="d-none"
                                        v-model="membership" @change="error_bag.membership = ''"
                                        :value="plan.id"/>
                                 <div class="membership-card">
@@ -22,64 +34,42 @@
                                             <p class="mb-0">Cancel anytime with one click</p>
                                         </div>
                                         <div class="col-sm-4 text-end">
-                                            <span class="text-danger text-decoration-line-through" v-if="ref_by">
-                                                {{ currencyFormat(plan.original_price, 0) }}
+                                            <span class="text-danger text-decoration-line-through" v-if="offer && plan.price != 0">
+                                                {{ plan.price ? currencyFormat(plan.price, 0) : 'Free' }}
                                             </span>
                                             <span class="fs-5 ms-1">
-                                                {{ currencyFormat(ref_by && plan.price || plan.original_price, 0) }}
-                                            </span> / mo
+                                                {{ (price = discountPrice(plan.price)) ? currencyFormat(price, 0) : 'Free' }}
+                                            </span>
+                                            / {{ plan.period > 1 ? plan.period : '' }} {{ plan.unit === 'month' ? 'mo' : 'yr' }}
                                         </div>
                                     </div>
                                 </div>
                             </label>
                             <div class="text-danger small">{{ error_bag.membership }}</div>
                         </div>
-                        <div class="card-area" v-if="cards.length && !other_card">
-                            <div class="card-item" v-for="(item, index) in cards" :key="index">
-                                <label class="form-check d-flex align-items-center">
-                                    <input type="radio" name="card" class="form-check-input me-2"
-                                           v-model="card" @change="error_bag.card = ''"
-                                           :value="item.stripe_id">
-                                    <img :src="asset(`/images/cards/${item.brand_icon}`)" alt="{{ item.brand }}"
-                                         class="me-2" style="width: 40px;">
-                                    **** **** **** {{ item.last4 }}
-                                </label>
-                                <a href="javascript:void(0)" class="text-danger small"
-                                   @click="removeCard(item.stripe_id)">
-                                    Delete
-                                </a>
-                            </div>
-                            <div class="text-danger small">{{ error_bag.card }}</div>
-                            <p class="text-center">
-                                <a href="javascript:void(0)" class="text-primary"
-                                   @click="other_card = true">Use other card</a>
-                            </p>
+                        <div class="mb-3">
+                            <label for="name" class="form-label">
+                                <span class="fw-bold">Your name</span>
+                                <span class="small ms-1">(for billing purposes, your name stays anonymous)</span>
+                            </label>
+                            <input id="name" class="form-control" :class="{'is-invalid': error_bag.name}"
+                                   v-model="name" @input="error_bag.name = ''"
+                                   placeholder="Aishah Doe" />
+                            <label for="name" class="text-danger small">{{ error_bag.name }}</label>
                         </div>
-                        <div v-if="other_card">
-                            <div class="mb-3">
-                                <label for="name" class="form-label">
-                                    <span class="fw-bold">Your name</span>
-                                    <span class="small ms-1">(for billing purposes, your name stays anonymous)</span>
-                                </label>
-                                <input id="name" class="form-control" :class="{'is-invalid': error_bag.name}"
-                                       v-model="name" @input="error_bag.name = ''"
-                                       placeholder="Aishah Doe" />
-                                <label for="name" class="text-danger small">{{ error_bag.name }}</label>
-                            </div>
-                            <div class="mb-3">
-                                <stripe-elements v-if="stripeLoaded"
-                                                 v-slot="{ elements, instance }"
-                                                 ref="stripeElems"
-                                                 :stripe-key="stripeKey"
-                                >
-                                    <stripe-element
-                                        ref="stripeElem"
-                                        :elements="elements"
-                                        :options="cardOptions"
-                                        @change="checkCard"
-                                    />
-                                </stripe-elements>
-                            </div>
+                        <div class="mb-3">
+                            <stripe-elements v-if="stripeLoaded"
+                                             v-slot="{ elements, instance }"
+                                             ref="stripeElems"
+                                             :stripe-key="stripeKey"
+                            >
+                                <stripe-element
+                                    ref="stripeElem"
+                                    :elements="elements"
+                                    :options="cardOptions"
+                                    @change="checkCard"
+                                />
+                            </stripe-elements>
                         </div>
                         <p class="text-muted mb-4">
                             <span class="text-success"><font-awesome-icon icon="shield-halved" /></span>
@@ -89,6 +79,25 @@
                             <button class="btn btn-primary btn-block" :disabled="!validated" @click="upgrade">
                                 Upgrade Now <font-awesome-icon icon="arrow-right" />
                             </button>
+                        </div>
+                        <div class="text-center mt-3">
+                            <router-link :to="{name: 'dashboard'}">Cancel</router-link>
+                        </div>
+                    </div>
+                    <div class="card-body" v-else>
+                        <div class="alert alert-success message" v-if="succeeded">
+                            <h5>Thank you for subscribing.</h5>
+                            You have started <b>{{ (selected_plan || {}).name }}</b>.<br>
+                            You can cancel any time.
+                            <div v-if="renew_at">
+                                Your new billing will start on the {{ renew_at }}
+                            </div>
+                        </div>
+                        <div class="alert alert-success message" v-else-if="already_subscribed">
+                            You are already subscribed.
+                        </div>
+                        <div class="text-center mt-4">
+                            <router-link :to="{name: 'dashboard'}">Go to dashboard</router-link>
                         </div>
                     </div>
                 </div>
@@ -100,13 +109,13 @@
 </template>
 
 <script setup>
-import LoadingView from '../../partials/loading'
 import { StripeElements, StripeElement } from 'vue-stripe-js'
 import { loadStripe } from '@stripe/stripe-js'
+import { cloneObject } from '@/lib/helpers'
 import { stripeKey } from '../../../config'
-const stripeLoaded = ref()
-const stripeElems = ref()
-const stripeElem = ref()
+const stripeLoaded = ref(false)
+const stripeElems = ref(null)
+const stripeElem = ref(null)
 const cardOptions = ref({
     classes: {
         base: 'stripe-elements-container'
@@ -118,82 +127,99 @@ const cardOptions = ref({
         }
     },
 })
-const connectStripe = () => {
-    loadStripe(stripeKey).then(() => stripeLoaded.value = true)
-}
 
-import { ref, computed, watchEffect, onBeforeMount } from 'vue'
+import { ref, computed, watchEffect, onBeforeMount, onMounted } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
-import { asset, currencyFormat } from '@/lib/helpers'
+import { currencyFormat, getUTCDate } from '@/lib/helpers'
 import request from '@/axios/request/user/auth'
 
 const store = useStore()
 const router = useRouter()
 
-const me = computed(() => store.getters.user)
+const loading = ref(false)
+const already_subscribed = ref (false), banned = ref(false)
+const error_message = ref(''), succeeded = ref(false)
+const offer = computed(() => store.getters.applied_offer)
+const plans = ref([])
+const membership = ref(null)
+const selected_plan = computed(() => plans.value.find(el => el.id == membership.value))
+const name = ref('')
+const card_ready = ref(false)
+const renew_at = ref('')
+const error_bag = ref(initErrors())
+const validated = computed(() => !loading.value && membership.value && name.value && card_ready.value)
 watchEffect(() => {
-    if (me.value) {
-        if (me.value.subscription) router.push({name: 'dashboard'})
-        else ref_by.value = me.value.ref_by
-    }
-})
-
-
-const loading = ref(true)
-const ref_by = ref()
-const membership = ref(), card = ref(), name = ref()
-const plans = ref([]), cards = ref([])
-const other_card = ref(), card_ready = ref()
-const validated = computed(() => {
-    return membership.value
-        && ((!other_card.value && card.value)
-            || (other_card.value && name.value && card_ready.value)
-        )
-})
-watchEffect(() => {
-    if (other_card.value) connectStripe()
+    const user = store.getters.user
+    name.value = (user || {}).name
+    already_subscribed.value = store.getters.subscribed
 })
 
 onBeforeMount(() => {
-    request.prerequisiteUpgrade().then(({ data }) => {
-        if (!data.plans.length) return router.push({name: 'dashboard'})
-        ref_by.value = data.ref_by
-        name.value = data.name
+    request.plans().then(({ data }) => {
         plans.value = data.plans
-        const default_plan =  data.plans.find(el => !!el.default) || data.plans[0]
-        membership.value = default_plan.id
-        cards.value = data.cards
-        if (data.cards.length) card.value = data.cards[0].stripe_id
-        else other_card.value = true
-
-        loading.value = false
+        if (!data.plans.length) {
+            banned.value = true
+        } else {
+            const plan = data.plans.find(el => !!el.default) || data.plans[0] || {}
+            membership.value = plan.id
+        }
     })
 })
+onMounted(() => loadStripe(stripeKey).then(() => stripeLoaded.value = true))
 
-const error_bag = ref(initErrors())
 function initErrors() {
     return {
         membership: '',
-        card: '',
         name: '',
     }
 }
 
-const removeCard = stripe_id => {
-    request.removeCard({stripe_id: stripe_id}).then(() => {
-        cards.value = cards.value.filter(el => el.stripe_id !== stripe_id)
-        if (!cards.value.length) other_card.value = true
-        else if (!card.value) card.value = cards.value[0].stripe_id
-    })
+function discountPrice(price) {
+    const referral = cloneObject(offer.value)
+    if (referral) {
+        if (referral.type !== 'referral' && referral.discount_type === '$') {
+            price -= referral.discount
+        } else {
+            price = Math.floor(price * (1 - referral.discount / 100))
+        }
+    }
+    if (price < 0) price = 0
+    return price
 }
 
 const checkCard = e => card_ready.value = e.complete
 
-const upgrade = () => {
+const upgrade = async () => {
+    loading.value = true
+
     const cardElement = stripeElem.value.stripeElement
-    stripeElems.value.instance.createToken(cardElement).then(result => {
-        console.log(result)
-    })
+    const { token } = await stripeElems.value.instance.createToken(cardElement)
+    request.upgrade({
+        membership: membership.value,
+        name: name.value,
+        token: token.id,
+        offer: (store.getters.applied_offer || {}).referral_id,
+    }).then(({ data }) => {
+        succeeded.value = true
+        if (store.getters.subscription) {
+            renew_at.value = getUTCDate(data.renew_at, true)
+        }
+        store.dispatch('clearOffer')
+        store.dispatch('fetchUser')
+    }).catch(({ response }) => {
+        if (response) {
+            if (response.data && response.data.errors) {
+                const bag = initErrors(), errors = response.data.errors
+                for (const field in errors) bag[field] = errors[field][0]
+                error_bag.value = bag
+            } else if (response.data.message) {
+                error_message.value = response.data.message
+            }
+            if (response.status === 403) {
+                router.push({name: 'dashboard'})
+            }
+        }
+    }).finally(() => loading.value = false)
 }
 </script>

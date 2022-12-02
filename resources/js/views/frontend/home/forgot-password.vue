@@ -36,24 +36,19 @@
             </div>
         </div>
     </div>
-
-    <loading-view v-if="loading" />
 </template>
 
 <script setup>
-import LoadingView from '../../partials/loading'
-
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import request from '@/axios/request/user/guest'
 
 const router = useRouter()
 
-const loading = ref()
-const email = ref()
+const loading = ref(false)
+const email = ref('')
 const error_bag = ref(initErrors())
-const sent = ref()
-
+const sent = ref(false)
 const validated = computed(() => !loading.value && email.value)
 
 function initErrors() {
@@ -70,7 +65,7 @@ const sendRequest = () => {
         sent.value = true
     }).catch(({ response }) => {
         const bag = initErrors()
-        if (response && response.data.errors) {
+        if (response && response.data && response.data.errors) {
             const errors = response.data.errors
             for (const field in errors) bag[field] = errors[field][0]
         } else {

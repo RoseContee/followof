@@ -21,7 +21,10 @@
                         data-bs-toggle="tooltip" title="Copy to clipboard">
                     Copy
                 </button>
-                <button class="btn btn-primary" @click="createReferral" v-if="!referral_link">Create</button>
+                <button class="btn btn-primary" v-if="!referral_link"
+                        :disabled="loading" @click="createReferral">
+                    Create
+                </button>
             </div>
         </div>
     </div>
@@ -146,13 +149,9 @@
             </div>
         </div>
     </div>
-
-    <loading-view v-if="loading" />
 </template>
 
 <script setup>
-import LoadingView from '../../partials/loading'
-
 import { ref, computed, onMounted } from 'vue'
 import { useStore } from 'vuex'
 import { Tooltip, Modal } from 'bootstrap'
@@ -161,21 +160,22 @@ import request from '@/axios/request/user/auth'
 
 const store = useStore()
 
-const loading = ref()
-const pendingWithdrawal = ref(), error_message = ref()
+const loading = ref(false)
+const pendingWithdrawal = ref(false), error_message = ref('')
 const referral_discount = computed(() => store.getters.setting('referral_discount'))
 const referral_credit = computed(() => store.getters.setting('referral_credit'))
-const referral_link = ref()
-const clicks = ref(), signups = ref(), upgrades = ref()
-const balance = ref()
-const bank = ref()
+const referral_link = ref('')
+const clicks = ref(0), signups = ref(0), upgrades = ref(0)
+const balance = ref(0)
+const bank = ref(null)
 const edit_bank = ref(true)
 let bankModal
-const amount = ref()
-const country = ref(), currency = ref(), holder_name = ref(), bank_name = ref()
-const routing_number = ref(), account_number = ref(), iban = ref()
+const amount = ref('')
+const country = ref(''), currency = ref(''), holder_name = ref(''), bank_name = ref('')
+const routing_number = ref(''), account_number = ref(''), iban = ref('')
 const validateWithdraw = computed(() => {
-    return amount.value && amount.value >= 30 && amount.value <= Math.min(balance.value, 200)
+    return !loading.value
+        && amount.value && amount.value >= 30 && amount.value <= Math.min(balance.value, 200)
         && country.value && currency.value && holder_name.value && bank_name.value
         && routing_number.value && (account_number.value || iban.value)
 })
@@ -196,7 +196,7 @@ onMounted(() => {
         balance.value = data.balance
         pendingWithdrawal.value = !!data.withdrawal
 
-        if (bank.value = values[1].data.bank) edit_bank.value = false
+        bank.value = values[1].data.bank
         initBankForm()
     })
     const tooltipElement = document.getElementById('copy-to-clipboard')
@@ -206,10 +206,7 @@ onMounted(() => {
     })
     const elem = document.getElementById('withdrawModal')
     withdrawModal = new Modal(elem)
-    elem.addEventListener('hidden.bs.modal', event => {
-        if (bank.value) edit_bank.value = false
-        initBankForm()
-    })
+    elem.addEventListener('hidden.bs.modal', event => initBankForm())
 })
 
 function initErrors() {
@@ -221,14 +218,14 @@ function initErrors() {
 }
 
 function initBankForm() {
-    if (!bank.value) return
-    country.value = bank.value.country
-    currency.value = bank.value.currency
-    holder_name.value = bank.value.holder_name
-    bank_name.value = bank.value.bank_name
-    routing_number.value = bank.value.routing_number
-    account_number.value = bank.value.account_number
-    iban.value = bank.value.iban
+    if (bank.value) edit_bank.value = false
+    country.value = (bank.value || {}).country
+    currency.value = (bank.value || {}).currency
+    holder_name.value = (bank.value || {}).holder_name
+    bank_name.value = (bank.value || {}).bank_name
+    routing_number.value = (bank.value || {}).routing_number
+    account_number.value = (bank.value || {}).account_number
+    iban.value = (bank.value || {}).iban
 }
 
 const onCopy = () => {
@@ -237,9 +234,10 @@ const onCopy = () => {
 }
 
 const createReferral = () => {
+    loading.value = true
     request.createReferral().then(({ data }) => {
         referral_link.value = data.referral_link
-    })
+    }).finally(() => loading.value = false)
 }
 
 const checkAmount = () => {
@@ -267,13 +265,13 @@ const requestWithdraw = () => {
         pendingWithdrawal.value = true
         withdrawModal.hide()
     }).catch(({ response }) => {
-        if (response) {
-            if (response.data) {
+        if (response && response.data) {
+            if (response.data.errors) {
                 const bag = initErrors(), errors = response.data.errors
                 for (const field in errors) bag[field] = errors[field][0]
                 error_bag.value = bag
-            } else if (response.message) {
-                error_message.value = response.message
+            } else if (response.data.message) {
+                error_message.value = response.data.message
             }
         }
     }).finally(() => loading.value = false)

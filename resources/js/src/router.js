@@ -38,11 +38,17 @@ const router = createRouter({
                             path: '/password/forgot',
                             name: 'forgot-password',
                             component: () => import('@views/frontend/home/forgot-password'),
+                            meta: {
+                                guard: 'guest:user'
+                            }
                         },
                         {
                             path: '/password/reset',
                             name: 'reset-password',
                             component: () => import('@views/frontend/home/reset-password'),
+                            meta: {
+                                guard: 'guest:user'
+                            }
                         },
                         {
                             path: '/register',
@@ -103,6 +109,96 @@ const router = createRouter({
                 },
             ]
         },
+        // =============================================================================
+        // Admin Routes
+        // =============================================================================
+        {
+            path: '/admin',
+            children: [
+                {
+                    path: '/admin',
+                    component: () => import('@views/admin/auth/layouts'),
+                    meta: {
+                        guard: 'guest:admin'
+                    },
+                    children: [
+                        {
+                            path: '/admin',
+                            name: 'admin',
+                            redirect: {name: 'admin.login'}
+                        },
+                        {
+                            path: '/admin/login',
+                            name: 'admin.login',
+                            component: () => import('@views/admin/auth/login'),
+                        },
+                        {
+                            path: '/admin/password/forgot',
+                            name: 'admin.forgot-password',
+                            component: () => import('@views/admin/auth/forgot-password'),
+                        },
+                        {
+                            path: '/admin/password/reset',
+                            name: 'admin.reset-password',
+                            component: () => import('@views/admin/auth/reset-password'),
+                        },
+                    ],
+                },
+                {
+                    path: '/admin',
+                    component: () => import('@views/admin/partials/layouts'),
+                    meta: {
+                        guard: 'auth:admin'
+                    },
+                    children: [
+                        {
+                            path: '/admin/dashboard',
+                            name: 'admin.dashboard',
+                            redirect: {name: 'admin.users'}
+                        },
+                        {
+                            path: '/admin/users',
+                            name: 'admin.users',
+                            component: () => import('@views/admin/users'),
+                        },
+                        {
+                            path: '/admin/subs',
+                            name: 'admin.subs',
+                            component: () => import('@views/admin/subs'),
+                        },
+                        {
+                            path: '/admin/faqs',
+                            name: 'admin.faqs',
+                            component: () => import('@views/admin/faqs'),
+                        },
+                        {
+                            path: '/admin/feedbacks',
+                            name: 'admin.feedbacks',
+                            component: () => import('@views/admin/feedbacks'),
+                        },
+                        {
+                            path: '/admin/offers',
+                            name: 'admin.offers',
+                            component: () => import('@views/admin/offers'),
+                        },
+                        {
+                            path: '/admin/settings',
+                            name: 'admin.settings',
+                            component: () => import('@views/admin/settings'),
+                        },
+                        {
+                            path: '/admin/logout',
+                            name: 'admin.logout',
+                            component: () => import('@views/admin/logout'),
+                        },
+                    ],
+                },
+                {
+                    path: '/admin/:pathMatch(.*)*',
+                    redirect: {name: 'admin'},
+                }
+            ]
+        },
         {
             path: '/:pathMatch(.*)*',
             name: 'not-found',
@@ -112,15 +208,16 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from) => {
+    to.query.authsession && authService.saveUserToken(to.query.authsession)
     const token = authService.userToken(), aToken = authService.adminToken()
     if (to.meta.guard === 'guest:user' && token) {
         return {name: 'dashboard'}
     } else if (to.meta.guard === 'auth:user' && !token) {
         return {name: 'login'}
     } else if (to.meta.guard === 'guest:admin' && aToken) {
-        return {name: 'dashboard'}
+        return {name: 'admin.dashboard'}
     } else if (to.meta.guard === 'auth:admin' && !aToken) {
-        return {name: 'login'}
+        return {name: 'admin.login'}
     }
 })
 

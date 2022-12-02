@@ -27,4 +27,8 @@ class APILog extends Model
     public function user() {
         return $this->belongsTo(User::class);
     }
+
+    public function log() {
+        return $this->hasOne(APILog::class, 'api_log_id', 'id');
+    }
 }

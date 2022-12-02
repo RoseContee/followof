@@ -12,7 +12,7 @@ class Profile extends Model
     protected $primaryKey = 'user_id';
 
     protected $fillable = [
-        'user_id', 'referral_balance', 'name',
+        'user_id', 'country', 'referral_balance', 'name',
         'total_followed', 'follow_tool', 'follow_active_subs', 'follow_expired_subs',
         'follow_priority', 'daily_max_follow', 'scan_tool', 'scan_interval',
         'onlyfans_id', 'username',

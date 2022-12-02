@@ -6,55 +6,20 @@ use App\Http\Controllers\Controller;
 use App\Models\Onlyfans;
 use App\Models\Setting;
 use App\Models\Sub;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class V1Controller extends Controller
 {
-    private function getOnlyfansInfo($onlyfans) {
-        return [
-            'id'                => $onlyfans['onlyfans_id'],
-            'name'              => $onlyfans['name'],
-            'username'          => $onlyfans['username'],
-            'avatar'            => $onlyfans['avatar'],
-            'all'               => intval($onlyfans['all']),
-            'active'            => intval($onlyfans['active']),
-            'expired'           => intval($onlyfans['expired']),
-            'following'         => intval($onlyfans['following']),
-            'scanned_at'        => intval($onlyfans['scanned_at']),
-            'followed_active'   => intval($onlyfans['followed_active']),
-            'followed_expired'  => intval($onlyfans['followed_expired']),
-            'followed_at'       => intval($onlyfans['followed_at']),
-        ];
-    }
-
     public function me(Request $request) {
-        $user = auth()->user()->with([
+        $user = User::with([
             'profile', 'profile.onlyfans', 'membership'
-        ])->first();
-        $profile = $user['profile'];
+        ])->find(auth()->id());
         $subscription = subscriptionDetails($user);
-        $setting = Setting::getSetting([
-            'signinfo_link',
-            'free_period', 'free_follow_limit', 'fetch_limit', 'scan_intervals',
-            'follow_min_interval', 'follow_max_interval',
-        ], [
-            'fetch_limit' => 10, 'free_follow_limit' => 25,
-            'follow_min_interval' => 30000, 'follow_max_interval' => 90000,
-        ]);
-        $temp = getScanInterval($setting['scan_intervals'], $profile['scan_interval']);
-        $scan_intervals = $temp['scan_intervals'];
-        $scan_interval = $temp['scan_interval'];
-        $free_follow_limit = intval($setting['free_follow_limit']);
-        $total_followed = intval($profile['total_followed']);
-        if (!$subscription && $free_follow_limit < $total_followed) {
-            $total_followed = $free_follow_limit;
-        } else if ($subscription && $subscription['follow_limit'] && $subscription['follow_limit'] < $total_followed) {
-            $total_followed = $subscription['follow_limit'];
-        }
-
-        $onlyfans = $profile['onlyfans'];
-        if ($t = $request['t']) {
+        $profile = $user['profile'];
+        $onlyfans = $profile['onlyfans'] ?? null;
+        if ($onlyfans && ($t = $request['t'])) {
             try {
                 if (date('Y-m-d', (int)($onlyfans['followed_at'] / 1e3)) != date('Y-m-d', (int)($t / 1e3))) {
                     $onlyfans['followed_active'] = 0;
@@ -64,31 +29,25 @@ class V1Controller extends Controller
             } catch (\Exception $exception) {
             }
         }
+        $setting = Setting::getSetting(['free_follow_limit', 'scan_intervals']);
+        $temp = getScanInterval($setting['scan_intervals'], $profile['scan_interval']);
+        $scan_intervals = $temp['scan_intervals'];
+        $scan_interval = $temp['scan_interval'];
 
         return response()->json([
             'email'             => $user['email'],
-            'signinfo_link'     => $setting['signinfo_link'],
             'subscription'      => $subscription,
-            'free_period'       => $setting['free_period'],
-            'free_follow_limit' => $free_follow_limit,
-            'free_expired_at'   => null,
-            'fetch_limit'       => intval($setting['fetch_limit']),
             'scan_tool'         => !empty($profile['scan_tool']),
             'scan_interval'     => $scan_interval,
             'scan_intervals'    => $scan_intervals,
-            'total_followed'    => $total_followed,
+            'follow_limit'      => intval($subscription ? 0 : $setting['free_follow_limit']),
+            'total_followed'    => intval($profile['total_followed']),
             'follow_tool'       => !empty($profile['follow_tool']),
-            'can_follow'        => ($subscription && (!$subscription['follow_limit'] || $subscription['follow_limit'] > $total_followed))
-                                    || (!$subscription && $free_follow_limit > $total_followed),
             'follow_active_subs'  => !empty($profile['follow_active_subs']),
             'follow_expired_subs' => !empty($profile['follow_expired_subs']),
             'follow_priority'   => $profile['follow_priority'],
             'daily_max_follow'  => $profile['daily_max_follow'],
-            'follow_interval'   => [
-                'min' => intval($setting['follow_min_interval']),
-                'max' => intval($setting['follow_max_interval']),
-            ],
-            'onlyfans'  => $onlyfans ? $this->getOnlyfansInfo($onlyfans) : null,
+            'onlyfans'  => onlyfansInfo($onlyfans),
             'active'    => !empty($user['active']),
         ]);
     }
@@ -106,15 +65,14 @@ class V1Controller extends Controller
                 'errors' => $validator->errors()->messages(),
             ], 400);
         }
-        $setting = Setting::getSetting(['scan_intervals']);
-        $temp = getScanInterval($setting['scan_intervals'], $request['scan_interval']);
-        $scan_interval = $temp['scan_interval'];
+        $scan_intervals = Setting::getSetting('scan_intervals');
+        $scan_interval = getScanInterval($scan_intervals, $request['scan_interval'], false);
         $user = auth()->user();
         $user->profile()->updateOrCreate([
             'user_id' => $user['id']
         ], [
-            'follow_tool' => !empty($request['follow_tool']),
-            'scan_tool' => !empty($request['scan_tool']),
+            'follow_tool'   => !empty($request['follow_tool']),
+            'scan_tool'     => !empty($request['scan_tool']),
             'scan_interval' => $scan_interval,
         ]);
         return response()->json([
@@ -172,9 +130,9 @@ class V1Controller extends Controller
             'user_id' => $user['id']
         ], [
             'onlyfans_id' => $onlyfans_id,
-            'username' => $username,
+            'username'    => $username,
         ]);
-        return response()->json($this->getOnlyfansInfo($onlyfans));
+        return response()->json(onlyfansInfo($onlyfans));
     }
 
     public function saveOnlyfanSubs($id, Request $request) {
@@ -197,14 +155,14 @@ class V1Controller extends Controller
                 'errors' => $validator->errors()->messages()
             ], 400);
         }
-        $user = auth()->user();
-        if ($user->onlyfans()->where('onlyfans_id', $id)->doesntExist()) {
+        $user = User::with(['profile', 'profile.onlyfans'])->find(auth()->id());
+        $onlyfans = $user['profile']['onlyfans'] ?? null;
+        if (!$onlyfans || $onlyfans['onlyfans_id'] != $id) {
             return response()->json([
                 'status' => 'Not found',
             ], 404);
         }
-        $subs = $request['subs'];
-        foreach ($subs as $sub) {
+        foreach ($request['subs'] as $sub) {
             Sub::updateOrCreate([
                 'onlyfans_id'   => $id,
                 'sub_id'        => $sub['sub_id'],
@@ -228,11 +186,12 @@ class V1Controller extends Controller
 
     public function saveOnlyfansScan($id, Request $request) {
         $rule = [
-            'all'        => ['required', 'integer'],
-            'active'     => ['required', 'integer'],
-            'expired'    => ['required', 'integer'],
-            'following'  => ['required', 'integer'],
-            'scanned_at' => ['required', 'integer'],
+            'pending_balance'   => ['required', 'integer'],
+            'all'               => ['required', 'integer'],
+            'active'            => ['required', 'integer'],
+            'expired'           => ['required', 'integer'],
+            'following'         => ['required', 'integer'],
+            'scanned_at'        => ['required', 'integer'],
         ];
         $validator = Validator::make($request->all(), $rule);
         if ($validator->fails()) {
@@ -241,19 +200,21 @@ class V1Controller extends Controller
                 'errors' => $validator->errors()->messages(),
             ], 400);
         }
-        $user = auth()->user();
-        if (!($onlyfans = $user->onlyfans()->where('onlyfans_id', $id)->first())) {
+        $user = User::with(['profile', 'profile.onlyfans'])->find(auth()->id());
+        $onlyfans = $user['profile']['onlyfans'] ?? null;
+        if (!$onlyfans || $onlyfans['onlyfans_id'] != $id) {
             return response()->json([
                 'status' => 'Not found',
             ], 404);
         }
-        $onlyfans['all']                = $request['all'];
-        $onlyfans['active']             = $request['active'];
-        $onlyfans['expired']            = $request['expired'];
-        $onlyfans['following']          = $request['following'];
-        $onlyfans['scanned_at']         = $request['scanned_at'];
+        $onlyfans['pending_balance'] = $request['pending_balance'];
+        $onlyfans['all']             = $request['all'];
+        $onlyfans['active']          = $request['active'];
+        $onlyfans['expired']         = $request['expired'];
+        $onlyfans['following']       = $request['following'];
+        $onlyfans['scanned_at']      = $request['scanned_at'];
         $onlyfans->save();
-        return response()->json($this->getOnlyfansInfo($onlyfans));
+        return response()->json(onlyfansInfo($onlyfans));
     }
 
     public function saveOnlyfansFollow($id, $sub_id, Request $request) {
@@ -268,8 +229,9 @@ class V1Controller extends Controller
                 'errors' => $validator->errors()->messages(),
             ], 400);
         }
-        $user = auth()->user();
-        if (!($onlyfans = $user->onlyfans()->where('onlyfans_id', $id)->first())) {
+        $user = User::with(['profile', 'profile.onlyfans'])->find(auth()->id());
+        $onlyfans = $user['profile']['onlyfans'] ?? null;
+        if (!$onlyfans || $onlyfans['onlyfans_id'] != $id) {
             return response()->json([
                 'status' => 'Not found',
             ], 404);

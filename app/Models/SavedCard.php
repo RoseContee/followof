@@ -10,7 +10,7 @@ class SavedCard extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 'stripe_id', 'brand', 'brand_icon', 'last4'
+        'user_id', 'customer_id', 'brand', 'brand_icon', 'last4', 'default',
     ];
 
     public function user() {

@@ -35,6 +35,10 @@ class Referral extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function prices() {
+        return $this->hasMany(Price::class, 'offer_id', 'id');
+    }
+
 
     public static function generateCode($seed) {
         do {

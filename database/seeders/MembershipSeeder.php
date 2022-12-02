@@ -14,15 +14,5 @@ class MembershipSeeder extends Seeder
      */
     public function run()
     {
-        Membership::upsert([[
-            'name' => 'Unlimited Membership Access',
-            'description' => 'Unlimited expired follows',
-            'price' => 199,
-            'period' => 1,
-            'unit' => 'month',
-            'follow_limit' => null,
-            'order' => 0,
-            'default' => 1,
-        ]], ['name']);
     }
 }

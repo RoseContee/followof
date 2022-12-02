@@ -1,0 +1,74 @@
+<template>
+    <div v-if="!sent">
+        <h5 class="text-center mb-4">Reset password</h5>
+        <p>Enter email address so can reset password.</p>
+        <div class="mb-4">
+            <input type="email" id="email" class="form-control"
+                   :class="[{'is-invalid': error_bag.email}]"
+                   v-model="email" @input="error_bag.email = ''"
+                   placeholder="Email">
+            <label for="email" class="invalid-feedback mt-0">{{ error_bag.email }}</label>
+        </div>
+        <div class="d-grid mb-3">
+            <button class="btn btn-primary btn-rounded"
+                    :disabled="!validated" @click="sendRequest">Next</button>
+        </div>
+        <p class="text-center">
+            <router-link class="text-decoration-none text-dark"
+                         :to="{name: 'admin.login'}">Back to Login</router-link>
+        </p>
+    </div>
+    <div v-else>
+        <h5 class="text-center mb-4">Password sent</h5>
+        <p>An email has been sent to <b>{{ email }}</b>.
+            If this email address is registered to <b>followof.com</b>,
+            you'll receive instructions on how to set a new password.</p>
+        <p class="text-end">
+            <a href="javascript:void(0)" class="text-primary"
+               @click="sent = false">Didn't get an email?</a>
+        </p>
+        <div class="d-grid mb-3">
+            <button class="btn btn-primary btn-rounded"
+                    @click="router.push({name: 'admin.login'})">Enter new password</button>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
+import request from '@/axios/request/admin/guest'
+
+const router = useRouter()
+
+const loading = ref(false)
+const email = ref('')
+const error_bag = ref(initErrors())
+const sent = ref(false)
+
+const validated = computed(() => !loading.value && email.value)
+
+function initErrors() {
+    return {
+        email: ''
+    }
+}
+
+const sendRequest = () => {
+    loading.value = true
+    request.forgot({
+        email: email.value
+    }).then(response => {
+        sent.value = true
+    }).catch(({ response }) => {
+        const bag = initErrors()
+        if (response && response.data && response.data.errors) {
+            const errors = response.data.errors
+            for (const field in errors) bag[field] = errors[field][0]
+        } else {
+            bag.email = 'Something went wrong.'
+        }
+        error_bag.value = bag
+    }).finally(() => loading.value = false)
+}
+</script>

@@ -1,9 +1,8 @@
 <?php
+
+use App\Models\Setting;
+
 if (!function_exists('tokenInfo')) {
-    /**
-     * @param $token
-     * @return array
-     */
     function accessTokenInfo($token) {
         return [
             'access_token' => $token,
@@ -14,62 +13,70 @@ if (!function_exists('tokenInfo')) {
 }
 
 if (!function_exists('protectEmail')) {
-    /**
-     * @param $email
-     * @return string
-     */
     function protectEmail($email) {
         $temp = explode('@', $email);
         return substr($temp[0], 0, 2).'**'.substr($temp[0], -1).'@'.$temp[1];
     }
 }
 
-if (!function_exists('getOfferMessage')) {
-    /**
-     * @param $referral
-     * @param null|mixed $discount
-     * @return string
-     */
-    function getOfferMessage($referral, $discount = null) {
+if (!function_exists('getOffer')) {
+    function getOffer($referral) {
         if (!$referral) return null;
         if ($referral['type'] == 'offer') {
-            $message = "You've received {$referral['description']}";
-        } else {
+            $discount = $referral['discount'];
+            $type = $referral['discount_type'];
+            $description = "You've received <b>{$referral['description']}</b>";
+        } else if (($referral['user']['active'] ?? false)
+            && ($referral_discount = Setting::getSetting('referral_discount'))
+        ) {
+            $discount = $referral_discount;
+            $type = '%';
             $refer = $referral['user'];
             if (!($ref_by = ($refer['profile']['username'] ?? null))) {
                 $ref_by = protectEmail($refer['email']);
             }
-            $message = "You've received a {$discount}% LIFETIME DISCOUNT because you got referred by {$ref_by}";
+            $description = "You've received <b>{$discount}% LIFETIME DISCOUNT</b> because you got referred by <b>{$ref_by}</b>";
+        } else {
+            return null;
         }
-        return $message;
+        return [
+            'referral_id'   => $referral['id'],
+            'discount'      => $discount,
+            'discount_type' => $type,
+            'description'   => $description,
+        ];
     }
 }
 
 if (!function_exists('subscriptionDetails')) {
     function subscriptionDetails($user) {
-        if ($membership = $user['membership']) {
-            $subscription = [
-                'name'          => $membership['name'],
-                'description'   => $membership['description'],
-                'follow_limit'  => intval($membership['follow_limit']) ?: null,
-                'price'         => floatval($user['membership_price']),
-                'expired_at'    => strtotime($user['membership_expired_at']) * 1000,
-                'active'        => $user['membership_active'],
-            ];
+        if (!($membership = $user['membership'])) return null;
+        if (($user['membership_expired_at'] && time() * 1000 > $user['membership_expired_at'])
+            || !$user['subscription_id']
+        ) {
+            //Check subscription status manually
+            // do here
+            //End
+            $user['membership_id'] = $user['membership_expired_at'] =
+            $user['subscription_id'] = $user['subscription_price'] =
+            $user['subscription_active'] = null;
+            $user->save();
+            return null;
         }
-        return $subscription ?? null;
+        return [
+            'name'          => $membership['name'],
+            'description'   => $membership['description'],
+            'price'         => floatval($user['subscription_price']),
+            'expires_on'    => $user['membership_expired_at'],
+            'active'        => !empty($user['subscription_active']),
+        ];
     }
 }
 
 if (!function_exists('getScanInterval')) {
-    /**
-     * @param $setting
-     * @param $scan_interval_value
-     * @return array
-     */
-    function getScanInterval($setting, $scan_interval_value) {
+    function getScanInterval($scan_interval_values, $scan_interval_value, $both = true) {
         $scan_intervals = [];
-        $intervals = explode(',', $setting ?? '6 hours,2 days');
+        $intervals = explode(',', $scan_interval_values ?? '6 hours,2 days');
         foreach ($intervals as $interval) {
             $scan_intervals[strtotime($interval, 0) * 1000] = $interval;
         }
@@ -82,9 +89,32 @@ if (!function_exists('getScanInterval')) {
             $last_interval = $interval;
         }
         if (!$scan_interval) $scan_interval = $last_interval;
+        if ($both) {
+            return [
+                'scan_interval'  => $scan_interval,
+                'scan_intervals' => $scan_intervals,
+            ];
+        }
+        return $scan_interval;
+    }
+}
+
+if (!function_exists('onlyfansInfo')) {
+    function onlyfansInfo($onlyfans) {
+        if (!$onlyfans) return null;
         return [
-            'scan_interval'  => $scan_interval,
-            'scan_intervals' => $scan_intervals,
+            'id'                => $onlyfans['onlyfans_id'],
+            'name'              => $onlyfans['name'],
+            'username'          => $onlyfans['username'],
+            'avatar'            => $onlyfans['avatar'],
+            'all'               => intval($onlyfans['all']),
+            'active'            => intval($onlyfans['active']),
+            'expired'           => intval($onlyfans['expired']),
+            'following'         => intval($onlyfans['following']),
+            'scanned_at'        => intval($onlyfans['scanned_at']),
+            'followed_active'   => intval($onlyfans['followed_active']),
+            'followed_expired'  => intval($onlyfans['followed_expired']),
+            'followed_at'       => intval($onlyfans['followed_at']),
         ];
     }
 }

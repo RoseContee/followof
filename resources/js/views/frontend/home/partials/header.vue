@@ -29,9 +29,9 @@
             </div>
         </div>
     </nav>
-    <div class="container" v-if="!subscription && offer">
+    <div class="container" v-if="!subscribed && offer">
         <div class="alert alert-success mt-3">
-            <p><b>{{ offer }}</b></p>
+            <p v-html="offer.description"></p>
             <p class="mb-0" v-if="loggedIn">
                 👉 <router-link :to="{name: 'upgrade'}">Upgrade your membership</router-link>
                 to get your discount.
@@ -53,11 +53,7 @@ import { asset } from '@/lib/helpers'
 
 const store = useStore()
 
-const subscription = computed(() => (store.getters.user || {}).subscription)
+const subscribed = computed(() => store.getters.subscribed)
 const loggedIn = computed(() => !!store.getters.user)
-const offer = computed(() => {
-    return (store.getters.offer || {}).message
-        || (store.getters.user || {}).offer
-        || store.getters.setting('offer')
-})
+const offer = computed(() => store.getters.applied_offer)
 </script>

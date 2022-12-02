@@ -36,13 +36,9 @@
             </div>
         </div>
     </div>
-
-    <loading-view v-if="loading" />
 </template>
 
 <script setup>
-import LoadingView from '../../partials/loading'
-
 import { ref, computed, watchEffect } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
@@ -51,10 +47,10 @@ import request from '@/axios/request/home'
 const store = useStore()
 const router = useRouter()
 
-const loading = ref()
-const submitted = ref()
-const error_message = ref()
-const email = ref(), message = ref()
+const loading = ref(false)
+const submitted = ref(false)
+const error_message = ref('')
+const email = ref(''), message = ref('')
 const error_bag = ref(initErrors())
 
 const validated = computed(() => {
@@ -86,7 +82,7 @@ const submit = () => {
     }).then(response => {
         submitted.value = true
     }).catch(({ response }) => {
-        if (response) {
+        if (response && response.data) {
             if (response.data.errors) {
                 const bag = initErrors(), errors = response.data.errors
                 for (const field in errors) bag[field] = errors[field][0]

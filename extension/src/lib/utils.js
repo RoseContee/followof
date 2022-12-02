@@ -54,3 +54,11 @@ export const getUTCDate = time => {
 }
 
 export const random = (min, max) => Math.floor(Math.random() * (max - min + 1) + min)
+
+export const cloneObject = obj => {
+    try {
+        return JSON.parse(JSON.stringify(obj))
+    } catch {
+    }
+    return obj
+}

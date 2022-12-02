@@ -16,7 +16,7 @@ class CreateWithdrawalsTable extends Migration
         Schema::create('withdrawals', function (Blueprint $table) {
             $table->id();
             $table->bigInteger('user_id');
-            $table->decimal('amount');
+            $table->string('amount');
             $table->string('country');
             $table->string('currency');
             $table->string('holder_name');

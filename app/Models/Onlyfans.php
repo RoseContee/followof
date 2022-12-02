@@ -10,7 +10,7 @@ class Onlyfans extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 'onlyfans_id', 'name', 'username', 'avatar',
+        'user_id', 'onlyfans_id', 'name', 'username', 'avatar', 'pending_balance',
         'all', 'active', 'expired', 'following', 'scanned_at',
         'followed_active', 'followed_expired', 'followed_at',
         'cookie'

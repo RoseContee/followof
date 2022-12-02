@@ -6,7 +6,9 @@ export default {
         user: null
     }),
     getters: {
-        user: state => cloneObject(state.user)
+        user: state => cloneObject(state.user),
+        subscription: state => (state.user || {}).subscription,
+        subscribed: state => !!((state.user || {}).subscription || {}).active
     },
     mutations: {
         SET_USER: (state, user) => state.user = user,

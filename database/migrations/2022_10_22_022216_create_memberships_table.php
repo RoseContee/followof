@@ -15,11 +15,12 @@ class CreateMembershipsTable extends Migration
     {
         Schema::create('memberships', function (Blueprint $table) {
             $table->id();
+            $table->string('product_id')->comment('stripe id of this product.');
             $table->string('name')->unique();
             $table->text('description')->nullable();
-            $table->decimal('price');
-            $table->tinyInteger('period');
-            $table->enum('unit', ['month', 'year'])->default('month');
+            $table->string('price', 8);
+            $table->tinyInteger('period'); //Maximum of one year interval allowed (1 year, 12 months, or 52 weeks).
+            $table->enum('unit', ['month', 'year'])->default('month'); //day, week, month or year
             $table->integer('follow_limit')->nullable();
             $table->integer('order')->default(0);
             $table->boolean('default')->default(false);

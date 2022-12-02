@@ -16,10 +16,19 @@ class CreateTransactionsTable extends Migration
         Schema::create('transactions', function (Blueprint $table) {
             $table->id();
             $table->bigInteger('user_id');
-            $table->enum('payment_method', ['stripe', 'balance']);
-            $table->string('transaction_id');
-            $table->decimal('amount');
-            $table->string('cc_digits')->nullable();
+            $table->string('customer_id');
+            $table->string('subscription_id'); // transaction ID
+            $table->string('invoice_id');
+            $table->string('price_id');
+            $table->string('product_id');
+            $table->string('amount');
+            $table->bigInteger('membership_id');
+            $table->bigInteger('offer_id')->nullable();
+            $table->integer('period')->nullable();
+            $table->string('unit')->nullable();
+            $table->string('started_at')->nullable();
+            $table->string('end_at')->nullable();
+            $table->enum('type', ['start', 'renew', 'recurring', 'cancel']);
             $table->timestamps();
         });
     }

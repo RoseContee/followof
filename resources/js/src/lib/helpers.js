@@ -5,6 +5,8 @@ export const asset = url => {
     return link + url
 }
 
+export const getDateFromTimestamp = time =>  new Date((time = new Date(Number(time))).getFullYear(), time.getMonth(), time.getDate(), 0, 0, 0, 0).getTime()
+
 export const formattedNumber = number => {
     if (!Number(number)) return number
     if (number < 1e4) {

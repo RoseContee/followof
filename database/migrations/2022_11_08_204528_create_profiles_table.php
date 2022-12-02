@@ -15,7 +15,8 @@ class CreateProfilesTable extends Migration
     {
         Schema::create('profiles', function (Blueprint $table) {
             $table->bigInteger('user_id')->primary();
-            $table->decimal('referral_balance')->default(0)->comment('The credit amount they received when someone used their referral link.');
+            $table->string('country', 5)->nullable();
+            $table->string('referral_balance')->default(0)->comment('The credit amount they received when someone used their referral link.');
             $table->string('name')->nullable()->comment('The name they input when start subscription.');
             $table->integer('total_followed')->default(0);
             $table->boolean('follow_tool')->default(true);

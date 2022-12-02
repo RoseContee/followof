@@ -12,6 +12,10 @@ class Home {
         this.axios.interceptors.request.use(interceptors.requestInterceptor)
     }
 
+    country() {
+        return this.axios.get('country')
+    }
+
     settings() {
         return this.axios.get('settings')
     }

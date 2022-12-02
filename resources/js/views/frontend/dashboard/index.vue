@@ -1,7 +1,9 @@
 <template>
     <div class="d-flex align-items-center mb-4">
-        <div class="user-avatar">
-            <font-awesome-icon icon="far fa-circle-user" />
+        <div class="avatar">
+            <img :src="avatar" v-if="avatar"
+                 class="img-fluid" alt="profile">
+            <font-awesome-icon icon="user" v-else/>
         </div>
         <div class="ms-2">
             <h3>{{ username && `${username}'s` || 'My' }} Dashboard</h3>
@@ -17,20 +19,22 @@
         <p>
             Please install the chrome extension and follow the onscreen instructions to start following users.
         </p>
-        <p>
-            <a :href="chrome_store" class="btn btn-primary" target="_blank" v-if="chrome_store">INSTALL EXTENSION</a>
+        <p v-if="chrome_store">
+            <a :href="chrome_store" class="btn btn-primary" target="_blank">INSTALL EXTENSION</a>
         </p>
-        <p>If you have any question, please <a href="javascript:void(0)" class="text-primary">contact us</a></p>
+        <p>If you have any question,
+            please <router-link :to="{name: 'contact'}" class="text-primary">contact us</router-link>
+        </p>
     </div>
     <div v-else>
         <p class="text-primary fw-bold" v-if="subscription">
-            Subscription expires in {{ getUTCDate(subscription.expired_at) }}.
+            Subscription expires on {{ getUTCDate(subscription.expires_on, true) }}.
         </p>
-        <div v-if="!subscription || subscription.follow_limit">
+        <div v-else>
             <p>Fans followed: <span class="fw-bold text-danger">{{ follow_limit_info }}</span></p>
             <p>
                 <button class="btn btn-primary" @click="router.push({name: 'upgrade'})">
-                    UPGRADE {{ !subscription && 'TO UNLIMITED FOLLOWS' || 'PLAN' }}
+                    UPGRADE TO UNLIMITED FOLLOWS
                 </button>
             </p>
         </div>
@@ -129,118 +133,143 @@
             </p>
         </div>
     </div>
-    <div class="table-responsive">
-        <table class="table table-hover">
-            <thead>
-            <tr>
-                <th></th>
-                <th>Name</th>
-                <th>Sub Status</th>
-                <th>Sign Up</th>
-                <th>Canceled</th>
-                <th>Total Duration</th>
-                <th>Money Spent</th>
-                <th>Last Seen</th>
-                <th>Action</th>
-            </tr>
-            <tr>
-                <th>
-                    <font-awesome-icon icon="search" />
-                </th>
-                <th>
-                    <input class="custom-control" />
-                </th>
-                <th>
-                    <select class="custom-control">
-                        <option value=""></option>
-                        <option value="active">Active</option>
-                        <option value="expired">Expired</option>
-                    </select>
-                </th>
-                <th>
-                    <input class="custom-control" />
-                </th>
-                <th>
-                    <input class="custom-control" />
-                </th>
-                <th>
-                    <input class="custom-control" />
-                </th>
-                <th>
-                    <input class="custom-control" />
-                </th>
-                <th>
-                    <input class="custom-control" />
-                </th>
-                <th>
-                    <select class="custom-control">
-                        <option value=""></option>
-                        <option value="followed">Followed</option>
-                        <option value="skipped">Skipped</option>
-                        <option value="pending">Pending</option>
-                    </select>
-                </th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr v-for="(sub, index) in subs" :key="index">
-                <td></td>
-                <td>
-                    Name<br>
-                    <span class="text-muted small">@username</span>
-                </td>
-                <td>Active</td>
-                <td>
-                    2nd Dec, 2021
-                </td>
-                <td>
-                    <div class="text-center">-</div>
-                </td>
-                <td>
-                    9 months
-                </td>
-                <td>
-                    $120
-                </td>
-                <td>
-                    11st Nov, 2022
-                </td>
-                <td>
-                    <span class="info success">
-                        Followed
-                    </span>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
+
+    <ag-grid-vue
+        ref="agGridTable"
+        class="ag-theme-alpine w-100 my-4"
+        domLayout="autoHeight"
+        :animateRows="true"
+        :pagination="true"
+        :paginationPageSize="25"
+        :modules="modules"
+        :components="components"
+        :defaultColDef="defaultColDef"
+        :columnDefs="columnDefs"
+        :rowData="subs"
+    >
+    </ag-grid-vue>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ClientSideRowModelModule } from '@ag-grid-community/client-side-row-model'
+import NameCell from '../../partials/grid/name'
+import AvatarCell from '../../partials/grid/avatar'
+import StatusCell from '../../partials/grid/status'
+const modules = ref([ClientSideRowModelModule])
+const rowData = computed(() => store.getters['admin/data'])
+const components = ref({
+    NameCell, AvatarCell, StatusCell
+})
+const defaultColDef = ref({
+    sortable: true,
+    resizable: true,
+    suppressMenu: true,
+    floatingFilter: true,
+})
+const columnDefs = ref([
+    {
+        headerName: '',
+        field: 'avatar',
+        sortable: false,
+        width: 66,
+        cellRenderer: 'AvatarCell',
+    },
+    {
+        headerName: 'Name',
+        field: 'name',
+        wrapText: true,
+        autoHeight: true,
+        filter: true,
+        width: 150,
+        cellRenderer: 'NameCell',
+    },
+    {
+        headerName: 'Email',
+        field: 'email',
+        filter: true,
+        width: 200,
+    },
+    {
+        headerName: 'Sign Up',
+        field: 'subscribed_at',
+        valueFormatter: dateFormat,
+        comparator: dateComparator,
+        filter: 'agDateColumnFilter',
+        filterParams: {comparator: dateComparator},
+        width: 150,
+    },
+    {
+        headerName: 'Canceled',
+        field: 'expired_at',
+        valueFormatter: dateFormat,
+        comparator: dateComparator,
+        filter: 'agDateColumnFilter',
+        filterParams: {comparator: dateComparator},
+        width: 150,
+    },
+    {
+        headerName: 'Total Duration',
+        field: 'duration',
+        filter: true,
+        width: 150,
+    },
+    {
+        headerName: 'Money Spent',
+        field: 'money_spent',
+        valueFormatter: currencyFormat,
+        filter: true,
+        width: 150,
+    },
+    {
+        headerName: 'Action',
+        field: 'status',
+        filter: true,
+        width: 150,
+        cellRenderer: 'StatusCell',
+    },
+    {
+        headerName: 'Last Seen',
+        field: 'last_seen',
+        valueFormatter: dateFormat,
+        comparator: dateComparator,
+        filter: 'agDateColumnFilter',
+        filterParams: {comparator: dateComparator},
+        width: 150,
+    },
+])
+function dateFormat(params) {
+    return getUTCDate(params.value, true)
+}
+function dateComparator(value1, value2) {
+    return getDateFromTimestamp(value1) - getDateFromTimestamp(value2)
+}
+function currencyFormat(params) {
+    if (params.value === '-') return '-'
+    const number = formattedNumber(params.value)
+    return number ? `$${number}` : ''
+}
+
+import { ref, computed, onBeforeMount } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
-import { formattedNumber, getUTCDate } from '@/lib/helpers'
+import { getDateFromTimestamp, formattedNumber, getUTCDate } from '@/lib/helpers'
 import request from '@/axios/request/user/auth'
 
 const store = useStore()
 const router = useRouter()
 
-const me = computed(() => store.getters.user)
-const username = ref()
+const username = ref(''),
+    avatar = computed(() => (store.getters.user || {}).avatar)
 const active_followers = ref('-'), expired_followers = ref('-'), following = ref('-')
-const installed = ref()
+const installed = ref(false)
 const chrome_store = computed(() => store.getters.setting('chrome_store'))
-const subscription = computed(() => me && me.value.subscription)
+const subscription = computed(() => store.getters.subscription)
 const total_followed = ref(0)
 const follow_limit_info = computed(() => {
-    const follow_limit = subscription.value
-        && subscription.value.follow_limit
-        || store.getters.setting('free_follow_limit')
-    const total_followed = Math.min(total_followed.value, follow_limit)
-    return `${total_followed}/${follow_limit} Limit`
+    const follow_limit = store.getters.setting('free_follow_limit')
+    return `${Math.min(total_followed.value, follow_limit)}/${follow_limit} Limit`
 })
-const today_followed = ref(0), hit_daily_limit = ref()
+const today_followed = ref(0), hit_daily_limit = ref(false)
 const follow_tool = ref(true)
 const follow_active_subs = ref(true), follow_expired_subs = ref(true), follow_priority = ref('expired')
 const daily_max_follow = ref('')
@@ -250,7 +279,7 @@ const scanned_at = ref('-')
 const subs = ref([])
 const error_bag = ref(initErrors())
 
-onMounted(() => {
+onBeforeMount(() => {
     request.dashboard().then(({ data }) => {
         username.value          = data.username
         active_followers.value  = data.active_followers
@@ -275,9 +304,7 @@ onMounted(() => {
             username: username.value
         })
     })
-    request.subs().then(({ data }) => {
-        subs.value = data.subs.data
-    })
+    request.subs().then(({ data }) => subs.value = data)
 })
 
 function initErrors() {
@@ -290,7 +317,7 @@ function initErrors() {
 
 const validateDailyMaxFollow = () => {
     if (daily_max_follow.value < 0) {
-        error_bag.value.daily_max_follow = 'This value cannot be negative';
+        error_bag.value.daily_max_follow = 'The daily max follow must be greater than 0.';
     } else if (daily_max_follow.value === 0) {
         error_bag.value.daily_max_follow = 'You cannot follow any subs. If you want to stop follow, please switch off follow tool instead of.'
     } else {
@@ -299,7 +326,7 @@ const validateDailyMaxFollow = () => {
 }
 
 const saveChange = () => {
-    const payload = {
+    request.saveProfile({
         follow_tool: follow_tool.value,
         follow_active_subs: follow_active_subs.value,
         follow_expired_subs: follow_expired_subs.value,
@@ -307,12 +334,13 @@ const saveChange = () => {
         daily_max_follow: daily_max_follow.value,
         scan_tool: scan_tool.value,
         scan_interval: scan_interval.value,
-    }
-    request.saveProfile(payload).catch(({ response }) => {
+    }).catch(({ response }) => {
         if (response && response.data) {
-            const bag = initErrors(), errors = response.data.errors
-            for (const field in errors) bag[field] = errors[field][0]
-            error_bag.value = bag
+            if (response.data.errors) {
+                const bag = initErrors(), errors = response.data.errors
+                for (const field in errors) bag[field] = errors[field][0]
+                error_bag.value = bag
+            }
         }
     })
 }

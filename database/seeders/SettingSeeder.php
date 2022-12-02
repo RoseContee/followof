@@ -21,6 +21,12 @@ class SettingSeeder extends Seeder
             'key' => 'favicon',
             'value' => 'favicon.ico',
         ], [
+            'key' => 'contact_email',
+            'value' => 'contact@followof.com',
+        ], [
+            'key' => 'feedback_email',
+            'value' => 'feedback@followof.com',
+        ], [
             'key' => 'chrome_store',
             'value' => 'https://chrome.google.com/webstore/category/extensions',
         ], [

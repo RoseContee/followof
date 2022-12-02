@@ -11,6 +11,7 @@ class Membership extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'product_id',
         'name', 'description', 'price', 'period', 'unit', 'follow_limit',
         'order', 'default',
     ];
@@ -19,7 +20,12 @@ class Membership extends Model
         $query->where('default', 1);
     }
 
+
     public function users() {
         return $this->hasMany(User::class);
+    }
+
+    public function prices() {
+        return $this->hasMany(Price::class);
     }
 }

@@ -13,7 +13,7 @@
     </div>
     <div class="form-sticky">
         <textarea class="form-control custom-control" rows="10"
-                  v-model="message" @input="validateMessage"></textarea>
+                  v-model="message" @input="checkMessage"></textarea>
         <label class="form-label">{{ message.length }} / 2000</label>
     </div>
     <label class="text-danger small">{{ error_bag.message }}</label>
@@ -32,26 +32,23 @@
     </div>
     <p class="fst-italic mt-2 mb-0">{{ selected_file }}</p>
     <label class="text-danger small">{{ error_bag.attach }}</label>
-
-    <loading-view v-if="loading" />
 </template>
 
 <script setup>
-import LoadingView from '../../partials/loading'
-
 import { ref, computed } from 'vue'
 import request from '@/axios/request/user/auth'
 
-const loading = ref()
-const submitted = ref()
-const error_message = ref()
-const message = ref(''), selected_file = ref()
+const loading = ref(false)
+const submitted = ref(false)
+const error_message = ref('')
+const message = ref(''), selected_file = ref('')
 let attach = null
 const error_bag = ref(initErrors())
 
 const validated = computed(() => {
     return !loading.value && !submitted.value
         && message.value && message.value.length <= 2000
+        && (!attach || attach.size < 10 * 1024 * 1024)
 })
 
 function initErrors() {
@@ -61,7 +58,7 @@ function initErrors() {
     }
 }
 
-const validateMessage = () => {
+const checkMessage = () => {
     if (message.value.length > 2000) error_bag.messgae = 'The message must not be greater than 2000 characters.'
     else error_bag.message = ''
 }
@@ -69,9 +66,17 @@ const validateMessage = () => {
 const selectFiles = (e) => {
     attach = e.target.files.length ? e.target.files[0] : null
     if (attach) {
-        selected_file.value = attach.name
+        if (attach.size < 10 * 1024 * 1024) {
+            selected_file.value = attach.name
+            error_bag.value.attach = ''
+        } else {
+            attach = null
+            selected_file.value = ''
+            error_bag.value.attach = 'The attach must not be greater than 10MB.'
+        }
     } else {
         selected_file.value = ''
+        error_bag.value.attach = ''
     }
 }
 
@@ -91,7 +96,7 @@ const submit = () => {
         message.value = selected_file.value = ''
         attach = null
     }).catch(({ response }) => {
-        if (response) {
+        if (response && response.data) {
             if (response.data.errors) {
                 const bag = initErrors(), errors = response.data.errors
                 for (const field in errors) bag[field] = errors[field][0]

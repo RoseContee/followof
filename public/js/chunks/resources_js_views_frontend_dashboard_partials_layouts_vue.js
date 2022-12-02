@@ -26,7 +26,7 @@ __webpack_require__.r(__webpack_exports__);
     expose();
     var route = (0,vue_router__WEBPACK_IMPORTED_MODULE_3__.useRoute)(),
       router = (0,vue_router__WEBPACK_IMPORTED_MODULE_3__.useRouter)();
-    var toggleSidebar = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)();
+    var toggleSidebar = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(false);
     var __returned__ = {
       route: route,
       router: router,
@@ -106,11 +106,17 @@ var _hoisted_13 = {
 var _hoisted_14 = {
   "class": "main-content"
 };
-var _hoisted_15 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
+var _hoisted_15 = {
+  "class": "navbar"
+};
+var _hoisted_16 = {
+  "class": "container-fluid"
+};
+var _hoisted_17 = /*#__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("i", {
   "class": "hamburger align-self-center"
 }, null, -1 /* HOISTED */);
-var _hoisted_16 = [_hoisted_15];
-var _hoisted_17 = {
+var _hoisted_18 = [_hoisted_17];
+var _hoisted_19 = {
   "class": "content"
 };
 function render(_ctx, _cache, $props, $setup, $data, $options) {
@@ -213,12 +219,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Logout ")];
     }),
     _: 1 /* STABLE */
-  })])])])])], 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+  })])])])])], 2 /* CLASS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("nav", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
     "class": "sidebar-toggle",
     onClick: _cache[0] || (_cache[0] = function ($event) {
       return $setup.toggleSidebar = !$setup.toggleSidebar;
     })
-  }, _hoisted_16), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("main", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_router_view)])])]);
+  }, _hoisted_18)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("main", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_router_view)])])]);
 }
 
 /***/ }),

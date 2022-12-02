@@ -44,10 +44,11 @@ body {
     display: none;
 }
 
-a {
+a, a.link {
     color: #00AFF0;
     text-decoration: none;
     font-weight: 500;
+    cursor: pointer;
 }
 
 p {
