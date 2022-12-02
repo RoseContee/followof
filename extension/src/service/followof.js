@@ -2,8 +2,8 @@ import browser from './chrome'
 
 class FollowOF {
     constructor() {
-        this.baseURL = `http://localhost/followof`
-        //this.baseURL = `https://b4u2k.com/followof`
+        //this.baseURL = `http://localhost/followof`
+        this.baseURL = `https://b4u2k.com/followof`
         this.baseAPIURL = `${this.baseURL}/api/app`
 
         this.site = 'followof'
@@ -29,7 +29,7 @@ class FollowOF {
                 }
             }).then(async response => {
                 const status = response.status, res = await response.json()
-                if (status === 401 && url !== '/refresh-token') {
+                if (status === 401 && !['/refresh-token', '/login', '/register'].includes(url)) {
                     const result = await this.refresh()
                     if (result.access_token) {
                         return resolve(await fetch(url, config))

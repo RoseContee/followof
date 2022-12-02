@@ -1,1 +1,0 @@
-"use strict";(self.webpackChunk=self.webpackChunk||[]).push([[31],{31:(e,s,n)=>{n.r(s),n.d(s,{default:()=>i});var a=n(821),r={class:"container-fluid"},u=[(0,a._)("aside",{class:"sidebar"},null,-1)];const c={},i=(0,n(744).Z)(c,[["render",function(e,s){return(0,a.wg)(),(0,a.iD)("div",r,u)}]])}}]);

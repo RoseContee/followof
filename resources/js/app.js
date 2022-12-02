@@ -28,7 +28,3 @@ createApp(App)
     .component('font-awesome-icon', FontAwesomeIcon)
     .component('loading-view', LoadingView)
     .mount('#app')
-
-import 'bootstrap/dist/css/bootstrap.min.css'
-import '@ag-grid-community/core/dist/styles/ag-grid.scss'
-import '@ag-grid-community/core/dist/styles/ag-theme-alpine.css'
