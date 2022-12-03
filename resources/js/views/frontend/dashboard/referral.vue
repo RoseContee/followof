@@ -1,6 +1,11 @@
 <template>
     <div class="alert alert-success message mt-5 mb-4" v-if="pendingWithdrawal">
-        The request to withdraw your referral balance is in progress.
+        The request to withdraw your referral balance ${{ pendingWithdrawal.amount }} is
+        <span class="fw-bold">
+            {{ pendingWithdrawal.status === 'pending'
+                ? 'under review'
+                : (pendingWithdrawal.status === 'verified' ? 'verified' : 'in progress') }}
+        </span>.
     </div>
 
     <h3 class="mb-4">Referral</h3>
@@ -161,7 +166,7 @@ import request from '@/axios/request/user/auth'
 const store = useStore()
 
 const loading = ref(false)
-const pendingWithdrawal = ref(false), error_message = ref('')
+const pendingWithdrawal = ref(null), error_message = ref('')
 const referral_discount = computed(() => store.getters.setting('referral_discount'))
 const referral_credit = computed(() => store.getters.setting('referral_credit'))
 const referral_link = ref('')
@@ -194,7 +199,7 @@ onMounted(() => {
         signups.value = data.signups
         upgrades.value = data.upgrades
         balance.value = data.balance
-        pendingWithdrawal.value = !!data.withdrawal
+        pendingWithdrawal.value = data.withdrawal
 
         bank.value = values[1].data.bank
         initBankForm()
@@ -262,7 +267,10 @@ const requestWithdraw = () => {
     };
     request.requestWithdraw(payload).then(({ data }) => {
         balance.value = data.balance
-        pendingWithdrawal.value = true
+        pendingWithdrawal.value = {
+            amount: amount.value,
+            status: 'pending'
+        }
         withdrawModal.hide()
     }).catch(({ response }) => {
         if (response && response.data) {

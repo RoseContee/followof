@@ -25,6 +25,7 @@ class CreateWithdrawalsTable extends Migration
             $table->string('account_number')->nullable();
             $table->string('iban')->nullable();
             $table->enum('status', ['pending', 'verified', 'in-progress', 'completed', 'canceled', 'rejected'])->default('pending');
+            $table->text('reason')->nullable();
             $table->timestamps();
         });
     }

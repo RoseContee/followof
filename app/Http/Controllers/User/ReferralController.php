@@ -27,7 +27,7 @@ class ReferralController extends Controller
             'signups'       => $referral['signups'] ?? 0,
             'upgrades'      => $referral['upgrades'] ?? 0,
             'balance'       => floatval($user['profile']['referral_balance'] ?? 0),
-            'withdrawal'    => !!count($user['withdrawals']),
+            'withdrawal'    => count($user['withdrawals']) ? $user['withdrawals'][0] : null,
         ]);
     }
 

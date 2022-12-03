@@ -113,7 +113,7 @@ class ReferralsController extends Controller
             $offers = Referral::offer()->withTrashed()->get();
             foreach ($offers as $offer) {
                 $amount = $offer['discount'];
-                if ($offer{'discount_type'} == '$') {
+                if ($offer['discount_type'] == '$') {
                     $offer_discount_price = $base_price - $amount;
                 } else {
                     $offer_discount_price = floor($base_price * (1 - $amount / 100));

@@ -182,6 +182,19 @@ const router = createRouter({
                             component: () => import('@views/admin/offers'),
                         },
                         {
+                            path: '/admin/withdrawals',
+                            name: 'admin.withdrawals',
+                            component: () => import('@views/admin/withdrawals/index'),
+                        },
+                        {
+                            path: '/admin/withdrawals/:id',
+                            name: 'admin.edit-withdrawal',
+                            component: () => import('@views/admin/withdrawals/edit'),
+                            meta: {
+                                parent: 'admin.withdrawals'
+                            }
+                        },
+                        {
                             path: '/admin/settings',
                             name: 'admin.settings',
                             component: () => import('@views/admin/settings'),

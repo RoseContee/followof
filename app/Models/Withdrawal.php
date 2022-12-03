@@ -13,7 +13,7 @@ class Withdrawal extends Model
         'user_id', 'amount',
         'country', 'currency',
         'holder_name', 'bank_name', 'routing_number', 'account_number', 'iban',
-        'status',
+        'status', 'reason',
     ];
 
     public function scopeStatus($query, $status) {

@@ -130,11 +130,12 @@ Route::group([
         Route::put('referrals/prices'   , 'ReferralsController@savePrices');
 
         Route::resources([
-            'users'     => 'UsersController',
-            'subs'      => 'SubsController',
-            'faqs'      => 'FAQController',
-            'feedbacks' => 'FeedbacksController',
-            'referrals' => 'ReferralsController',
+            'users'         => 'UsersController',
+            'subs'          => 'SubsController',
+            'faqs'          => 'FAQController',
+            'feedbacks'     => 'FeedbacksController',
+            'referrals'     => 'ReferralsController',
+            'withdrawals'   => 'WithdrawalsController',
         ]);
 
         Route::get('settings', 'SettingsController@index');

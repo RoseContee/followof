@@ -64,6 +64,18 @@ class Auth {
         return this.axios.delete(`referrals/${id}`)
     }
 
+    withdrawals() {
+        return this.axios.get('withdrawals')
+    }
+
+    fetchWithdrawal(id) {
+        return this.axios.get(`withdrawals/${id}`)
+    }
+
+    updateWithdrawal(id, payload) {
+        return this.axios.put(`withdrawals/${id}`, payload)
+    }
+
     settings() {
         return this.axios.get('settings')
     }

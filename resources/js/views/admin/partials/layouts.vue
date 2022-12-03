@@ -9,37 +9,50 @@
                 <nav class="navbar">
                     <ul class="navbar-nav">
                         <li class="nav-item">
-                            <router-link class="nav-link" :class="{'active': route.name === 'admin.users'}"
+                            <router-link class="nav-link"
+                                         :class="{'active': route.name === 'admin.users'}"
                                          :to="{name: 'admin.users'}">
                                 Users
                             </router-link>
                         </li>
                         <li class="nav-item">
-                            <router-link class="nav-link" :class="{'active': route.name === 'admin.subs'}"
+                            <router-link class="nav-link"
+                                         :class="{'active': route.name === 'admin.subs'}"
                                          :to="{name: 'admin.subs'}">
                                 Subs
                             </router-link>
                         </li>
                         <li class="nav-item">
-                            <router-link class="nav-link" :class="{'active': route.name === 'admin.faqs'}"
+                            <router-link class="nav-link"
+                                         :class="{'active': route.name === 'admin.faqs'}"
                                          :to="{name: 'admin.faqs'}">
                                 FAQ
                             </router-link>
                         </li>
                         <li class="nav-item">
-                            <router-link class="nav-link" :class="{'active': route.name === 'admin.feedbacks'}"
+                            <router-link class="nav-link"
+                                         :class="{'active': route.name === 'admin.feedbacks'}"
                                          :to="{name: 'admin.feedbacks'}">
                                 Feedbacks
                             </router-link>
                         </li>
                         <li class="nav-item">
-                            <router-link class="nav-link" :class="{'active': route.name === 'admin.offers'}"
+                            <router-link class="nav-link"
+                                         :class="{'active': route.name === 'admin.offers'}"
                                          :to="{name: 'admin.offers'}">
                                 Offers
                             </router-link>
                         </li>
                         <li class="nav-item">
-                            <router-link class="nav-link" :class="{'active': route.name === 'admin.settings'}"
+                            <router-link class="nav-link"
+                                         :class="{'active': [route.name, route.meta.parent].includes('admin.withdrawals')}"
+                                         :to="{name: 'admin.withdrawals'}">
+                                Withdrawals
+                            </router-link>
+                        </li>
+                        <li class="nav-item">
+                            <router-link class="nav-link"
+                                         :class="{'active': route.name === 'admin.settings'}"
                                          :to="{name: 'admin.settings'}">
                                 Settings
                             </router-link>

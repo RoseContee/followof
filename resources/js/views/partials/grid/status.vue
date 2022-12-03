@@ -11,10 +11,10 @@ const props = defineProps({
 })
 
 const status = computed(() => {
-    let status = 'info'
     const { params } = toRefs(props)
-    if (params.value.value === 'Followed') status = 'success'
-    else if (params.value.value === 'Pending') status = 'warning'
-    return status
+    let value = params.value.value, $class = 'info'
+    if (value === 'Followed') $class = 'success'
+    else if (value === 'Pending') $class = 'warning'
+    return $class
 })
 </script>
