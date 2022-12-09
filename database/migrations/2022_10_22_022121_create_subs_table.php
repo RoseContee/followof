@@ -19,6 +19,7 @@ class CreateSubsTable extends Migration
             $table->bigInteger('sub_id');
             $table->string('name');
             $table->string('username');
+            $table->string('displayName')->nullable();
             $table->text('avatar')->nullable();
             $table->boolean('active'); //subscribedOnExpiredNow, (1 - active, 0 - expired)
             $table->bigInteger('subscribe_at')->nullable(); //subscribedOnData / subscribeAt
@@ -27,6 +28,7 @@ class CreateSubsTable extends Migration
             $table->string('money_spent')->nullable(); //subscribedOnData / totalSumm
             $table->bigInteger('last_seen')->nullable(); //lastSeen
             $table->enum('status', ['followed', 'skipped', 'pending']);
+            $table->boolean('allowed')->default(true);
             $table->timestamps();
         });
     }

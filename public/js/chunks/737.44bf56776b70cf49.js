@@ -1,1 +1,0 @@
-"use strict";(self.webpackChunk=self.webpackChunk||[]).push([[737],{9737:(n,e,u)=>{u.r(e),u.d(e,{default:()=>a});var t=u(8222),o=u(2201),r=u(525);const a={__name:"logout",setup:function(n){var e=(0,o.tv)();return(0,t.wF)((function(){r.Z.removeAdminToken(),e.push({name:"admin.login"})})),function(n,e){return null}}}}}]);

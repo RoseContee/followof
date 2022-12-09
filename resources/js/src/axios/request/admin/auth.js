@@ -44,6 +44,14 @@ class Auth {
         return this.axios.get('feedbacks')
     }
 
+    unReadFeedback() {
+        return this.axios.get('feedbacks/un-reads')
+    }
+
+    markAsReadFeedback() {
+        return this.axios.post('feedbacks/read')
+    }
+
     referrals() {
         return this.axios.get('referrals')
     }

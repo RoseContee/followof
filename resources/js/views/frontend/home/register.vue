@@ -40,7 +40,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter, useRoute } from 'vue-router'
 import request from '@/axios/request/user/guest'
@@ -53,6 +53,10 @@ const email = ref(''), password = ref('')
 const error_bag = ref(initErrors())
 const password_type = ref('password')
 const validated = computed(() => !loading.value && email.value && password.value)
+
+onMounted(() => {
+    document.body.scrollIntoView()
+})
 
 function initErrors() {
     return {

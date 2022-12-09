@@ -1,7 +1,8 @@
 <template>
     <div class="loading">
-        <span>
+        <div class="text-center">
             <font-awesome-icon icon="spinner" size="3x" inverse spin-pulse />
-        </span>
+            <p class="text-white fs-bold mt-4 mb-0">Loading please wait...</p>
+        </div>
     </div>
 </template>

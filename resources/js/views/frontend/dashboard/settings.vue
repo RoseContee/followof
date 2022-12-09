@@ -1,4 +1,8 @@
 <template>
+    <div class="alert alert-success" v-if="canceled">
+        Your subscription has been canceled.
+    </div>
+
     <h3 class="mb-4">Settings</h3>
 
     <div class="row">
@@ -19,18 +23,18 @@
                     </h5>
                     <div v-if="subscription.active">
                         <p class="text-muted small">
-                            Next Rebill, on {{ getUTCDate(subscription.expires_on, true) }} - ${{ subscription.price }}
+                            Next Rebill, on {{ formattedDate(subscription.expires_on) }} - ${{ subscription.price }}
                         </p>
                     </div>
                     <div v-else>
                         <p class="text-muted small mb-1">
-                            Unlimited ends, on {{ getUTCDate(subscription.expires_on, true) }}
+                            Unlimited ends, on {{ formattedDate(subscription.expires_on) }}
                         </p>
                         <p>Click below to make sure you don't lose your unlimited follows!</p>
                     </div>
                     <button class="btn btn-default" v-if="subscription.active"
                             data-bs-toggle="modal" data-bs-target="#cancelBillModel">
-                        Cancel bill
+                        Cancel My Subscription
                     </button>
                     <button class="btn btn-primary" v-else
                             @click="router.push({name: 'upgrade'})">
@@ -46,13 +50,6 @@
                 <div class="alert alert-success alert-dismissible message" v-if="updatedAccount">
                     Your account information has been updated.
                     <button type="button" class="btn-close" @click="updatedAccount = false"></button>
-                </div>
-                <div class="mb-3">
-                    <input id="username" class="form-control"
-                           :class="{'is-invalid': error_bag.username}"
-                           v-model="username" @input="error_bag.username = ''"
-                           placeholder="Username"/>
-                    <label for="username" class="invalid-feedback mt-0">{{ error_bag.username }}</label>
                 </div>
                 <div class="mb-3">
                     <input type="email" id="email" class="form-control"
@@ -105,7 +102,7 @@
             <hr>
 
             <div>
-                <h5>Bank Information</h5>
+                <h5>Bank Information <span class="text-muted small">(for referral income payouts)</span></h5>
                 <div class="alert alert-success alert-dismissible message" v-if="addedBank">
                     Your bank information has been added.
                     <button type="button" class="btn-close" @click="addedBank = false"></button>
@@ -262,21 +259,20 @@ import { ref, computed, onMounted } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
 import { Modal } from 'bootstrap'
-import { getUTCDate } from '@/lib/helpers'
+import { formattedDate } from '@/lib/helpers'
 import request from '@/axios/request/user/auth'
 
 const store = useStore()
 const router = useRouter()
 
-const loading = ref(false)
+const loading = ref(false), canceled = ref(false)
 const subscription = computed(() => store.getters.subscription)
 const free_follow_limit = computed(() => store.getters.setting('free_follow_limit'))
 const loadingAccount = ref(false), updatedAccount = ref(false)
-const username = ref(''), email = ref('')
+const email = ref('')
 const validatedAccount = computed(() => {
-    const me = store.getters.user
-    return !loadingAccount.value && username.value && email.value
-        && (username.value !== (me || {}).username || email.value !== (me || {}).email)
+    return !loadingAccount.value && email.value
+        && email.value !== (store.getters.user || {}).email
 })
 const loadingPassword = ref(false), updatedPassword = ref(false)
 const old_password = ref(''), password = ref(''), password_confirmation = ref('')
@@ -309,7 +305,6 @@ const error_bag = ref(initErrors())
 
 onMounted(() => {
     request.settings().then(({ data }) => {
-        username.value = data.username
         email.value = data.email
         bank.value = data.bank
         initBankForm()
@@ -323,7 +318,7 @@ onMounted(() => {
 
 function initErrors() {
     return {
-        username: '', email: '',
+        email: '',
         old_password: '', password: '', password_confirmation: '',
         country: '', currency: '', holder_name: '', bank_name: '',
         routing_number: '', account_number: '', iban: ''
@@ -343,7 +338,6 @@ function initBankForm() {
 const updateAccount = () => {
     loadingAccount.value = true
     const payload = {
-        username: username.value,
         email: email.value
     }
     request.updateAccount(payload).then(() =>{
@@ -445,6 +439,7 @@ const cancelSubscription = () => {
                 active: false
             }
         })
+        canceled.value = true
     }).finally(() => cancelModal.hide())
 }
 </script>

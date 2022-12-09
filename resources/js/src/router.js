@@ -61,8 +61,13 @@ const router = createRouter({
                     ],
                 },
                 {
+                    path: '/install-guide',
+                    name: 'install-guide',
+                    component: () => import('@views/frontend/guide'),
+                },
+                {
                     path: '/',
-                    component: () => import('@views/frontend/dashboard/partials/layouts'),
+                    component: () => import('@views/partials/layouts'),
                     meta: {
                         guard: 'auth:user'
                     },
@@ -83,6 +88,11 @@ const router = createRouter({
                             component: () => import('@views/frontend/dashboard/settings'),
                         },
                         {
+                            path: '/upgrade',
+                            name: 'upgrade',
+                            component: () => import('@views/frontend/dashboard/upgrade'),
+                        },
+                        {
                             path: '/referral',
                             name: 'referral',
                             component: () => import('@views/frontend/dashboard/referral'),
@@ -98,14 +108,6 @@ const router = createRouter({
                             component: () => import('@views/frontend/dashboard/logout'),
                         },
                     ]
-                },
-                {
-                    path: '/upgrade',
-                    name: 'upgrade',
-                    component: () => import('@views/frontend/dashboard/upgrade'),
-                    meta: {
-                        guard: 'auth:user'
-                    },
                 },
             ]
         },
@@ -146,7 +148,7 @@ const router = createRouter({
                 },
                 {
                     path: '/admin',
-                    component: () => import('@views/admin/partials/layouts'),
+                    component: () => import('@views/partials/layouts'),
                     meta: {
                         guard: 'auth:admin'
                     },
@@ -184,7 +186,7 @@ const router = createRouter({
                         {
                             path: '/admin/withdrawals',
                             name: 'admin.withdrawals',
-                            component: () => import('@views/admin/withdrawals/index'),
+                            component: () => import('@views/admin/withdrawals'),
                         },
                         {
                             path: '/admin/withdrawals/:id',

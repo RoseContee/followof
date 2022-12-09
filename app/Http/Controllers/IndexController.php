@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Faq;
+use App\Models\Feedback;
 use App\Models\Membership;
 use App\Models\Referral;
 use App\Models\Setting;
@@ -13,9 +14,11 @@ use Illuminate\Support\Facades\Validator;
 class IndexController extends Controller
 {
     public function country(Request $request) {
-        $client = new Client();
-        $response = $client->get('http://ip-api.com/json/'.$request->ip());
-        $result = json_decode($response->getBody(), true);
+        try {
+            $client = new Client();
+            $response = $client->get('http://ip-api.com/json/'.$request->ip());
+            $result = json_decode($response->getBody(), true);
+        } catch(\Exception $exception) {}
         return response()->json([
             'country' => $result['countryCode'] ?? null,
             'timezone' => $result['timezone'] ?? null,
@@ -74,8 +77,20 @@ class IndexController extends Controller
                 'message' => 'Please fill out all required fields.'
             ], 400);
         }
+        $user = auth()->user();
+        Feedback::create([
+            'user_id' => $user['id'] ?? null,
+            'email'   => $request['email'],
+            'content' => $request['message'],
+        ]);
         return response()->json([
             'status' => 'OK'
+        ]);
+    }
+
+    public function signinfo() {
+        return response()->json([
+            'signinfo' => Setting::getSetting('signinfo_link')
         ]);
     }
 }

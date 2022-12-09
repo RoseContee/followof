@@ -44,7 +44,6 @@ class LogController extends Controller
         ]));
         $user->logs()->create([
             'type' => 'error',
-            'log' => '',
             'api_log_id' => $api_log['id'],
         ]);
         return response()->json(null, 204);

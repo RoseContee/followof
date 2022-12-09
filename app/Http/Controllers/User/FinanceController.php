@@ -257,7 +257,6 @@ class FinanceController extends Controller
             'user_id' => $user['id'],
         ], [
             'name' => $name,
-            'total_followed' => 0,
         ]);
         if ($referral && $referral['type'] == 'referral'
             && $user->transactions()->where('offer_id', $referral['id'])->doesntExist()

@@ -26,6 +26,7 @@ class CreateUsersTable extends Migration
             $table->string('subscription_price')->nullable();
             $table->boolean('subscription_active')->nullable();
             $table->bigInteger('referral_id')->nullable();
+            $table->bigInteger('signup_refer')->nullable();
             $table->boolean('active')->default(true);
             $table->timestamps();
             $table->softDeletes();

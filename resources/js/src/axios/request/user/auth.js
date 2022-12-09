@@ -25,6 +25,10 @@ class Auth {
         return this.axios.get('subs')
     }
 
+    skipSub(payload) {
+        return this.axios.put('subs', payload)
+    }
+
     saveProfile(payload) {
         return this.axios.post('profile', payload)
     }

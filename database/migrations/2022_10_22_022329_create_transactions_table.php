@@ -18,7 +18,7 @@ class CreateTransactionsTable extends Migration
             $table->bigInteger('user_id');
             $table->string('customer_id');
             $table->string('subscription_id'); // transaction ID
-            $table->string('invoice_id');
+            $table->string('invoice_id')->nullable();
             $table->string('price_id');
             $table->string('product_id');
             $table->string('amount');

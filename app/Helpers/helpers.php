@@ -112,9 +112,16 @@ if (!function_exists('onlyfansInfo')) {
             'expired'           => intval($onlyfans['expired']),
             'following'         => intval($onlyfans['following']),
             'scanned_at'        => intval($onlyfans['scanned_at']),
+            'total_followed'    => intval($onlyfans['total_followed']),
             'followed_active'   => intval($onlyfans['followed_active']),
             'followed_expired'  => intval($onlyfans['followed_expired']),
             'followed_at'       => intval($onlyfans['followed_at']),
         ];
+    }
+}
+
+if (!function_exists('millisecondcmp')) {
+    function millisecondcmp($time1, $time2) {
+        return strcmp(date('Y-m-d', (int)($time1 / 1e3)), date('Y-m-d', (int)($time2 / 1e3)));
     }
 }

@@ -21,9 +21,9 @@
                 </a>
             </li>
         </ul>
-        <div class="row mt-3" v-if="type === 'home'">
+        <div class="row mt-3">
             <div class="col-12 d-flex justify-content-between">
-                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#faqModal"
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editModal"
                         @click="edit = 0">
                     Add New
                 </button>
@@ -45,7 +45,7 @@
                                 <font-awesome-icon icon="angles-down" />
                             </a>
                             <a href="javascript:void(0)" class="text-dark ms-2"
-                               data-bs-toggle="modal" data-bs-target="#faqModal"
+                               data-bs-toggle="modal" data-bs-target="#editModal"
                                @click="edit = faq.id; question = faq.question; answer = faq.answer;">
                                 <font-awesome-icon icon="pencil" />
                             </a>
@@ -58,79 +58,12 @@
                         {{ faq.question }}
                     </h6>
                     <p>{{ faq.answer }}</p>
-                </div>
-            </div>
-        </div>
-        <div class="row mt-3" v-if="type === 'dashboard'">
-            <div class="col-12 d-flex justify-content-between">
-                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#faqModal"
-                        @click="edit = 0">
-                    Add New
-                </button>
-                <button class="btn btn-info" :disabled="loading" @click="saveOrder" v-if="orderChanged">
-                    Save Order
-                </button>
-            </div>
-            <div class="col-12 sortable">
-                <div class="mt-4" v-for="(faq, index) in selected_faqs" :key="index">
-                    <h6>
-                        <span class="float-end">
-                            <span>{{ faq.order }}</span>
-                            <a href="javascript:void(0)" class="text-dark ms-2 move-up"
-                               @click="moveUp(faq.id)">
-                                <font-awesome-icon icon="angles-up" />
-                            </a>
-                            <a href="javascript:void(0)" class="text-dark ms-2 move-down"
-                               @click="moveDown(faq.id)">
-                                <font-awesome-icon icon="angles-down" />
-                            </a>
-                            <a href="javascript:void(0)" class="text-dark ms-2"
-                               data-bs-toggle="modal" data-bs-target="#faqModal"
-                               @click="edit = faq.id; question = faq.question; answer = faq.answer;">
-                                <font-awesome-icon icon="pencil" />
-                            </a>
-                            <a href="javascript:void(0)" class="text-danger ms-2"
-                               data-bs-toggle="modal" data-bs-target="#deleteModal"
-                               @click="edit = faq.id">
-                                <font-awesome-icon icon="trash" />
-                            </a>
-                        </span>
-                        {{ faq.question }}
-                    </h6>
-                    <p>{{ faq.answer }}</p>
-                </div>
-            </div>
-        </div>
-        <div class="row mt-3" v-if="type === 'tip'">
-            <div class="col-12" v-if="!selected_faqs.length">
-                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#faqModal"
-                        @click="edit = 0">
-                    Add New
-                </button>
-            </div>
-            <div class="col-12 sortable">
-                <div class="mt-4" v-for="(faq, index) in selected_faqs" :key="index">
-                    <p>
-                        <span class="float-end">
-                            <a href="javascript:void(0)" class="text-dark ms-2"
-                               data-bs-toggle="modal" data-bs-target="#faqModal"
-                               @click="edit = faq.id; description = faq.answer;">
-                                <font-awesome-icon icon="pencil" />
-                            </a>
-                            <a href="javascript:void(0)" class="text-danger ms-2"
-                               data-bs-toggle="modal" data-bs-target="#deleteModal"
-                               @click="edit = faq.id">
-                                <font-awesome-icon icon="trash" />
-                            </a>
-                        </span>
-                        {{ faq.answer }}
-                    </p>
                 </div>
             </div>
         </div>
     </div>
 
-    <div id="faqModal" class="modal fade">
+    <div id="editModal" class="modal fade">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
@@ -138,30 +71,19 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <div v-if="type !== 'tip'">
-                        <div class="mb-3">
-                            <label for="question">Question</label>
-                            <input id="question" class="form-control"
-                                   :class="{'is-invalid': error_bag.question}"
-                                   v-model="question" @input="error_bag.question = ''" />
-                            <label for="question" class="invalid-feedback mt-0">{{ error_bag.question }}</label>
-                        </div>
-                        <div class="mb-3">
-                            <label for="answer">Answer</label>
-                            <textarea id="answer" class="form-control" rows="10"
-                                      :class="{'is-invalid': error_bag.answer}"
-                                      v-model="answer" @input="error_bag.answer = ''"></textarea>
-                            <label for="answer" class="invalid-feedback mt-0">{{ error_bag.answer }}</label>
-                        </div>
+                    <div class="mb-3">
+                        <label for="question">Question</label>
+                        <input id="question" class="form-control"
+                               :class="{'is-invalid': error_bag.question}"
+                               v-model="question" @input="error_bag.question = ''" />
+                        <label for="question" class="invalid-feedback mt-0">{{ error_bag.question }}</label>
                     </div>
-                    <div v-else>
-                        <div class="mb-3">
-                            <label for="description">Description</label>
-                            <textarea id="description" class="form-control" rows="10"
-                                      :class="{'is-invalid': error_bag.description}"
-                                      v-model="description" @input="error_bag.description = ''"></textarea>
-                            <label for="description" class="invalid-feedback mt-0">{{ error_bag.description }}</label>
-                        </div>
+                    <div class="mb-3">
+                        <label for="answer">Answer</label>
+                        <textarea id="answer" class="form-control" rows="10"
+                                  :class="{'is-invalid': error_bag.answer}"
+                                  v-model="answer" @input="error_bag.answer = ''"></textarea>
+                        <label for="answer" class="invalid-feedback mt-0">{{ error_bag.answer }}</label>
                     </div>
                 </div>
                 <div class="modal-footer d-flex justify-content-between">
@@ -211,15 +133,10 @@ const selected_faqs = computed(() => faqs.value.filter(el => el.type === type.va
 const edit = ref('')
 const type = ref('home'), order = {home: 1, dashboard: 1, tip: 1}
 const orderChanged = ref(false)
-const question = ref(''), answer = ref(''), description = ref('')
-const validateFAQ = computed(() => {
-    return !loading.value
-        && ((type.value !== 'tip' && question.value && answer.value)
-            || (type.value === 'tip' && description.value)
-        )
-})
+const question = ref(''), answer = ref('')
+const validateFAQ = computed(() => !loading.value && question.value && answer.value)
 const error_bag = ref(initErrors())
-let faqModal, deleteModal
+let editModal, deleteModal
 
 onBeforeMount(() => {
     store.dispatch('admin/clearData')
@@ -230,8 +147,8 @@ onBeforeMount(() => {
 })
 
 onMounted(() => {
-    const elem = document.getElementById('faqModal')
-    faqModal = new Modal(elem)
+    const elem = document.getElementById('editModal')
+    editModal = new Modal(elem)
     elem.addEventListener('hidden.bs.modal', event => initFaqForm())
 
     deleteModal = new Modal(document.getElementById('deleteModal'))
@@ -241,14 +158,12 @@ function initErrors() {
     return {
         question: '',
         answer: '',
-        description: '',
     }
 }
 
 function initFaqForm() {
     question.value = ''
     answer.value = ''
-    description.value = ''
 }
 
 const changeTab = which => {
@@ -265,30 +180,17 @@ const changeTab = which => {
 const submitFaq = () => {
     loading.value = true;
     (edit.value ?
-        (type.value !== 'tip' ?
-            request.editFaq(edit.value, {
-                question: question.value,
-                answer: answer.value
-            })
-        :
-            request.editFaq(edit.value, {
-                description: description.value,
-            })
-        )
+        request.editFaq(edit.value, {
+            question: question.value,
+            answer: answer.value
+        })
     :
-        (type.value !== 'tip' ?
-            request.addFaq({
-                type: type.value,
-                question: question.value,
-                answer: answer.value,
-                order: order[type.value],
-            })
-        :
-            request.addFaq({
-                type: type.value,
-                description: description.value,
-            })
-        )
+        request.addFaq({
+            type: type.value,
+            question: question.value,
+            answer: answer.value,
+            order: order[type.value],
+        })
     ).then(({ data }) => {
         if (edit.value) {
             store.dispatch('admin/updateItem', {
@@ -299,7 +201,7 @@ const submitFaq = () => {
             store.dispatch('admin/addItem', data)
             order[type.value]++
         }
-        faqModal.hide()
+        editModal.hide()
     }).catch(({ response }) => {
         if (response && response.data && response.data.errors) {
             const bag = initErrors(), errors = response.data.errors

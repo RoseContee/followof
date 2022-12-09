@@ -21,7 +21,7 @@ class User extends Authenticatable implements JWTSubject
     protected $fillable = [
         'email', 'password', 'customer_id',
         'membership_id', 'membership_expired_at', 'subscription_id', 'subscription_price', 'subscription_active',
-        'referral_id', 'active',
+        'referral_id', 'signup_refer', 'active',
     ];
 
     /**
@@ -74,6 +74,10 @@ class User extends Authenticatable implements JWTSubject
 
     public function refer() {
         return $this->belongsTo(Referral::class, 'referral_id');
+    }
+
+    public function signupRefer() {
+        return $this->belongsTo(User::class, 'signup_refer', 'id')->withTrashed();
     }
 
     public function referral() {

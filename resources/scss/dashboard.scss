@@ -175,10 +175,6 @@
     }
 }
 
-table tr {
-    vertical-align: middle;
-}
-
 .btn-default {
     --bs-btn-bg: var(--bs-btn-default-bg);
     &:hover {
@@ -190,16 +186,12 @@ table tr {
     --bs-alert-border-radius: .375rem;
 }
 
-.card-area {
-    .card-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 0 {
-            left: .25rem;
-            right: .25rem;
-        }
-        margin-bottom: .5rem;
+.tips-area {
+    .faq-item {
+        border-top: none;
+    }
+    .faq-item:first-child {
+        padding-top: 0;
     }
 }
 
@@ -235,6 +227,32 @@ table tr {
 
 .sortable > *:last-child .move-down {
     visibility: hidden;
+}
+
+.subs-action.dropdown {
+    .dropdown-toggle {
+        padding: 0.2rem;
+        background: transparent;
+        &.show, &:active {
+            border: none;
+            outline: none;
+        }
+        &:after {
+            display: none;
+        }
+    }
+    .dropdown-menu {
+        --bs-dropdown-padding-y: 0.1rem;
+        --bs-dropdown-min-width: 5rem;
+        .dropdown-item {
+            line-height: 1;
+        }
+    }
+}
+
+.bg-success {
+    --bs-success-rgb: var(--bs-success-bg);
+    background-color: #d2f9e6 !important;
 }
 
 //Table style

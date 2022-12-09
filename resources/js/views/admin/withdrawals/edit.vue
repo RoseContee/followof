@@ -11,7 +11,7 @@
                 <label>Amount:</label> ${{ (withdrawal || {}).amount }}
             </div>
             <div class="mb-3">
-                <label>Requested On:</label> {{ getUTCDate((withdrawal || {}).created_at) }}
+                <label>Requested On:</label> {{ formattedDateTime((withdrawal || {}).created_at) }}
             </div>
             <h5>Bank Information</h5>
             <div class="mb-2">
@@ -80,7 +80,7 @@
 import { ref, computed, onBeforeMount } from 'vue'
 import { useStore } from 'vuex'
 import { useRoute, useRouter } from 'vue-router'
-import { getUTCDate, cloneObject } from '@/lib/helpers'
+import { formattedDateTime, cloneObject } from '@/lib/helpers'
 import request from '@/axios/request/admin/auth'
 
 const store = useStore()

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Models\Profile;
 use App\Models\Setting;
+use App\Models\Sub;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -38,7 +40,7 @@ class HomeController extends Controller
         ])->find(auth()->id());
         $profile = $user['profile'];
         $onlyfans = $user['profile']['onlyfans'] ?? null;
-        $temp = getScanInterval(Setting::getSetting('scan_intervals'), $profile['scan_interval']);
+        $temp = getScanInterval(Setting::getSetting('scan_intervals'), $profile['scan_interval'] ?? null);
         $scan_intervals = $temp['scan_intervals'];
         $scan_interval = $temp['scan_interval'];
         $followed_active = $followed_expired = 0;
@@ -52,22 +54,21 @@ class HomeController extends Controller
             }
         }
         return response()->json([
-            'username'          => $profile['username'],
             'active_followers'  => $onlyfans['active'] ?? '-',
             'expired_followers' => $onlyfans['expired'] ?? '-',
             'following'         => $onlyfans['following'] ?? '-',
             'follow_tool'       => !empty($profile['follow_tool']),
             'follow_active_subs'  => !empty($profile['follow_active_subs']),
             'follow_expired_subs' => !empty($profile['follow_expired_subs']),
-            'follow_priority'   => $profile['follow_priority'],
-            'daily_max_follow'  => $profile['daily_max_follow'],
+            'follow_priority'   => $profile['follow_priority'] ?? 'expired',
+            'daily_max_follow'  => $profile['daily_max_follow'] ?? '',
             'scan_tool'         => !empty($profile['scan_tool']),
             'scan_interval'     => $scan_interval,
             'scan_intervals'    => $scan_intervals,
             'scanned_at'        => $onlyfans['scanned_at'] ?? null,
 
             'installed'         => !empty($onlyfans),
-            'total_followed'    => intval($profile['total_followed']),
+            'total_followed'    => intval($onlyfans['total_followed'] ?? 0),
             'followed_active'   => $followed_active,
             'followed_expired'  => $followed_expired,
         ]);
@@ -75,26 +76,46 @@ class HomeController extends Controller
 
     public function subs() {
         $user = User::with([
-            'profile', 'profile.onlyfans', 'profile.onlyfans.subs'
+            'profile', 'profile.onlyfans',
+            'profile.onlyfans.subs' => function ($query) {
+				$query->orderBy('subscribe_at', 'desc');
+			}
         ])->find(auth()->id());
         $subs = $user['profile']['onlyfans']['subs'] ?? [];
         $data = [];
         foreach ($subs as $sub) {
             if ($sub['onlyfans_id'] != ($user['profile']['onlyfans']['onlyfans_id'] ?? null)) continue;
+            $status = ucfirst($sub['status']);
+            if (!$sub['allowed']) $status = 'Manual Skipped';
+            else if ($status == 'Skipped') $status = 'Skipped - Premium';
             $data[] = [
-                'avatar' => $sub['avatar'],
-                'name' => $sub['name'],
-                'username' => $sub['username'],
-                'active' => !empty($sub['active']) ? 'Active' : 'Expired',
-                'subscribed_at' => $sub['subscribed_at'],
-                'expired_at' => $sub['expired_at'],
-                'duration' => $sub['duration'],
-                'money_spent' => $sub['money_spent'],
-                'status' => ucfirst($sub['status']),
-                'last_seen' => $sub['last_seen'],
+                'sub_id'        => $sub['sub_id'],
+                'avatar'        => $sub['avatar'],
+                'name'          => $sub['name'],
+                'username'      => $sub['username'],
+                'displayName'   => $sub['displayName'],
+                'active'        => !empty($sub['active']) ? 'Active' : 'Expired',
+                'subscribe_at'  => $sub['subscribe_at'],
+                'expired_at'    => $sub['expired_at'],
+                'duration'      => $sub['duration'],
+                'money_spent'   => $sub['money_spent'],
+                'status'        => $status,
+                'last_seen'     => $sub['last_seen'],
             ];
         }
         return response()->json($data);
+    }
+
+    public function skipSub(Request $request) {
+        $profile = Profile::where('user_id', auth()->id())->first();
+        Sub::where('onlyfans_id', $profile['onlyfans_id'] ?? null)
+            ->where('sub_id', $request['sub_id'])
+            ->update([
+                'allowed' => false,
+            ]);
+        return response()->json([
+            'status' => 'OK',
+        ]);
     }
 
     public function saveProfile(Request $request) {

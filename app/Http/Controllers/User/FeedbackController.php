@@ -11,7 +11,7 @@ class FeedbackController extends Controller
     public function submitFeedback(Request $request) {
         $rule = [
             'message' => ['required'],
-            'attach' => ['nullable', 'file', 'max:10240'],
+            'attach' => ['nullable', 'image', 'max:10240'],
         ];
         $validator = Validator::make($request->all(), $rule, [
             'attach.max' => 'The attach must not be greater than 10MB.'

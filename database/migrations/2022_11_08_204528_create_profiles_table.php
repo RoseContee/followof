@@ -18,7 +18,6 @@ class CreateProfilesTable extends Migration
             $table->string('country', 5)->nullable();
             $table->string('referral_balance')->default(0)->comment('The credit amount they received when someone used their referral link.');
             $table->string('name')->nullable()->comment('The name they input when start subscription.');
-            $table->integer('total_followed')->default(0);
             $table->boolean('follow_tool')->default(true);
             $table->boolean('follow_active_subs')->default(true);
             $table->boolean('follow_expired_subs')->default(true);

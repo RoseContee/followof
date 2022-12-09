@@ -15,9 +15,10 @@ class CreateFeedbacksTable extends Migration
     {
         Schema::create('feedbacks', function (Blueprint $table) {
             $table->id();
-            $table->bigInteger('user_id');
+            $table->bigInteger('user_id')->nullable();
+            $table->string('email')->nullable();
             $table->text('content');
-            $table->string('attach');
+            $table->string('attach')->nullable();
             $table->boolean('read')->default(false);
             $table->boolean('replied')->default(false);
             $table->timestamps();

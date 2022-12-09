@@ -1,5 +1,5 @@
 <template>
-    <span class="info" :class="status">
+    <span class="info" :class="$class">
         {{ params.value }}
     </span>
 </template>
@@ -10,7 +10,7 @@ const props = defineProps({
     params: Object
 })
 
-const status = computed(() => {
+const $class = computed(() => {
     const { params } = toRefs(props)
     let value = params.value.value, $class = 'info'
     if (value === 'Followed') $class = 'success'

@@ -12,7 +12,7 @@ class Onlyfans extends Model
     protected $fillable = [
         'user_id', 'onlyfans_id', 'name', 'username', 'avatar', 'pending_balance',
         'all', 'active', 'expired', 'following', 'scanned_at',
-        'followed_active', 'followed_expired', 'followed_at',
+        'total_followed', 'followed_active', 'followed_expired', 'followed_at',
         'cookie'
     ];
 

@@ -1,106 +1,92 @@
 <template>
-    <div class="container">
-        <div class="row pt-5">
-            <div class="col-sm-11 col-md-8 col-lg-6 col-xl-5 mx-auto">
-                <div class="card shadow mt-5">
-                    <div class="card-body" v-if="banned">
-                        <div class="alert alert-danger message">
-                            <h5>Sorry for inconvenience.</h5>
-                            There is construction going on on this page.<br>
-                            It will come soon.
-                        </div>
-                        <div class="text-center mt-4">
-                            <router-link :to="{name: 'dashboard'}">Go to dashboard</router-link>
-                        </div>
-                    </div>
-                    <div class="card-body" v-else-if="!succeeded && !already_subscribed">
-                        <div class="alert alert-danger alert-dismissible message" v-if="error_message">
-                            {{ error_message }}
-                            <button type="button" class="btn-close" @click="error_message = ''"></button>
-                        </div>
+    <h3 class="mb-4">Upgrade</h3>
 
-                        <div class="alert alert-success" v-if="offer" v-html="offer.description"></div>
+    <div class="row pt-5">
+        <div class="col-12" v-if="banned">
+            <div class="alert alert-danger message">
+                <h5>Sorry for inconvenience.</h5>
+                There is construction going on on this page.<br>
+                It will come soon.
+            </div>
+        </div>
+        <div class="col-sm-11 col-md-9 col-lg-7 col-xl-5 mx-auto" v-else-if="!succeeded && !already_subscribed">
+            <div class="alert alert-danger alert-dismissible message" v-if="error_message">
+                {{ error_message }}
+                <button type="button" class="btn-close" @click="error_message = ''"></button>
+            </div>
 
-                        <div class="membership-area">
-                            <label class="membership-item" v-for="(plan, index) in plans" :key="index">
-                                <input type="radio" class="d-none"
-                                       v-model="membership" @change="error_bag.membership = ''"
-                                       :value="plan.id"/>
-                                <div class="membership-card">
-                                    <h5 class="mb-3">{{ plan.name }}</h5>
-                                    <div class="row">
-                                        <div class="col-sm-8">
-                                            <p class="mb-2">{{ plan.description }}</p>
-                                            <p class="mb-0">Cancel anytime with one click</p>
-                                        </div>
-                                        <div class="col-sm-4 text-end">
-                                            <span class="text-danger text-decoration-line-through" v-if="offer && plan.price != 0">
-                                                {{ plan.price ? currencyFormat(plan.price, 0) : 'Free' }}
-                                            </span>
-                                            <span class="fs-5 ms-1">
-                                                {{ (price = discountPrice(plan.price)) ? currencyFormat(price, 0) : 'Free' }}
-                                            </span>
-                                            / {{ plan.period > 1 ? plan.period : '' }} {{ plan.unit === 'month' ? 'mo' : 'yr' }}
-                                        </div>
-                                    </div>
-                                </div>
-                            </label>
-                            <div class="text-danger small">{{ error_bag.membership }}</div>
-                        </div>
-                        <div class="mb-3">
-                            <label for="name" class="form-label">
-                                <span class="fw-bold">Your name</span>
-                                <span class="small ms-1">(for billing purposes, your name stays anonymous)</span>
-                            </label>
-                            <input id="name" class="form-control" :class="{'is-invalid': error_bag.name}"
-                                   v-model="name" @input="error_bag.name = ''"
-                                   placeholder="Aishah Doe" />
-                            <label for="name" class="text-danger small">{{ error_bag.name }}</label>
-                        </div>
-                        <div class="mb-3">
-                            <stripe-elements v-if="stripeLoaded"
-                                             v-slot="{ elements, instance }"
-                                             ref="stripeElems"
-                                             :stripe-key="stripeKey"
-                            >
-                                <stripe-element
-                                    ref="stripeElem"
-                                    :elements="elements"
-                                    :options="cardOptions"
-                                    @change="checkCard"
-                                />
-                            </stripe-elements>
-                        </div>
-                        <p class="text-muted mb-4">
-                            <span class="text-success"><font-awesome-icon icon="shield-halved" /></span>
-                            100% secure checkout powered by <span class="fw-bold">stripe</span>.
-                        </p>
-                        <div class="d-grid">
-                            <button class="btn btn-primary btn-block" :disabled="!validated" @click="upgrade">
-                                Upgrade Now <font-awesome-icon icon="arrow-right" />
-                            </button>
-                        </div>
-                        <div class="text-center mt-3">
-                            <router-link :to="{name: 'dashboard'}">Cancel</router-link>
-                        </div>
-                    </div>
-                    <div class="card-body" v-else>
-                        <div class="alert alert-success message" v-if="succeeded">
-                            <h5>Thank you for subscribing.</h5>
-                            You have started <b>{{ (selected_plan || {}).name }}</b>.<br>
-                            You can cancel any time.
-                            <div v-if="renew_at">
-                                Your new billing will start on the {{ renew_at }}
+            <div class="alert alert-success" v-if="offer" v-html="offer.description"></div>
+
+            <div class="membership-area">
+                <label class="membership-item" v-for="(plan, index) in plans" :key="index">
+                    <input type="radio" class="d-none"
+                           v-model="membership" @change="error_bag.membership = ''"
+                           :value="plan.id"/>
+                    <div class="membership-card">
+                        <h5 class="mb-3">{{ plan.name }}</h5>
+                        <div class="row">
+                            <div class="col-sm-8">
+                                <p class="mb-2">{{ plan.description }}</p>
+                                <p class="mb-0">Cancel anytime with one click</p>
+                            </div>
+                            <div class="col-sm-4 text-end">
+                                <span class="text-danger text-decoration-line-through" v-if="offer && plan.price != 0">
+                                    {{ plan.price ? currencyFormat(plan.price, 0) : 'Free' }}
+                                </span>
+                                <span class="fs-5 ms-1">
+                                    {{ (price = discountPrice(plan.price)) ? currencyFormat(price, 0) : 'Free' }}
+                                </span>
+                                / {{ plan.period > 1 ? plan.period : '' }} {{ plan.unit === 'month' ? 'mo' : 'yr' }}
                             </div>
                         </div>
-                        <div class="alert alert-success message" v-else-if="already_subscribed">
-                            You are already subscribed.
-                        </div>
-                        <div class="text-center mt-4">
-                            <router-link :to="{name: 'dashboard'}">Go to dashboard</router-link>
-                        </div>
                     </div>
+                </label>
+                <div class="text-danger small">{{ error_bag.membership }}</div>
+            </div>
+            <div class="mb-3">
+                <label for="name" class="form-label">
+                    <span class="fw-bold">Your name</span>
+                    <span class="small ms-1">(for billing purposes, your name stays anonymous)</span>
+                </label>
+                <input id="name" class="form-control" :class="{'is-invalid': error_bag.name}"
+                       v-model="name" @input="error_bag.name = ''"
+                       placeholder="Aishah Doe" />
+                <label for="name" class="text-danger small">{{ error_bag.name }}</label>
+            </div>
+            <div class="mb-3">
+                <stripe-elements v-if="stripeLoaded"
+                                 v-slot="{ elements, instance }"
+                                 ref="stripeElems"
+                                 :stripe-key="stripeKey"
+                >
+                    <stripe-element ref="stripeElem"
+                        :elements="elements"
+                        :options="cardOptions"
+                        @change="checkCard"
+                    />
+                </stripe-elements>
+            </div>
+            <p class="text-muted mb-4">
+                <span class="text-success"><font-awesome-icon icon="shield-halved" /></span>
+                100% secure checkout powered by <span class="fw-bold">stripe</span>.
+            </p>
+            <div class="d-grid">
+                <button class="btn btn-primary btn-block" :disabled="!validated" @click="upgrade">
+                    Upgrade Now <font-awesome-icon icon="arrow-right" />
+                </button>
+            </div>
+        </div>
+        <div class="col-12" v-else>
+            <div class="alert alert-success message" v-if="succeeded">
+                <h5>Thank you for subscribing.</h5>
+                You have started <b>{{ (selected_plan || {}).name }}</b>.<br>
+                You can cancel any time.
+                <div v-if="renew_at">
+                    Your new billing will start on the {{ renew_at }}
                 </div>
+            </div>
+            <div class="alert alert-success message" v-else-if="already_subscribed">
+                You are already subscribed.
             </div>
         </div>
     </div>
@@ -131,7 +117,7 @@ const cardOptions = ref({
 import { ref, computed, watchEffect, onBeforeMount, onMounted } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
-import { currencyFormat, getUTCDate } from '@/lib/helpers'
+import { currencyFormat, formattedDate } from '@/lib/helpers'
 import request from '@/axios/request/user/auth'
 
 const store = useStore()
@@ -203,10 +189,12 @@ const upgrade = async () => {
     }).then(({ data }) => {
         succeeded.value = true
         if (store.getters.subscription) {
-            renew_at.value = getUTCDate(data.renew_at, true)
+            renew_at.value = formattedDate(data.renew_at)
         }
         store.dispatch('clearOffer')
         store.dispatch('fetchUser')
+        store.dispatch('setSubscriptionSuccess')
+        router.push({name: 'dashboard'})
     }).catch(({ response }) => {
         if (response) {
             if (response.data && response.data.errors) {

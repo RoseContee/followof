@@ -81,6 +81,7 @@ class AuthController extends Controller
             'email' => $request['email'],
             'password' => bcrypt($request['password']),
             'referral_id' => $referral['id'] ?? null,
+            'signup_refer' => !empty($referral) && $referral['type'] === 'referral' ? $referral['user_id'] : null,
             'active' => true,
         ]);
         $user->profile()->create([

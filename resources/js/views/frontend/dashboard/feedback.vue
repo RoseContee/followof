@@ -18,7 +18,7 @@
     </div>
     <label class="text-danger small">{{ error_bag.message }}</label>
 
-    <input type="file" id="file" class="d-none"
+    <input type="file" id="file" class="d-none" accept="image/*"
            @change="selectFiles"/>
     <div class="d-flex justify-content-between mt-3">
         <button class="btn btn-default"

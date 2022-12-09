@@ -2,7 +2,7 @@ import browser from './chrome'
 
 class FollowOF {
     constructor() {
-        //this.baseURL = `http://localhost/followof`
+        // this.baseURL = `http://localhost/followof`
         this.baseURL = `https://b4u2k.com/followof`
         this.baseAPIURL = `${this.baseURL}/api/app`
 
@@ -17,18 +17,26 @@ class FollowOF {
         return browser.open({url: url})
     }
     async fetch(url, config) {
-        const { access_token } = await browser.get({access_token: null})
+        let { guard } = config,
+            { access_token } = await browser.get({access_token: null})
+        if (guard === 'auth' && !access_token) return {}
+        else if (guard === 'guest') access_token = null
         return new Promise(resolve => {
             fetch(this.baseAPIURL + url, {
                 ...config,
                 headers: {
                     'accept': 'application/json, text/plain, */*',
                     'content-type': 'application/json',
-                    'Authorization': `Bearer ${access_token}`,
+                    ...(access_token ? {'Authorization': `Bearer ${access_token}`} : {}),
                     ...config.headers
                 }
             }).then(async response => {
-                const status = response.status, res = await response.json()
+                let status = response.status, res
+                try {
+                    res = await response.json()
+                } catch {
+                    return resolve({})
+                }
                 if (status === 401 && !['/refresh-token', '/login', '/register'].includes(url)) {
                     const result = await this.refresh()
                     if (result.access_token) {
@@ -74,38 +82,56 @@ class FollowOF {
             body: JSON.stringify(body),
         })
     }
-    async settings() {
-        return await this.get(`/settings`)
+    async signinfo() {
+        return await this.get(`/signinfo`)
     }
     async log(log) {
-        return await this.post(`/log`, log)
+        return await this.post(`/log`, log, {
+            guard: 'auth'
+        })
     }
     async logAPI(log) {
-        return await this.post(`/log/api`, log)
+        return await this.post(`/log/api`, log, {
+            guard: 'auth'
+        })
     }
     async refresh() {
-        const response = await this.post('/refresh-token')
+        const response = await this.post('/refresh-token', {
+            guard: 'auth'
+        })
         browser.save({access_token: response.access_token || null})
         return response
     }
     async login(payload) {
-        return await this.post(`/login`, payload)
+        return await this.post(`/login`, payload, {
+            guard: 'guest'
+        })
     }
     async register(payload) {
-        return await this.post(`/register`, payload)
+        return await this.post(`/register`, payload, {
+            guard: 'guest'
+        })
     }
     async profile() {
-        return await this.get(`/v1/me?t=${new Date().getTime()}`)
+        return await this.get(`/v1/me?t=${new Date().getTime()}`, {
+            guard: 'auth'
+        })
     }
     async saveProfile(payload) {
-        return await this.post(`/v1/me`, payload)
+        return await this.post(`/v1/me`, payload, {
+            guard: 'auth'
+        })
     }
     async attachOnlyfans(payload) {
-        return await this.post(`/v1/onlyfans`, payload)
+        return await this.post(`/v1/onlyfans`, payload, {
+            guard: 'auth'
+        })
     }
     async saveSubs(onlyfans_id, subs) {
         return await this.post(`/v1/onlyfans/${onlyfans_id}/subs`, {
             subs: subs
+        }, {
+            guard: 'auth'
         })
     }
     async saveScan(onlyfans) {
@@ -116,12 +142,21 @@ class FollowOF {
             expired: onlyfans.expired,
             following: onlyfans.following,
             scanned_at: onlyfans.scanned_at
+        }, {
+            guard: 'auth'
+        })
+    }
+    async checkSub(onlyfans, subId) {
+        return await this.get(`/v1/onlyfans/${onlyfans}/subs/${subId}`, {
+            guard: 'auth'
         })
     }
     async saveFollow(follow) {
         return await this.put(`/v1/onlyfans/${follow.onlyfans_id}/follow/${follow.id}`, {
             active: follow.active,
             followed_at: follow.followed_at
+        }, {
+            guard: 'auth'
         })
     }
 }

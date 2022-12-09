@@ -4,7 +4,7 @@ import admin from './admin'
 import { cloneObject } from '../lib/helpers'
 import request from '../axios/request/home'
 
-const store = createStore({
+export default createStore({
     modules: {
         user: user,
         admin: admin,
@@ -48,4 +48,3 @@ const store = createStore({
         clearOffer: ({ commit }) => commit('CLEAR_OFFER')
     }
 })
-export default store

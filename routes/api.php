@@ -15,10 +15,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('test', 'TestController@test');
 
-Route::get('country'    , 'IndexController@country');
-Route::get('settings'   , 'IndexController@settings');
-Route::post('tracking'  , 'IndexController@tracking');
-Route::post('contact'   , 'IndexController@contact');
+Route::get('country'     , 'IndexController@country');
+Route::get('settings'    , 'IndexController@settings');
+Route::post('tracking'   , 'IndexController@tracking');
+Route::post('contact'    , 'IndexController@contact');
+Route::get('app/signinfo', 'IndexController@signinfo');
 
 /*
  * Extension Route
@@ -27,8 +28,6 @@ Route::group([
     'namespace' => 'Extension',
     'prefix' => 'app',
 ], function() {
-    Route::get('settings', 'IndexController@settings');
-
     Route::group([
         'middleware' => ['guest'],
     ], function() {
@@ -55,6 +54,7 @@ Route::group([
         Route::put('onlyfans/{id}'                  , 'V1Controller@updateOnlyfans');
         Route::post('onlyfans/{id}/subs'            , 'V1Controller@saveOnlyfanSubs');
         Route::put('onlyfans/{id}/scan'             , 'V1Controller@saveOnlyfansScan');
+        Route::get('onlyfans/{id}/subs/{sub_id}'    , 'V1Controller@checkSub');
         Route::put('onlyfans/{id}/follow/{sub_id}'  , 'V1Controller@saveOnlyfansFollow');
     });
 });
@@ -83,6 +83,7 @@ Route::group([
         Route::get('me'         , 'HomeController@index');
         Route::get('dashboard'  , 'HomeController@dashboard');
         Route::get('subs'       , 'HomeController@subs');
+        Route::put('subs'       , 'HomeController@skipSub');
         Route::post('profile'   , 'HomeController@saveProfile');
 
         Route::get('settings'   , 'SettingsController@index');
@@ -125,7 +126,10 @@ Route::group([
     Route::group([
         'middleware' => ['auth:admin']
     ], function () {
-        Route::post('faqs/order', 'FAQController@saveOrder');
+        Route::get('feedbacks/un-reads' , 'FeedbacksController@unReads');
+        Route::post('feedbacks/read'    , 'FeedbacksController@markAsRead');
+
+        Route::post('faqs/order'        , 'FAQController@saveOrder');
 
         Route::put('referrals/prices'   , 'ReferralsController@savePrices');
 
@@ -138,8 +142,8 @@ Route::group([
             'withdrawals'   => 'WithdrawalsController',
         ]);
 
-        Route::get('settings', 'SettingsController@index');
-        Route::post('settings', 'SettingsController@saveSetting');
-        Route::post('password', 'SettingsController@updatePassword');
+        Route::get('settings'   , 'SettingsController@index');
+        Route::post('settings'  , 'SettingsController@saveSetting');
+        Route::post('password'  , 'SettingsController@updatePassword');
     });
 });

@@ -86,7 +86,7 @@ class ReferralsController extends Controller
         }
         $plan = [
             'name' => $membership['name'] ?? 'Unlimited Membership Access',
-            'description' => $membership['description'] ?? 'Unlimited expired follows',
+            'description' => $membership['description'] ?? 'Follow unlimited users',
             'price' => $base_price,
             'period' => $membership['period'] ?? 1,
             'unit' => $membership['unit'] ?? 'month',

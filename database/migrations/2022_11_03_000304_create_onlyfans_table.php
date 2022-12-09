@@ -26,6 +26,7 @@ class CreateOnlyfansTable extends Migration
             $table->integer('expired')->default(0);
             $table->integer('following')->default(0);
             $table->bigInteger('scanned_at')->nullable();
+            $table->integer('total_followed')->default(0);
             $table->integer('followed_active')->default(0);
             $table->integer('followed_expired')->default(0);
             $table->bigInteger('followed_at')->nullable();

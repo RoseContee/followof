@@ -18,7 +18,7 @@ class CreateFaqsTable extends Migration
             $table->enum('type', ['home', 'dashboard', 'tip']);
             $table->string('question')->nullable();
             $table->text('answer')->nullable();
-            $table->integer('order')->default(0);
+            $table->integer('order')->nullable()->default(0);
             $table->timestamps();
         });
     }

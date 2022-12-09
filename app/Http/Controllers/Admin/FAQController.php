@@ -16,15 +16,11 @@ class FAQController extends Controller
 
     public function store(Request $request) {
         $rule = [
-            'type' => ['required', 'in:home,dashboard,tip']
+            'type' => ['required', 'in:home,dashboard,tip'],
+            'question' => ['required'],
+            'answer' => ['required'],
+            'order' => ['required'],
         ];
-        if ($request['type'] != 'tip') {
-            $rule['question'] = ['required'];
-            $rule['answer'] = ['required'];
-            $rule['order'] = ['required'];
-        } else {
-            $rule['description'] = ['required'];
-        }
         $validator = Validator::make($request->all(), $rule);
         if ($validator->fails()) {
             return response()->json([
@@ -32,20 +28,12 @@ class FAQController extends Controller
                 'errors' => $validator->errors()->messages(),
             ], 400);
         }
-        if ($request['type'] != 'tip') {
-            $faq = Faq::create([
-                'type' => $request['type'],
-                'question' => $request['question'],
-                'answer' => $request['answer'],
-                'order' => $request['order'],
-            ]);
-        } else {
-            $faq = Faq::updateOrCreate([
-                'type' => $request['type'],
-            ], [
-                'answer' => $request['description'],
-            ]);
-        }
+        $faq = Faq::create([
+            'type' => $request['type'],
+            'question' => $request['question'],
+            'answer' => $request['answer'],
+            'order' => $request['order'],
+        ]);
         return response()->json($faq);
     }
 
@@ -56,16 +44,10 @@ class FAQController extends Controller
                 'status' => 'Not found',
             ], 404);
         }
-        if ($faq['type'] != 'tip') {
-            $rule = [
-                'question' => ['required'],
-                'answer' => ['required'],
-            ];
-        } else {
-            $rule = [
-                'description' => ['required'],
-            ];
-        }
+        $rule = [
+            'question' => ['required'],
+            'answer' => ['required'],
+        ];
         $validator = Validator::make($request->all(), $rule);
         if ($validator->fails()) {
             return response()->json([
@@ -73,12 +55,8 @@ class FAQController extends Controller
                 'errors' => $validator->errors()->messages(),
             ], 400);
         }
-        if ($faq['type'] != 'tip') {
-            $faq['question'] = $request['question'];
-            $faq['answer'] = $request['answer'];
-        } else {
-            $faq['answer'] = $request['description'];
-        }
+        $faq['question'] = $request['question'];
+        $faq['answer'] = $request['answer'];
         $faq->save();
         return response()->json($faq);
     }

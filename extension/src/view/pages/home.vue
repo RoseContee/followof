@@ -1,40 +1,27 @@
 <template>
     <div class="p-3">
-        <spinner v-if="loading" />
-
-        <div v-if="onlyfansStatus === 'loggedout'">
-            <div class="row mb-3">
-                <div class="col-9">
-                    <span class="fw-bold">No Active Onlyfans Session Found</span>
-                </div>
-                <div class="col-3 text-end">
-                    <button class="btn btn-light btn-sm" @click="logout">Logout</button>
-                </div>
-            </div>
-            <p class="text-muted small mb-3">
-                Please <a class="link" @click="openOnlyfansLogin">log in</a> to your onlyfans account and click "check again".
-            </p>
-            <p class="mb-3">
-                <button class="btn btn-primary btn-sm" :disabled="!validated" @click="checkOnlyfansSession">
-                    Check again
-                </button>
-            </p>
-            <p class="text-center mb-0">
-                <a class="text-muted small link" @click="openTipPage">
-                    Need help? <span class="text-decoration-underline">Ask us!</span>
-                </a>
+        <div v-if="onlyfansStatus === 'checking'">
+            <p class="text-muted small my-4">
+                Checking your onlyfans account. Please wait a moment...
             </p>
         </div>
-        <div v-else-if="onlyfansStatus === 'conflict'">
+        <div v-else-if="onlyfansStatus !== 'loggedin'">
             <div class="row mb-3">
                 <div class="col-9">
-                    <span class="fw-bold">You cannot register onlyfans account</span>
+                    <span class="fw-bold">
+                        {{ onlyfansStatus === 'loggedout'
+                            && 'No Active Onlyfans Session Found'
+                            || 'You cannot register onlyfans account' }}
+                    </span>
                 </div>
                 <div class="col-3 text-end">
                     <button class="btn btn-light btn-sm" @click="logout">Logout</button>
                 </div>
             </div>
-            <p class="text-muted small mb-3" v-html="conflict_message"></p>
+            <p class="text-muted small mb-3" v-if="onlyfansStatus === 'loggedout'">
+                Please <a class="link" @click="openOnlyfansLogin">log in</a> to your onlyfans account and click "check again".
+            </p>
+            <p class="text-muted small mb-3" v-html="conflict_message" v-else></p>
             <p class="mb-3">
                 <button class="btn btn-primary btn-sm" :disabled="!validated" @click="checkOnlyfansSession">
                     Check again
@@ -126,13 +113,13 @@
                                 <span v-if="!follow_tool">
                                     Following Fans has stopped
                                 </span>
-                                <span v-else-if="following === 'limit'">
+                                <span v-else-if="following_status === 'limit'">
                                     HIT DAILY ONLYFANS LIMIT
                                 </span>
-                                <span v-else-if="following === 'no-users'">
+                                <span v-else-if="following_status === 'no-users'">
                                     No Users Left To Follow
                                 </span>
-                                <span v-else-if="following === 'reached'">
+                                <span v-else-if="following_status === 'reached'">
                                     Reached Free Follow Limit.
                                     <a class="link" @click="openUpgrade">Please Upgrade</a> To Follow More.
                                 </span>
@@ -196,7 +183,7 @@
                     <span class="text-dark" v-if="status === 'background-scanning' || scanning">
                         <img src="@/assets/img/spinner.svg" class="spinner" alt="scanning"> In Progress
                     </span>
-                    <span v-else>{{ onlyfans.scanned_at && `on ${getUTCDate(onlyfans.scanned_at)}` || 'N/A' }}</span>
+                    <span v-else>{{ `on ${formattedDateTime(scanned_at)}` || 'N/A' }}</span>
                 </p>
                 <p class="text-center text-muted mb-0 small">
                     The tool can only find and follow fans when chrome is open.
@@ -239,32 +226,6 @@
 </template>
 
 <script setup>
-import { ref, onBeforeMount, onMounted, computed, watchEffect } from 'vue'
-import { useRouter } from 'vue-router'
-import browser from '@/service/chrome'
-import followofRequest from '@/service/followof'
-import onlyfansRequest from '@/service/onlyfans'
-import { isToday, formattedNumber, getUTCDate, cloneObject } from '@/lib/utils'
-
-const router = useRouter()
-
-const loading = ref(true)
-const loggedIn = ref(true)
-const user = ref({})
-const onlyfansStatus = ref('loggedout')
-const conflict_message = ref('')
-const status = ref('init') //init, scanning, background-scanning, ready, following
-const progress = ref(0)
-const onlyfans = computed(() => user.value && user.value.onlyfans || {})
-const number = ref({active: 0, expired: 0, following: 0})
-const scanning = ref(false), following = ref('progress'), today_followed = ref(0)
-const subscription = computed(() => user.value && user.value.subscription), follow_limit = ref(0)
-const follow_tool = ref(true), scan_tool = ref(true)
-const scan_intervals = ref({21600000: "6 hours", 172800000: "2 days"}), scan_interval = ref(172800000)
-const tooltip = ref('')
-
-const validated = computed(() => !loading.value)
-
 chrome.runtime.onMessage.addListener(async (message, sender, response) => {
     switch (message.signal) {
         case 'AppStatus':
@@ -282,10 +243,13 @@ chrome.runtime.onMessage.addListener(async (message, sender, response) => {
         case 'ScanningInBackground':
             status.value === 'scanning' && (status.value = 'background-scanning')
             break
+        case 'ScanningNumbers':
+            ['scanning', 'background-scanning'].includes(status.value) && (number.value = message.number)
+            break
         case 'ScanCompleted':
             ['scanning', 'background-scanning'].includes(status.value) && (status.value = 'ready')
             scanning.value = false
-            initHome(user.value = message.me)
+            number.value = message.number, scanned_at.value = message.scanned_at
             break
         case 'CanceledScanFans':
             if (['scanning', 'background-scanning'].includes(status.value)) {
@@ -300,9 +264,8 @@ chrome.runtime.onMessage.addListener(async (message, sender, response) => {
             loading.value = false
             break
         case 'FollowedFan':
-            initHome(user.value = message.me)
-            number.value.following++
-            number.value = {...number.value}
+            number.value = message.number
+            updateFollowStatus(message.total_followed, today_followed.value = message.today_followed)
             break
         case 'Logout':
             logout()
@@ -314,92 +277,121 @@ chrome.runtime.onMessage.addListener(async (message, sender, response) => {
     }
 })
 
+import { ref, computed, onBeforeMount, onMounted, watchEffect } from 'vue'
+import { useStore } from 'vuex'
+import { useRouter } from 'vue-router'
+import browser from '@/service/chrome'
+import followofRequest from '@/service/followof'
+import onlyfansRequest from '@/service/onlyfans'
+import { formattedNumber, formattedDateTime, cloneObject } from '@/lib/utils'
+
+const store = useStore()
+const router = useRouter()
+
+const user = computed(() => store.getters.user)
+const onlyfans = computed(() => store.getters.setting('onlyfans') || {})
+const onlyfansAccount = computed(() => store.getters.onlyfans)
+const loading = ref(false), onlyfansStatus = ref('checking')
+const conflict_message = ref('')
+const status = ref('init') //init, scanning, background-scanning, ready, following
+const progress = ref(0)
+const number = ref({active: 0, expired: 0, following: 0})
+const scanning = ref(false), following_status = ref('progress'), today_followed = ref(0)
+const subscription = computed(() => store.getters.setting('subscription')), follow_limit = ref(0)
+const follow_tool = ref(true), scan_tool = ref(true)
+const scan_intervals = ref({21600000: "6 hours", 172800000: "2 days"}), scan_interval = ref(172800000)
+const scanned_at = ref('')
+const tooltip = ref('')
+const validated = computed(() => !loading.value)
+
+watchEffect(async () => {
+    if (!user.value || !onlyfansAccount.value) return
+    if (!onlyfansAccount.value.id) return onlyfansStatus.value = 'loggedout'
+    const o = user.value.onlyfans
+    if (!o || o.id !== onlyfansAccount.value.id
+        || o.name !== onlyfansAccount.value.name
+        || o.username !== onlyfansAccount.value.username
+        || o.avatar !== onlyfansAccount.value.avatar
+    ) {
+        const followOF = await followofRequest.attachOnlyfans(onlyfansAccount.value)
+        if (followOF.status === 'Unauthorized') {
+            logout()
+        } else if (followOF.id) {
+            store.dispatch('updateProfile', {
+                onlyfans: followOF
+            })
+            onlyfansStatus.value = 'loggedin'
+        } else if (followOF.status === 'Conflict') {
+            onlyfansStatus.value = 'conflict'
+            conflict_message.value = followOF.message
+        } else onlyfansStatus.value = 'loggedout'
+    } else onlyfansStatus.value = 'loggedin'
+})
+
+watchEffect(() => {
+    if (!user.value) return
+    follow_tool.value = !!user.value.follow_tool
+    scan_tool.value = !!user.value.scan_tool
+    scan_intervals.value = user.value.scan_intervals
+    scan_interval.value = user.value.scan_interval
+    if (!user.value.onlyfans) return
+    const onlyfans = user.value.onlyfans
+    number.value = {
+        active: onlyfans.active,
+        expired: onlyfans.expired,
+        following: onlyfans.following
+    }
+    scanned_at.value = onlyfans.scanned_at
+    const today_followed_number = onlyfans.followed_active + onlyfans.followed_expired
+    today_followed.value = today_followed_number
+    updateFollowStatus(onlyfans.total_followed, today_followed_number)
+})
+
+const updateFollowStatus = async (total_followed, today_followed) => {
+    follow_limit.value = `${total_followed}/${user.value.follow_limit}`
+    if (user.value.follow_limit && total_followed >= user.value.follow_limit) {
+        following_status.value = 'reached'
+    } else if (user.value.daily_max_follow && user.value.daily_max_follow <= today_followed) {
+        following_status.value = 'limit'
+    } else {
+        const {scan, follow} = await browser.get({scan: {fans: []}, follow: {fans: []}})
+        if ((follow.onlyfans_id === user.value.onlyfans.id && follow.fans.length)
+            || (scan.onlyfans_id === user.value.onlyfans.id && scan.fans.length)
+        ) {
+            following_status.value = 'progress'
+        } else {
+            following_status.value = 'no-users'
+        }
+    }
+}
+
 onBeforeMount(async () => {
-    followofRequest.profile().then(async response => {
-        if (response.email) {
-            user.value = response
-            await getOnlyfansInfo()
-        } else loggedIn.value = false
-    })
 })
 
 onMounted(async () => {
+    browser.send({signal: 'CheckAppStatus'})
 })
 
-watchEffect(() => !loggedIn.value && router.push({name: 'login'}))
-
-const openDashboard = () => followofRequest.open('/dashboard')
+const openDashboard = () => followofRequest.open()
 const openTipPage = () => followofRequest.open('/faq')
 const openUpgrade = () => followofRequest.open('/upgrade')
 const openOnlyfansLogin = () => onlyfansRequest.open()
 
-const logout = () => {
-    browser.save({access_token: null, me: {}})
-    loggedIn.value = false
-}
-
-const initHome = async me => {
-    if (!me.onlyfans) return
-    follow_limit.value = `${me.total_followed}/${me.follow_limit}`
-    today_followed.value = me.onlyfans.followed_active + me.onlyfans.followed_expired
-    if (me.follow_limit && me.total_followed >= me.follow_limit) {
-        following.value = 'reached'
-    } else if (me.daily_max_follow && me.daily_max_follow <= today_followed.value) {
-        following.value = 'limit'
-    } else {
-        const {scan, follow} = await browser.get({scan: {fans: []}, follow: {fans: []}})
-        if ((follow.onlyfans_id === me.onlyfans.id && follow.fans.length)
-            || (scan.onlyfans_id === me.onlyfans.id && scan.fans.length)
-        ) {
-            following.value = 'progress'
-        } else {
-            following.value = 'no-users'
-        }
-    }
-}
-
-const getOnlyfansInfo = async () => {
-    const onlyfans = await onlyfansRequest.profile()
-    if (onlyfans) {
-        const me = cloneObject(user.value)
-        let { onlyfans: o } = me || {}
-        if (!o || o.id !== onlyfans.id || o.name !== onlyfans.name
-            || o.username !== onlyfans.username || o.avatar !== onlyfans.avatar
-        ) {
-            const followOF = await followofRequest.attachOnlyfans(onlyfans)
-            if (followOF.id) {
-                user.value.onlyfans = o = followOF
-                onlyfansStatus.value = 'loggedin'
-            } else if (followOF.status === 'Conflict') {
-                onlyfansStatus.value = 'conflict'
-                conflict_message.value = followOF.message
-            } else onlyfansStatus.value = 'loggedout'
-        } else onlyfansStatus.value = 'loggedin'
-        if (onlyfansStatus.value === 'loggedin' && o) {
-            browser.send({signal: 'CheckAppStatus'})
-            number.value = {
-                active: o.active,
-                expired: o.expired,
-                following: o.following
-            }
-            follow_tool.value = !!me.follow_tool
-            scan_tool.value = !!me.scan_tool
-            scan_intervals.value = me.scan_intervals
-            scan_interval.value = me.scan_interval
-            await initHome(me)
-        }
-    }
-    loading.value = false
+const logout = async () => {
+    browser.remove(['access_token', 'web_token'])
+    console.log(await browser.get('access_token'))
+    store.dispatch('removeProfile')
+    router.push({name: 'login'})
 }
 
 const scanAllFans = () => {
     loading.value = true
-    browser.send({signal: 'StartScanFans', me: cloneObject(user.value)})
+    browser.send({signal: 'StartScanFans', me: user.value})
 }
 
 const forceScanFans = () => {
     loading.value = true
-    browser.send({signal: 'StartForceScanFans', me: cloneObject(user.value)})
+    browser.send({signal: 'StartForceScanFans', me: user.value})
 }
 
 const cancelScanFans = () => {
@@ -417,12 +409,19 @@ const saveChange = async () => {
         follow_tool  : follow_tool.value,
         scan_tool    : scan_tool.value,
         scan_interval: scan_interval.value
-    }
-    loggedIn.value = (await followofRequest.saveProfile(payload)).status !== 'Unauthorized'
+    };
+    (await followofRequest.saveProfile(payload)).status === 'Unauthorized' && logout()
+    const tabs = await browser.tabs({url: `${followofRequest.baseURL}/*`})
+    tabs.filter(tab => {
+        browser.sendTab(tab.id, {
+            signal: 'ChangeSettings',
+            settings: payload
+        })
+    })
 }
 
 const checkOnlyfansSession = () => {
-    loading.value = true
-    getOnlyfansInfo()
+    onlyfansStatus.value = 'checking'
+    store.dispatch('onlyfans')
 }
 </script>

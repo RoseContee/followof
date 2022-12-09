@@ -4,6 +4,7 @@
         ref="agGridTable"
         class="ag-theme-alpine w-100 my-4"
         domLayout="autoHeight"
+        :enableCellTextSelection="true"
         :animateRows="true"
         :pagination="true"
         :paginationPageSize="25"
@@ -19,24 +20,10 @@
 <script setup>
 import { ClientSideRowModelModule } from '@ag-grid-community/client-side-row-model'
 import AvatarCell from '../partials/grid/avatar'
-
-import { ref, computed, onBeforeMount } from 'vue'
-import { useStore } from 'vuex'
-import { useRouter } from 'vue-router'
-import { getDateFromTimestamp, getUTCDate, formattedNumber } from '@/lib/helpers'
-import request from '@/axios/request/admin/auth'
-
+import { defaultColDef, valueFormatter, comparator, filterParams } from '@/lib/ag-grid'
 const modules = ref([ClientSideRowModelModule])
-const store = useStore()
-const router = useRouter()
-
-const rowData = computed(() => store.getters['admin/data'])
-const components = ref({AvatarCell})
-const defaultColDef = ref({
-    sortable: true,
-    resizable: true,
-    suppressMenu: true,
-    floatingFilter: true,
+const components = ref({
+    AvatarCell
 })
 const columnDefs = ref([
     {
@@ -53,6 +40,12 @@ const columnDefs = ref([
         width: 150,
     },
     {
+        headerName: 'Status',
+        field: 'status',
+        filter: true,
+        width: 100,
+    },
+    {
         headerName: 'Email',
         field: 'email',
         filter: true,
@@ -61,8 +54,8 @@ const columnDefs = ref([
     {
         headerName: 'Sign Up',
         field: 'created_at',
-        valueFormatter: dateFormat,
-        comparator: dateComparator,
+        valueFormatter: valueFormatter.dateFormat,
+        comparator: comparator.dateComparator,
         width: 130,
     },
     {
@@ -81,59 +74,57 @@ const columnDefs = ref([
         headerName: 'Upgraded?',
         field: 'upgraded',
         filter: true,
-        width: 105,
+        width: 100,
     },
     {
         headerName: 'Active Fans',
         field: 'active_fans',
-        valueFormatter: numberFormat,
-        width: 105,
+        valueFormatter: valueFormatter.numberFormat,
+        width: 100,
     },
     {
         headerName: 'Expired Fans',
         field: 'expired_fans',
-        valueFormatter: numberFormat,
-        width: 115,
+        valueFormatter: valueFormatter.numberFormat,
+        width: 100,
     },
     {
         headerName: 'Lifetime Income',
         field: 'lifetime_income',
-        valueFormatter: currencyFormat,
-        width: 130,
+        valueFormatter: valueFormatter.currencyFormat,
+        width: 100,
     },
     {
-        headerName: 'Pending Balance',
-        field: 'pending_balance',
-        valueFormatter: currencyFormat,
-        width: 110,
+        headerName: 'Referral Balance',
+        field: 'referral_balance',
+        valueFormatter: valueFormatter.currencyFormat,
+        width: 100,
     },
     {
         headerName: '%',
         field: 'percent',
         width: 50,
     },
+    {
+        headerName: 'Referred',
+        field: 'referred',
+        filter: true,
+        width: 100,
+    }
 ])
+
+import { ref, computed, onBeforeMount } from 'vue'
+import { useStore } from 'vuex'
+import { useRouter } from 'vue-router'
+import request from '@/axios/request/admin/auth'
+
+const store = useStore()
+const router = useRouter()
+
+const rowData = computed(() => store.getters['admin/data'])
 
 onBeforeMount(() => {
     store.dispatch('admin/clearData')
     request.users().then(({ data }) => store.dispatch('admin/setData', data))
 })
-
-function dateFormat(params) {
-    return getUTCDate(params.value, true)
-}
-
-function numberFormat(params) {
-    return formattedNumber(params.value)
-}
-
-function currencyFormat(params) {
-    if (params.value === '-') return '-'
-    const number = formattedNumber(params.value)
-    return number ? `$${number}` : ''
-}
-
-function dateComparator(value1, value2) {
-    return getDateFromTimestamp(value1) - getDateFromTimestamp(value2)
-}
 </script>

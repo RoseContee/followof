@@ -13,12 +13,13 @@ html, body {
     z-index: 1100;
 }
 
-.loading span {
+.loading div {
     position: absolute;
     top: 50%;
     left: 50%;
     margin-right: -50%;
     transform: translate(-50%, -50%);
+    text-align: center;
 }
 
 .alert {
@@ -29,21 +30,83 @@ html, body {
     --bs-alert-color: var(--bs-alert-success-color);
     --bs-alert-bg: var(--bs-alert-success-bg);
     --bs-alert-border-color: var(--bs-alert-success-bg);
-}
-
-.alert-success a {
-    color: var(--bs-alert-success-color);
+    a {
+        color: var(--bs-alert-success-color);
+    }
 }
 
 .text-primary {
     color: var(--bs-primary-color) !important;
 }
 
-.intro-video {
+.btn-primary {
+    --bs-btn-bg: var(--bs-primary-color);
+    --bs-btn-border-color: var(--bs-primary-color);
+}
+
+.bg-opacity-003 {
+    --bs-bg-opacity: 0.03;
+}
+
+.fw-strong {
+    font-weight: 900 !important;
+}
+
+[data-bs-toggle="collapse"] {
+    cursor: pointer;
+    .arrow-down {
+        transition: all 0.5s;
+    }
+    &:not(.collapsed) .arrow-down {
+        -webkit-transform: rotate(180deg);
+        -moz-transform: rotate(180deg);
+        transform: rotate(180deg);
+    }
+    .toggle-text {
+        display: none;
+    }
+    &.collapsed .collapsed-show-text {
+        display: inline-block;
+    }
+    &:not(.collapsed) .collapsed-hide-text {
+        display: inline-block;
+    }
+}
+
+.free-trial-button {
+    --bs-btn-bg: #fe3f7c;
+    --bs-btn-border-color: #fe3f7c;
+    --bs-btn-color: #fff;
+    padding: 1rem 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 500;
+    &:hover {
+        --bs-btn-hover-color: #fff;
+        --bs-btn-hover-bg: #ff286d;
+        --bs-btn-hover-border-color: #ff286d;
+    }
+    &:focus-visible {
+        --bs-btn-hover-color: #fff;
+        --bs-btn-hover-bg: #ff286d;
+        --bs-btn-hover-border-color: #ff286d;
+    }
+    :not(.btn-check) + &:active {
+        --bs-btn-active-color: #fff;
+        --bs-btn-active-bg: #ff286d;
+        --bs-btn-active-border-color: #ff286d;
+    }
+}
+
+.intro-video, [data-vjs-player] {
     width: 100%;
     max-height: 600px;
     background-color: #000;
     border-radius: 1rem;
+}
+
+.creator-img {
+    width: 100px;
+    border-radius: 50%;
 }
 
 ul.what-can {
@@ -59,48 +122,31 @@ ul.what-can {
         color: var(--bs-primary-color);
         margin-right: .5rem;
     }
-}
-
-.btn-primary {
-    --bs-btn-bg: var(--bs-primary-color);
-    --bs-btn-border-color: var(--bs-primary-color);
-}
-
-.bg-opacity-003 {
-    --bs-bg-opacity: 0.03;
+    li:last-child:before {
+        content: none;
+    }
 }
 
 .faq-item {
     padding-top: 1rem;
     padding-bottom: 1rem;
+    border-top: var(--bs-border-width) var(--bs-border-style) var(--bs-border-color);
+    .arrow-down {
+        float: right;
+    }
 }
 
-.faq-item h6 {
-    cursor: pointer;
-}
-
-.faq-item h6 .arrow-down {
-    float: right;
-    transition: all 0.5s;
-}
-
-.faq-item h6:not(.collapsed) .arrow-down {
-    -webkit-transform: rotate(180deg);
-    -moz-transform: rotate(180deg);
-    transform: rotate(180deg);
-}
-
-.password input {
-    border-right: none;
-}
-
-.password .input-group-text {
-    border-top-right-radius: .375rem !important;
-    border-bottom-right-radius: .375rem !important;
-}
-
-.password .is-invalid + .input-group-text {
-    border-color: #dc3545;
+.password {
+    input {
+        border-right: none;
+    }
+    .input-group-text {
+        border-top-right-radius: .375rem !important;
+        border-bottom-right-radius: .375rem !important;
+    }
+    .is-invalid + .input-group-text {
+        border-color: #dc3545;
+    }
 }
 
 .form-sticky {
@@ -115,5 +161,27 @@ ul.what-can {
         color: #9f9f9f;
         margin-bottom: 0;
         font-size: 80%;
+    }
+}
+
+.guide-box {
+    padding: 1rem 1.5rem 1rem 2.5rem;
+    margin-bottom: 1rem;
+    border: 2px solid #419fff;
+    border-radius: .5rem;
+    display: flex;
+    align-items: center;
+    .step {
+        font-size: 1.5rem;
+        color: #419fff;
+        padding: .75rem;
+        border-radius: 50%;
+        border: 2px solid #419fff;
+        line-height: 0.5;
+        margin-left: -4rem;
+        background: #fff;
+    }
+    .guide-content {
+        margin-left: 1rem;
     }
 }

@@ -30,9 +30,9 @@ export const formattedNumber = number => {
     return '1000M+'
 }
 
-export const getUTCDate = time => {
-    if (!time) return ''
-    time = new Date(Number(time))
+export const formattedDateTime = time => {
+    if (!time || !(time = Number(time))) return ''
+    time = new Date(time)
     const week = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
     const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
     let date = time.getUTCDate() + ''

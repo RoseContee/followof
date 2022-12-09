@@ -1,6 +1,6 @@
 <template>
     <div class="p-5">
-        <h2 class="fw-bold">Sign up</h2>
+        <h2 class="fw-bold">Sign up to your FollowOF.com account</h2>
         <p class="mb-4">Already have an account? <router-link :to="{name: 'login'}">Sign in</router-link></p>
         <div class="mb-3">
             <label for="email" class="form-label">Email *</label>
@@ -22,17 +22,21 @@
             </div>
         </div>
         <div class="d-grid">
-            <button class="btn btn-primary btn-rounded" :disabled="!validated" @click="register">Sign up</button>
+            <button class="btn btn-primary btn-rounded" :disabled="!validated" @click="register">
+                Sign up
+            </button>
         </div>
     </div>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
+import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
 import browser from '@/service/chrome'
 import followofRequest from '@/service/followof'
 
+const store = useStore()
 const router = useRouter()
 
 const loading = ref(false)
@@ -57,6 +61,7 @@ const register = () => {
         const bag = initErrors()
         if (response.access_token) {
             await browser.save({access_token: response.access_token})
+            store.dispatch('profile')
             browser.send({signal: 'LoggedIn'})
             router.push({name: 'home'})
         } else if (response.errors) {

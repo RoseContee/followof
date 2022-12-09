@@ -10,12 +10,14 @@
 
     <h3 class="mb-4">Referral</h3>
 
-    <p>Share this link with your friends and other creators.
+    <div class="alert alert-success">
+        Share this link with your friends and other creators.
         By using your link they will get {{ referral_discount || 50 }}% off for lifetime
         and you will earn ${{ referral_credit || 50 }} for each new user that upgrades
-        their account.</p>
+        their account.
+    </div>
 
-    <div class="row mb-4">
+    <div class="row my-4">
         <div class="col-md-7 col-lg-6 col-xl-5">
             <div class="input-group">
                 <div class="form-control custom-control d-flex align-items-center text-truncate">

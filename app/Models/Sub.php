@@ -11,9 +11,9 @@ class Sub extends Model
 
     protected $fillable = [
         'onlyfans_id',
-        'sub_id', 'name', 'username', 'avatar', 'active',
+        'sub_id', 'name', 'username', 'displayName', 'avatar', 'active',
         'subscribe_at', 'expired_at', 'duration', 'money_spent', 'last_seen',
-        'status',
+        'status', 'allowed',
     ];
 
     public function scopeActive($query) {
@@ -34,6 +34,14 @@ class Sub extends Model
 
     public function scopePending($query) {
         $query->where('status', 'pending');
+    }
+
+    public function scopeAllowed($query) {
+        $query->where('allowed', true);
+    }
+
+    public function scopeNotAllowed($query) {
+        $query->where('allowed', false);
     }
 
     public function scopeSearch($query, $keyword) {

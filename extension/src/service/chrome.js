@@ -4,5 +4,7 @@ export default {
     send: message => chrome.runtime.sendMessage(message, () => chrome.runtime.lastError),
     save: item => chrome.storage.local.set(item),
     get: async item => await chrome.storage.local.get(item),
-    remove: item => chrome.storage.local.remove(item)
+    remove: key => chrome.storage.local.remove(key),
+    tabs: async options => await chrome.tabs.query(options),
+    sendTab: (tabId, message) => chrome.tabs.sendMessage(tabId, message, () => chrome.runtime.lastError)
 }

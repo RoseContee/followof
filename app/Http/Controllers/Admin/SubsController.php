@@ -12,18 +12,21 @@ class SubsController extends Controller
         $subs = Sub::with(['onlyfans'])->get();
         $data = [];
         foreach ($subs as $sub) {
+            $status = ucfirst($sub['status']);
+            if (!$sub['allowed']) $status = 'Manual Skipped';
+            else if ($status == 'Skipped') $status = 'Skipped - Premium';
             $data[] = [
-                'owner' => $sub['onlyfans']['username'] ?? null,
-                'avatar' => $sub['avatar'],
-                'name' => $sub['name'],
-                'username' => $sub['username'],
-                'active' => !empty($sub['active']) ? 'Active' : 'Expired',
-                'subscribed_at' => $sub['subscribed_at'],
-                'expired_at' => $sub['expired_at'],
-                'duration' => $sub['duration'],
-                'money_spent' => $sub['money_spent'],
-                'status' => ucfirst($sub['status']),
-                'last_seen' => $sub['last_seen'],
+                'owner'         => $sub['onlyfans']['username'] ?? null,
+                'avatar'        => $sub['avatar'],
+                'name'          => $sub['name'],
+                'username'      => $sub['username'],
+                'active'        => !empty($sub['active']) ? 'Active' : 'Expired',
+                'subscribe_at'  => $sub['subscribe_at'],
+                'expired_at'    => $sub['expired_at'],
+                'duration'      => $sub['duration'],
+                'money_spent'   => $sub['money_spent'],
+                'status'        => $status,
+                'last_seen'     => $sub['last_seen'],
             ];
         }
         return response()->json($data);

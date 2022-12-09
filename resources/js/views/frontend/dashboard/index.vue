@@ -1,4 +1,7 @@
 <template>
+    <div class="alert alert-success mb-4" v-if="subscription_succeed">
+        🎉 Congratulations - Your account has been upgraded
+    </div>
     <div class="d-flex align-items-center mb-4">
         <div class="avatar">
             <img :src="avatar" v-if="avatar"
@@ -8,11 +11,22 @@
         <div class="ms-2">
             <h3>{{ username && `${username}'s` || 'My' }} Dashboard</h3>
             <p class="text-muted small mb-0">
-                <span>Active Followers: {{ formattedNumber(active_followers) }}</span>
-                <span class="ms-3">Expired Followers: {{ formattedNumber(expired_followers) }}</span>
-                <span class="ms-3">Following: {{ formattedNumber(following) }}</span>
+                <span>Active Followers:
+                    <b id="active-followers" class="text-dark">{{ formattedNumber(active_followers) }}</b>
+                </span>
+                <span class="ms-3">Expired Followers:
+                    <b id="expired-followers" class="text-dark">{{ formattedNumber(expired_followers) }}</b>
+                </span>
+                <span class="ms-3">Following:
+                    <b id="following-followers" class="text-dark">{{ formattedNumber(following) }}</b>
+                </span>
             </p>
         </div>
+    </div>
+
+    <div class="alert alert-danger message" v-if="!isChrome">
+        <span class="text-muted"><font-awesome-icon icon="triangle-exclamation" /></span>
+        This tool uses a google chrome extension to work. Please log in on a desktop version of google chrome
     </div>
 
     <div v-if="!installed">
@@ -23,131 +37,147 @@
             <a :href="chrome_store" class="btn btn-primary" target="_blank">INSTALL EXTENSION</a>
         </p>
         <p>If you have any question,
-            please <router-link :to="{name: 'contact'}" class="text-primary">contact us</router-link>
+            please <router-link :to="{name: 'feedback'}" class="text-primary">contact us</router-link>
         </p>
     </div>
     <div v-else>
-        <p class="text-primary fw-bold" v-if="subscription">
-            Subscription expires on {{ getUTCDate(subscription.expires_on, true) }}.
+        <p class="text-primary fw-bold" v-if="subscription && !subscription.active">
+            Subscription expires on {{ formattedDate(subscription.expires_on) }}.
         </p>
-        <div v-else>
-            <p>Fans followed: <span class="fw-bold text-danger">{{ follow_limit_info }}</span></p>
+        <div v-else-if="!subscription">
+            <p>Fans followed:
+                <span class="fw-bold text-danger"><span id="total-followed">{{ total_followed }}</span>/{{ follow_limit }} Free Trial Limit</span>
+            </p>
             <p>
                 <button class="btn btn-primary" @click="router.push({name: 'upgrade'})">
                     UPGRADE TO UNLIMITED FOLLOWS
                 </button>
             </p>
         </div>
-
-        <p>
-            Fans followed today:
-            <span class="fw-bold">
-                {{ today_followed }}.
-                <span v-if="hit_daily_limit">Hit Daily Limit</span>
-            </span>
-        </p>
-        <div class="mb-4">
-            <label class="follow-tool-switch mb-2">
-                Follow tool:
-                <span class="form-switch ms-2">
-                    <input type="checkbox" class="form-check-input"
-                           v-model="follow_tool" @change="saveChange"/>
+        <div id="tool-settings" class="collapse" :class="{'show': !hideToolSettings}">
+            <p>
+                Fans followed today:
+                <span class="fw-bold">
+                    <span id="today-followed">{{ today_followed }}</span>.
+                    <span v-if="hit_daily_limit">Hit Daily Limit</span>
                 </span>
-                <span class="fw-bold ms-2" :class="{'text-danger': !follow_tool}">
-                    {{ follow_tool && 'Active' || 'Inactive' }}
-                </span>
-            </label>
-            <p class="text-muted small">The tool can only follow fans when chrome is open</p>
-        </div>
-        <div class="d-md-flex mb-4 mb-md-2">
-            <label class="d-flex align-items-center mb-2">
-                Follow Active Subs:
-                <span class="fw-bold ms-2" :class="{'text-danger': !follow_active_subs}">
-                    {{ follow_active_subs && 'On' || 'Off' }}
-                </span>
-                <span class="form-switch ms-2">
-                    <input type="checkbox" class="form-check-input"
-                           v-model="follow_active_subs" @change="saveChange"/>
-                </span>
-            </label>
-            <label class="d-flex align-items-center ms-0 ms-md-3 mb-2">
-                Follow Expired Subs:
-                <span class="fw-bold ms-2" :class="{'text-danger': !follow_expired_subs}">
-                    {{ follow_expired_subs && 'On' || 'Off' }}
-                </span>
-                <span class="form-switch ms-2">
-                    <input type="checkbox" class="form-check-input"
-                           v-model="follow_expired_subs" @change="saveChange"/>
-                </span>
-            </label>
-            <div class="ms-0 ms-md-3 mb-2">
-                <label class="d-flex align-items-center">
-                    Give Priority to:
-                    <select class="custom-control py-1 ms-2" style="width: 100px;"
-                            v-model="follow_priority" @change="saveChange(), error_bag.follow_priority =''">
-                        <option value="expired">Expired</option>
-                        <option value="active">Active</option>
-                    </select>
-                </label>
-                <span class="d-block text-danger small">{{ error_bag.follow_priority }}</span>
-            </div>
-        </div>
-        <div class="mb-4">
-            <label class="mb-2">
-                Maximum fans to follow a day
-                <input type="number" class="custom-control py-1 ms-0 ms-md-2" min="0"
-                       placeholder="-" style="width: 100px;"
-                       v-model="daily_max_follow" @change="saveChange" @input="validateDailyMaxFollow">
-                <span class="d-block text-danger small">{{ error_bag.daily_max_follow }}</span>
-            </label>
-            <p class="text-muted small">
-                Leave empty(-) to follow the maximum amount of fans until you hit daily onlyfans limit
             </p>
-        </div>
-        <div>
-            <div class="d-md-flex">
+            <div class="mb-4">
+                <label class="follow-tool-switch mb-2">
+                    Follow tool:
+                    <span class="form-switch ms-2">
+                        <input type="checkbox" id="follow-tool" class="form-check-input"
+                               v-model="follow_tool" @change="saveChange"/>
+                    </span>
+                    <span id="follow-tool-label" class="fw-bold ms-2"
+                          :class="{'text-danger': !follow_tool}">
+                        {{ follow_tool && 'Active' || 'Inactive' }}
+                    </span>
+                </label>
+                <p class="text-muted small">The tool can only follow fans when chrome is open</p>
+            </div>
+            <div class="d-md-flex mb-4 mb-md-2">
                 <label class="d-flex align-items-center mb-2">
-                    Scan for new subs to follow:
-                    <span class="fw-bold ms-2" :class="{'text-danger': !scan_tool}">
-                        {{ scan_tool ? 'On' : 'Off' }}
+                    Follow Active Subs:
+                    <span class="fw-bold ms-2" :class="{'text-danger': !follow_active_subs}">
+                        {{ follow_active_subs && 'On' || 'Off' }}
                     </span>
                     <span class="form-switch ms-2">
                         <input type="checkbox" class="form-check-input"
-                               v-model="scan_tool" @change="saveChange"/>
+                               v-model="follow_active_subs" @change="saveChange"/>
+                    </span>
+                </label>
+                <label class="d-flex align-items-center ms-0 ms-md-3 mb-2">
+                    Follow Expired Subs:
+                    <span class="fw-bold ms-2" :class="{'text-danger': !follow_expired_subs}">
+                        {{ follow_expired_subs && 'On' || 'Off' }}
+                    </span>
+                    <span class="form-switch ms-2">
+                        <input type="checkbox" class="form-check-input"
+                               v-model="follow_expired_subs" @change="saveChange"/>
                     </span>
                 </label>
                 <div class="ms-0 ms-md-3 mb-2">
                     <label class="d-flex align-items-center">
-                        <span class="fw-bold">Every:</span>
+                        Give Priority to:
                         <select class="custom-control py-1 ms-2" style="width: 100px;"
-                                v-model="scan_interval" @change="saveChange(), error_bag.scan_interval =''">
-                            <option v-for="(value, key) in scan_intervals"
-                                    :key="key" :value="key">{{ value }}</option>
+                                v-model="follow_priority" @change="saveChange(), error_bag.follow_priority =''">
+                            <option value="expired">Expired</option>
+                            <option value="active">Active</option>
                         </select>
                     </label>
-                    <span class="d-flex text-danger small">{{ error_bag.scan_interval }}</span>
+                    <span class="d-block text-danger small">{{ error_bag.follow_priority }}</span>
                 </div>
             </div>
-            <p class="text-muted small">
-                Last follower scan: {{ getUTCDate(scanned_at) }}
-            </p>
+            <div class="mb-4">
+                <label class="mb-2">
+                    Maximum fans to follow a day
+                    <input type="number" class="custom-control py-1 ms-0 ms-md-2" min="0"
+                           placeholder="-" style="width: 100px;"
+                           v-model="daily_max_follow" @change="saveChange" @input="validateDailyMaxFollow">
+                    <span class="d-block text-danger small">{{ error_bag.daily_max_follow }}</span>
+                </label>
+                <p class="text-muted small">
+                    Leave empty(-) to follow the maximum amount of fans until you hit daily onlyfans limit
+                </p>
+            </div>
+            <div>
+                <div class="d-md-flex">
+                    <label class="d-flex align-items-center mb-2">
+                        Scan for new subs to follow:
+                        <span id="scan-tool-label" class="fw-bold ms-2" :class="{'text-danger': !scan_tool}">
+                            {{ scan_tool ? 'On' : 'Off' }}
+                        </span>
+                        <span class="form-switch ms-2">
+                            <input type="checkbox" id="scan-tool" class="form-check-input"
+                                   v-model="scan_tool" @change="saveChange"/>
+                        </span>
+                    </label>
+                    <div class="ms-0 ms-md-3 mb-2">
+                        <label class="d-flex align-items-center">
+                            <span class="fw-bold">Every:</span>
+                            <select id="scan-interval" class="custom-control py-1 ms-2" style="width: 100px;"
+                                    v-model="scan_interval" @change="saveChange(), error_bag.scan_interval =''">
+                                <option v-for="(value, key) in scan_intervals"
+                                        :key="key" :value="key">{{ value }}</option>
+                            </select>
+                        </label>
+                        <span class="d-flex text-danger small">{{ error_bag.scan_interval }}</span>
+                    </div>
+                </div>
+                <p class="text-muted small">
+                    Last follower scan: <span id="scanned-at">{{ formattedDateTime(scanned_at) }}</span>
+                </p>
+            </div>
         </div>
-    </div>
+        <h6 data-bs-toggle="collapse" data-bs-target="#tool-settings"
+            :class="{'collapsed': hideToolSettings}" @click="toggleToolSettings">
+            <span class="arrow-down text-muted float-start me-2">
+                <font-awesome-icon icon="angle-down" />
+            </span>
+            <span class="collapsed-hide-text toggle-text">Hide</span>
+            <span class="collapsed-show-text toggle-text">Show</span>
+            Tool Settings
+        </h6>
 
-    <ag-grid-vue
-        ref="agGridTable"
-        class="ag-theme-alpine w-100 my-4"
-        domLayout="autoHeight"
-        :animateRows="true"
-        :pagination="true"
-        :paginationPageSize="25"
-        :modules="modules"
-        :components="components"
-        :defaultColDef="defaultColDef"
-        :columnDefs="columnDefs"
-        :rowData="subs"
-    >
-    </ag-grid-vue>
+        <ag-grid-vue
+            ref="agGridTable"
+            class="ag-theme-alpine w-100 my-4"
+            domLayout="autoHeight"
+            :enableCellTextSelection="true"
+            :animateRows="true"
+            :pagination="true"
+            :paginationPageSize="25"
+            :modules="modules"
+            :components="components"
+            :defaultColDef="defaultColDef"
+            :columnDefs="columnDefs"
+            :rowData="subs"
+            :context="context"
+            @grid-ready="onGridReady"
+        >
+        </ag-grid-vue>
+    </div>
 </template>
 
 <script setup>
@@ -155,16 +185,11 @@ import { ClientSideRowModelModule } from '@ag-grid-community/client-side-row-mod
 import NameCell from '../../partials/grid/name'
 import AvatarCell from '../../partials/grid/avatar'
 import StatusCell from '../../partials/grid/status'
+import ActionCell from '../../partials/grid/action'
+import { defaultColDef, valueFormatter, comparator, filterParams } from '@/lib/ag-grid'
 const modules = ref([ClientSideRowModelModule])
-const rowData = computed(() => store.getters['admin/data'])
 const components = ref({
-    NameCell, AvatarCell, StatusCell
-})
-const defaultColDef = ref({
-    sortable: true,
-    resizable: true,
-    suppressMenu: true,
-    floatingFilter: true,
+    NameCell, AvatarCell, StatusCell, ActionCell
 })
 const columnDefs = ref([
     {
@@ -180,95 +205,103 @@ const columnDefs = ref([
         wrapText: true,
         autoHeight: true,
         filter: true,
-        width: 150,
+        filterParams: {textMatcher: filterParams.textMatcher},
+        width: 180,
         cellRenderer: 'NameCell',
     },
     {
-        headerName: 'Email',
-        field: 'email',
+        headerName: 'Sub Status',
+        field: 'active',
         filter: true,
-        width: 200,
+        width: 105,
     },
     {
         headerName: 'Sign Up',
-        field: 'subscribed_at',
-        valueFormatter: dateFormat,
-        comparator: dateComparator,
+        field: 'subscribe_at',
+        valueFormatter: valueFormatter.dateFormat,
+        comparator: comparator.dateComparator,
         filter: 'agDateColumnFilter',
-        filterParams: {comparator: dateComparator},
-        width: 150,
+        filterParams: {comparator: comparator.dateComparator},
+        width: 130,
     },
     {
-        headerName: 'Canceled',
+        headerName: 'Canceled / Renews',
         field: 'expired_at',
-        valueFormatter: dateFormat,
-        comparator: dateComparator,
+        valueFormatter: valueFormatter.dateFormat,
+        comparator: comparator.dateComparator,
         filter: 'agDateColumnFilter',
-        filterParams: {comparator: dateComparator},
-        width: 150,
+        filterParams: {comparator: comparator.dateComparator},
+        width: 140,
     },
     {
         headerName: 'Total Duration',
         field: 'duration',
+        comparator: comparator.durationComparator,
         filter: true,
-        width: 150,
+        width: 125,
     },
     {
         headerName: 'Money Spent',
         field: 'money_spent',
-        valueFormatter: currencyFormat,
+        valueFormatter: valueFormatter.currencyFormat,
         filter: true,
-        width: 150,
+        width: 120,
     },
     {
         headerName: 'Action',
         field: 'status',
         filter: true,
-        width: 150,
+        width: 175,
         cellRenderer: 'StatusCell',
     },
     {
         headerName: 'Last Seen',
         field: 'last_seen',
-        valueFormatter: dateFormat,
-        comparator: dateComparator,
+        valueFormatter: valueFormatter.dateFormat,
+        comparator: comparator.dateComparator,
         filter: 'agDateColumnFilter',
-        filterParams: {comparator: dateComparator},
-        width: 150,
+        filterParams: {comparator: comparator.dateComparator},
+        width: 130,
     },
+    {
+        headerName: '',
+        wrapText: true,
+        autoHeight: true,
+        width: 150,
+        cellRenderer: 'ActionCell',
+    }
 ])
-function dateFormat(params) {
-    return getUTCDate(params.value, true)
-}
-function dateComparator(value1, value2) {
-    return getDateFromTimestamp(value1) - getDateFromTimestamp(value2)
-}
-function currencyFormat(params) {
-    if (params.value === '-') return '-'
-    const number = formattedNumber(params.value)
-    return number ? `$${number}` : ''
+
+
+const onGridReady = params => {
+    params.columnApi.applyColumnState({ state: [{ colId: 'subscribe_at', sort: 'desc' }] })
 }
 
-import { ref, computed, onBeforeMount } from 'vue'
+import { ref, computed, onBeforeMount, onMounted } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
-import { getDateFromTimestamp, formattedNumber, getUTCDate } from '@/lib/helpers'
+import storage from '@/service/storage'
+import { formattedNumber, formattedDate, formattedDateTime, checkBrowser } from '@/lib/helpers'
 import request from '@/axios/request/user/auth'
 
 const store = useStore()
 const router = useRouter()
 
-const username = ref(''),
+const isChrome = checkBrowser()
+const hideToolSettings = ref(storage.get('hideToolSettings'))
+const toggleToolSettings = () => {
+    storage.set('hideToolSettings', !storage.get('hideToolSettings'))
+}
+
+const subscription_succeed = ref(false)
+const username = computed(() => (store.getters.user || {}).username),
     avatar = computed(() => (store.getters.user || {}).avatar)
 const active_followers = ref('-'), expired_followers = ref('-'), following = ref('-')
 const installed = ref(false)
 const chrome_store = computed(() => store.getters.setting('chrome_store'))
 const subscription = computed(() => store.getters.subscription)
+const follow_limit = computed(() => store.getters.setting('free_follow_limit'))
 const total_followed = ref(0)
-const follow_limit_info = computed(() => {
-    const follow_limit = store.getters.setting('free_follow_limit')
-    return `${Math.min(total_followed.value, follow_limit)}/${follow_limit} Limit`
-})
 const today_followed = ref(0), hit_daily_limit = ref(false)
 const follow_tool = ref(true)
 const follow_active_subs = ref(true), follow_expired_subs = ref(true), follow_priority = ref('expired')
@@ -279,9 +312,12 @@ const scanned_at = ref('-')
 const subs = ref([])
 const error_bag = ref(initErrors())
 
+const context = ref({})
 onBeforeMount(() => {
+    context.value = {
+        skipUser: skipUser
+    }
     request.dashboard().then(({ data }) => {
-        username.value          = data.username
         active_followers.value  = data.active_followers
         expired_followers.value = data.expired_followers
         following.value         = data.following
@@ -299,12 +335,14 @@ onBeforeMount(() => {
         total_followed.value    = data.total_followed
         today_followed.value    = data.followed_active + data.followed_expired
         hit_daily_limit.value   = daily_max_follow.value && daily_max_follow.value <= today_followed.value
-
-        store.commit('UPDATE_USER', {
-            username: username.value
-        })
     })
     request.subs().then(({ data }) => subs.value = data)
+})
+onMounted(() => {
+    if (store.getters.subscription_success) {
+        subscription_succeed.value = true
+        store.dispatch('unsetSubscriptionSuccess')
+    }
 })
 
 function initErrors() {
@@ -342,6 +380,19 @@ const saveChange = () => {
                 error_bag.value = bag
             }
         }
+    })
+}
+
+const skipUser = subId => {
+    request.skipSub({
+        sub_id: subId
+    }).then(() => {
+        subs.value = subs.value.map(sub => {
+            if (sub.sub_id === subId) {
+                sub.allowed = 0
+            }
+            return sub
+        })
     })
 }
 </script>

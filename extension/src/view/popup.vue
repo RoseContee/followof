@@ -3,15 +3,22 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
+import { onBeforeMount } from 'vue'
+import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
 import browser from '@/service/chrome'
 
+const store = useStore()
 const router = useRouter()
 
-onMounted(async () => {
-    if ((await browser.get({access_token: null})).access_token) {
-        router.push({name: 'home'})
-    }
+onBeforeMount(() => {
+    store.dispatch('profile').then(async data => {
+        const { web_token } = await browser.get({web_token: null})
+        if (!data && web_token) {
+            browser.save({access_token: web_token})
+            data = await store.dispatch('profile')
+        }
+        if (!data) router.push({name: 'login'})
+    })
 })
 </script>

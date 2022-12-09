@@ -1,9 +1,9 @@
 <template>
     <nav class="navbar navbar-expand-sm">
         <div class="container">
-            <router-link class="navbar-brand" :to="{name: 'index'}">
+            <router-link class="navbar-brand fs-3" :to="{name: 'index'}">
                 <img :src="asset(Logo)" alt="Logo" style="width: 60px;" class="rounded-pill">
-                <b>Follow</b>OF
+                <b class="ms-2">Follow</b>OF
             </router-link>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu">
                 <span class="navbar-toggler-icon"></span>

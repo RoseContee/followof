@@ -13,7 +13,7 @@ class Feedback extends Model
     protected $table = 'feedbacks';
 
     protected $fillable = [
-        'user_id', 'content', 'attach', 'read', 'replied'
+        'user_id', 'email', 'content', 'attach', 'read', 'replied'
     ];
 
     public function scopeRead($query) {

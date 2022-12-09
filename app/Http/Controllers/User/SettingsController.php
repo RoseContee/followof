@@ -24,7 +24,6 @@ class SettingsController extends Controller
             ];
         }
         return response()->json([
-            'username'  => $user['profile']['username'] ?? null,
             'email'     => $user['email'],
             'bank'      => $bank,
         ]);
@@ -33,8 +32,7 @@ class SettingsController extends Controller
     public function updateAccount(Request $request) {
         $user = auth()->user();
         $rule = [
-            'username'  => ['required'],
-            'email'     => ['required', 'email', Rule::unique('users')->ignore($user['id'])],
+            'email' => ['required', 'email', Rule::unique('users')->ignore($user['id'])],
         ];
         $validator = Validator::make($request->all(), $rule);
         if ($validator->fails()) {
@@ -45,12 +43,6 @@ class SettingsController extends Controller
         }
         $user['email'] = $request['email'];
         $user->save();
-
-        $user->profile()->updateOrCreate([
-            'user_id' => $user['id'],
-        ], [
-            'username' => $request['username'],
-        ]);
         return response()->json([
             'status' => 'OK'
         ]);

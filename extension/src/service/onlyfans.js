@@ -1,5 +1,5 @@
 import browser from './chrome'
-import {sleep} from '../lib/utils'
+import { sleep } from '../lib/utils'
 import getSign from '../lib/sign'
 import followof from './followof'
 
@@ -11,8 +11,7 @@ class Onlyfans {
         this.site = 'onlyfans'
     }
     async signinfo(retries = 0) {
-        let { settings } = await browser.get({settings: {}})
-        let url = (settings || await followof.settings()).signinfo_link
+        let url = ((await followof.signinfo()) || {}).signinfo
             || 'https://ofautofollower.com/pilot/onlyfans/signinfo.json'
         return new Promise(async resolve => {
             fetch(url).then(async response => {
@@ -111,7 +110,7 @@ class Onlyfans {
                 })
                 return resolve(res)
             }).catch(error => {
-                console.log(error)
+                console.error(error)
                 if (error.name !== 'AbortError') {
                     followof.log({
                         type: 'error',
@@ -153,7 +152,7 @@ class Onlyfans {
                 avatar: profile.avatarThumbs && Object.values(profile.avatarThumbs)[0] || profile.avatar
             }
         }
-        return null
+        return profile
     }
     async balances() {
         const balances = await this.get(`/payouts/balances`) || {}
@@ -168,9 +167,7 @@ class Onlyfans {
         }) || {}
         return subscriptions.subscribers || subscriptions === 'AbortError' && 'AbortError' || null
     }
-    async followingCount(abort) {
-        let { settings } = await browser.get({settings: {}}),
-            limit = (settings || await followof.settings()).fetch_limit || 10
+    async followingCount(limit, abort) {
         const url = `/lists?offset=0&skip_users=all&limit=${limit}&format=infinite`
         const lists = await this.get(url, {
             signal: (abort || {}).signal
@@ -187,7 +184,6 @@ class Onlyfans {
         const subscribers = await this.get(url, {
             signal: (abort || {}).signal
         })
-        console.log(subscribers)
         return Array.isArray(subscribers) && subscribers || subscribers === 'AbortError' && 'AbortError' || []
     }
     async followFan(fan_id) {
