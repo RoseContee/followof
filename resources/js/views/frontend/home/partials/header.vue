@@ -29,7 +29,7 @@
             </div>
         </div>
     </nav>
-    <div class="container" v-if="!subscribed && offer">
+    <div class="container" v-if="!subscribed && offer && route.name !== 'install-guide'">
         <div class="alert alert-success mt-3">
             <p v-html="offer.description"></p>
             <p class="mb-0" v-if="loggedIn">
@@ -49,9 +49,11 @@ import Logo from '@assets/images/logo/logo.png'
 
 import { computed } from 'vue'
 import { useStore } from 'vuex'
+import { useRoute } from 'vue-router'
 import { asset } from '@/lib/helpers'
 
 const store = useStore()
+const route = useRoute()
 
 const subscribed = computed(() => store.getters.subscribed)
 const loggedIn = computed(() => !!store.getters.user)

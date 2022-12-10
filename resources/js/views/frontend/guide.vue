@@ -1,26 +1,28 @@
 <template>
     <header-menu />
-
-    <div class="container pt-4 pb-5">
-        <h3 class="text-center mb-4">Quick Install</h3>
+    <div class="container mt-4">
         <div class="row">
             <div class="col-md-8 col-lg-6 col-xl-5 mx-auto">
+                <div class="alert alert-success mb-5">
+                    🎉 Extension installed - Please follow the steps below to get started!
+                </div>
+                <h3 class="text-center mb-4">Quick Start Guide</h3>
                 <div class="guide-box">
                     <div class="step">1</div>
                     <div class="d-flex align-items-center guide-content">
                         <img :src="asset(Pictogram)" alt="pictogram" style="width: 22px;">
                         <div class="ms-2">
-                            Look for this pictogram at the top right of Chrome then click on it
+                            Look for this icon in the the top right of Chrome and click on it
                         </div>
                     </div>
                 </div>
                 <div class="guide-box">
                     <div class="step">2</div>
                     <div class="guide-content">
-                        <p>Look for this line in the popin that open</p>
+                        <p>Look for this line in the menu that opens</p>
                         <img :src="asset(FollowofTab)" alt="followof" class="shadow">
                         <p class="mt-3 mb-0">
-                            Then click on this pictogram
+                            Then click on this icon
                             <img :src="asset(Pin)" alt="pin">
                         </p>
                     </div>
@@ -30,9 +32,8 @@
                     <div class="d-flex align-items-center guide-content">
                         <img :src="asset(Followof)" alt="pictogram" style="width: 22px;">
                         <div class="ms-2">
-                            The extension pictogram should appear at the top right.
-                            Click on it to activate the simulator on the site of your choice.
-                            You can try on this one to test.
+                            The FollowOF extension icon should appear at the top right.
+                            Click on it to and follow the steps to start following fans
                         </div>
                     </div>
                 </div>

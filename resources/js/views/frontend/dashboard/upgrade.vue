@@ -50,7 +50,7 @@
                 </label>
                 <input id="name" class="form-control" :class="{'is-invalid': error_bag.name}"
                        v-model="name" @input="error_bag.name = ''"
-                       placeholder="Aishah Doe" />
+                       placeholder="Your Name" />
                 <label for="name" class="text-danger small">{{ error_bag.name }}</label>
             </div>
             <div class="mb-3">

@@ -13,13 +13,12 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('test', 'TestController@test');
-
-Route::get('country'     , 'IndexController@country');
-Route::get('settings'    , 'IndexController@settings');
-Route::post('tracking'   , 'IndexController@tracking');
-Route::post('contact'    , 'IndexController@contact');
-Route::get('app/signinfo', 'IndexController@signinfo');
+Route::get('country'        , 'IndexController@country');
+Route::get('settings'       , 'IndexController@settings');
+Route::post('tracking'      , 'IndexController@tracking');
+Route::post('contact'       , 'IndexController@contact');
+Route::get('app/signinfo'   , 'IndexController@signinfo');
+Route::post('stripe/webhook', 'User\FinanceController@webhook')->name('stripe-webhook');
 
 /*
  * Extension Route

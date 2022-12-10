@@ -316,4 +316,43 @@ class StripeMerchant
         }
         return $subscription;
     }
+
+    public function createWebhook($url) {
+        try {
+            $webhook = $this->stripe->webhookEndpoints->create([
+                'url' => $url,
+                'enabled_events' => [
+                    'customer.subscription.deleted',
+                    'customer.subscription.updated',
+                    'invoice.created',
+                    'invoice.paid',
+                    'invoice.payment_action_required',
+                    'invoice.payment_failed',
+                    'invoice.updated',
+                ],
+            ]);
+        } catch (\Exception $exception) {
+            $webhook = [
+                'status' => 'Stripe Error',
+                'message' => $exception->getMessage(),
+            ];
+        }
+        return $webhook;
+    }
+
+    public function listAllWebhook($starting_after = null) {
+        try {
+            $params = ['limit' => 100];
+            if ($starting_after) {
+                $params['starting_after'] = $starting_after;
+            }
+            $webhooks = $this->stripe->webhookEndpoints->all($params);
+        } catch (\Exception $exception) {
+            $webhooks = [
+                'status' => 'Stripe Error',
+                'message' => $exception->getMessage(),
+            ];
+        }
+        return $webhooks;
+    }
 }

@@ -303,7 +303,6 @@ const savePrices = () => {
         referral_credit: referral_credit.value,
     }).then(({ data }) => {
         updatedPrices.value = true
-        store.dispatch('admin/setData', data.offers)
     }).catch(({ response }) => {
         if (response && response.data) {
             if (response.data.errors) {

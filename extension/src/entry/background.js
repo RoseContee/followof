@@ -7,6 +7,7 @@ let web_token = null
 let appStatus = null, followofLoggedIn = true, onlyfansLoggedIn = true,
     onlyfansScanning = false, onlyfansFollowing = false,
     abort = null
+let next_follow_time = 0
 
 chrome.runtime.onInstalled.addListener(async ({reason: r}) => {
     r === 'install' && followofRequest.open(`/install-guide`)
@@ -422,8 +423,16 @@ const autoFollowFans = async () => {
             log: `Autofollow Fans Error. Details: "${err.stack || err}"`
         })
     }
+    next_follow_time = Math.floor(interval / 1e3)
     setTimeout(autoFollowFans, interval)
 }
 
 autoScanFans()
 autoFollowFans()
+setInterval(() => {
+    next_follow_time && next_follow_time--
+    browser.send({
+        signal: 'NextFollowTime',
+        time: next_follow_time,
+    })
+}, 1000)

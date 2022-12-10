@@ -102,8 +102,8 @@
                             <p class="follow-tool-switch">
                                 Follow tool:
                                 <span class="form-switch ms-1">
-                                    <input type="checkbox" class="form-check-input"
-                                        v-model="follow_tool" @change="saveChange">
+                                    <input type="checkbox" id="follow-tool" class="form-check-input"
+                                        :checked="follow_tool" @change="saveChange">
                                 </span>
                                 <span :class="['fw-bold ms-2', {'text-danger': !follow_tool }]">
                                     {{ follow_tool ? 'Active' : 'Inactive'}}
@@ -125,6 +125,7 @@
                                 </span>
                                 <span v-else>
                                     Following Fans In Progress...
+                                    <span v-if="next_follow_time">(Next follow in {{ next_follow_time }}s)</span>
                                 </span>
                             </p>
                         </div>
@@ -156,8 +157,8 @@
                         {{ scan_tool ? 'On' : 'Off' }}
                     </span>
                     <span class="form-switch ms-2">
-                        <input type="checkbox" class="form-check-input"
-                            v-model="scan_tool" @change="saveChange"/>
+                        <input type="checkbox" id="scan-tool" class="form-check-input"
+                            :checked="scan_tool" @change="saveChange"/>
                     </span>
                     <span v-if="scan_tool">
                         <span class="fw-bold ms-3">Every:</span>
@@ -274,6 +275,9 @@ chrome.runtime.onMessage.addListener(async (message, sender, response) => {
             onlyfansStatus.value = 'loggedout'
             loading.value = false
             break
+        case 'NextFollowTime':
+            next_follow_time.value = message.time
+            break
     }
 })
 
@@ -297,6 +301,7 @@ const status = ref('init') //init, scanning, background-scanning, ready, followi
 const progress = ref(0)
 const number = ref({active: 0, expired: 0, following: 0})
 const scanning = ref(false), following_status = ref('progress'), today_followed = ref(0)
+const next_follow_time = ref(0)
 const subscription = computed(() => store.getters.setting('subscription')), follow_limit = ref(0)
 const follow_tool = ref(true), scan_tool = ref(true)
 const scan_intervals = ref({21600000: "6 hours", 172800000: "2 days"}), scan_interval = ref(172800000)
@@ -379,7 +384,6 @@ const openOnlyfansLogin = () => onlyfansRequest.open()
 
 const logout = async () => {
     browser.remove(['access_token', 'web_token'])
-    console.log(await browser.get('access_token'))
     store.dispatch('removeProfile')
     router.push({name: 'login'})
 }
@@ -405,6 +409,8 @@ const followingFans = () => {
 }
 
 const saveChange = async () => {
+    follow_tool.value = document.getElementById('follow-tool').checked
+    scan_tool.value = document.getElementById('scan-tool').checked
     const payload = {
         follow_tool  : follow_tool.value,
         scan_tool    : scan_tool.value,

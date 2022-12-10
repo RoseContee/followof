@@ -183,10 +183,17 @@ class ReferralsController extends Controller
             'referral_credit' => $referral_credit
         ]);
 
-        $offers = Referral::offer()->withTrashed()->get();
+        // Check Webhook
+        $webhook = $this->checkWebhook();
+        if (!$webhook['url']) {
+            return response()->json([
+                'status' => $webhook['status'] ?? 'Stripe Error',
+                'message' => $webhook['message'] ?? 'Something went wrong.'
+            ], 422);
+        }
+        // End Check Webhook
         return response()->json([
             'status' => 'OK',
-            'offers' => $offers,
         ]);
     }
 
@@ -298,5 +305,24 @@ class ReferralsController extends Controller
     public function destroy($id) {
         Referral::withTrashed()->where('id', $id)->forceDelete();
         return response()->json(null, 204);
+    }
+
+    private function checkWebhook() {
+        $stripe = new StripeMerchant();
+        $url = route('stripe-webhook');
+        $exists = false;
+        $starting_after = null;
+        do {
+            $webhooks = $stripe->listAllWebhook($starting_after);
+            if (!empty($webhooks['status'])) return $webhooks;
+            foreach ($webhooks['data'] as $webhook) {
+                if ($webhook['url'] === $url) {
+                    $exists = true; break;
+                }
+                $starting_after = $webhook['id'];
+            }
+        } while(!$exists && $webhooks['has_more']);
+        if (!$exists) $webhook = $stripe->createWebhook($url);
+        return $webhook;
     }
 }

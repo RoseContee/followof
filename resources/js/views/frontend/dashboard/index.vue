@@ -67,7 +67,7 @@
                     Follow tool:
                     <span class="form-switch ms-2">
                         <input type="checkbox" id="follow-tool" class="form-check-input"
-                               v-model="follow_tool" @change="saveChange"/>
+                               :checked="follow_tool" @change="saveChange"/>
                     </span>
                     <span id="follow-tool-label" class="fw-bold ms-2"
                           :class="{'text-danger': !follow_tool}">
@@ -130,7 +130,7 @@
                         </span>
                         <span class="form-switch ms-2">
                             <input type="checkbox" id="scan-tool" class="form-check-input"
-                                   v-model="scan_tool" @change="saveChange"/>
+                                   :checked="scan_tool" @change="saveChange"/>
                         </span>
                     </label>
                     <div class="ms-0 ms-md-3 mb-2">
