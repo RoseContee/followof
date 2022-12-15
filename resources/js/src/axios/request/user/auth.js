@@ -25,7 +25,7 @@ class Auth {
         return this.axios.get('subs')
     }
 
-    skipSub(payload) {
+    udpateSub(payload) {
         return this.axios.put('subs', payload)
     }
 

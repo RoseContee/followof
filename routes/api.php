@@ -82,7 +82,7 @@ Route::group([
         Route::get('me'         , 'HomeController@index');
         Route::get('dashboard'  , 'HomeController@dashboard');
         Route::get('subs'       , 'HomeController@subs');
-        Route::put('subs'       , 'HomeController@skipSub');
+        Route::put('subs'       , 'HomeController@updateSub');
         Route::post('profile'   , 'HomeController@saveProfile');
 
         Route::get('settings'   , 'SettingsController@index');

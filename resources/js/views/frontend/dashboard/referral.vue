@@ -12,8 +12,8 @@
 
     <div class="alert alert-success">
         Share this link with your friends and other creators.
-        By using your link they will get {{ referral_discount || 50 }}% off for lifetime
-        and you will earn ${{ referral_credit || 50 }} for each new user that upgrades
+        By using your link they will get <span class="fw-bold">{{ referral_discount || 50 }}% off</span> for lifetime
+        and you will earn <span class="fw-bold">${{ referral_credit || 50 }}</span> for each new user that upgrades
         their account.
     </div>
 

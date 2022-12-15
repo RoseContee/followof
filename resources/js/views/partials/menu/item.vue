@@ -1,13 +1,13 @@
 <template>
     <li class="nav-item">
         <router-link class="nav-link"
-                     :class="{'active': [route.name, route.params.parent].includes(menu.name),
+                     :class="{'active': [route.name, route.meta.parent].includes(menu.name),
                       'justify-content-between': menu.name === 'admin.feedbacks'}"
                      :to="{name: menu.name}">
             <font-awesome-icon class="nav-icon me-3" v-if="menu.icon"
                                :icon="menu.icon" />
             {{ menu.text }}
-            <span class="badge bg-info" v-if="menu.name === 'admin.feedbacks'">{{ number }}</span>
+            <span class="badge bg-info" v-if="menu.name === 'admin.feedbacks' && number">{{ number }}</span>
         </router-link>
     </li>
 </template>

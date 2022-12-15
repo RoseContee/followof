@@ -5,14 +5,11 @@
 </template>
 
 <script setup>
-import { computed, toRefs } from 'vue'
-const props = defineProps({
-    params: Object
-})
+import { computed } from 'vue'
+const { params } = defineProps()
 
 const status = computed(() => {
-    const { params } = toRefs(props)
-    let value = params.value.value, $class
+    let value = params.value, $class
     if (value === 'pending') $class = 'bg-warning'
     else if (['verified', 'in-progress'].includes(value)) $class = 'bg-info'
     else if (value === 'completed') $class = 'bg-success'

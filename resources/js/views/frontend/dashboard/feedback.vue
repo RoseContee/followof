@@ -11,27 +11,29 @@
         {{ error_message }}
         <button type="button" class="btn-close" @click="error_message = ''"></button>
     </div>
-    <div class="form-sticky">
-        <textarea class="form-control custom-control" rows="10"
+    <div v-if="!submitted">
+        <div class="form-sticky">
+            <textarea class="form-control custom-control" rows="10"
                   v-model="message" @input="checkMessage"></textarea>
-        <label class="form-label">{{ message.length }} / 2000</label>
-    </div>
-    <label class="text-danger small">{{ error_bag.message }}</label>
+            <label class="form-label">{{ message.length }} / 2000</label>
+        </div>
+        <label class="text-danger small">{{ error_bag.message }}</label>
 
-    <input type="file" id="file" class="d-none" accept="image/*"
-           @change="selectFiles"/>
-    <div class="d-flex justify-content-between mt-3">
-        <button class="btn btn-default"
-                @click="openFileDialog">
-            Attach File
-        </button>
-        <button class="btn btn-primary"
-                :disabled="!validated" @click="submit">
-            Send
-        </button>
+        <input type="file" id="file" class="d-none" accept="image/*"
+               @change="selectFiles"/>
+        <div class="d-flex justify-content-between mt-3">
+            <button class="btn btn-default"
+                    @click="openFileDialog">
+                Attach File
+            </button>
+            <button class="btn btn-primary"
+                    :disabled="!validated" @click="submit">
+                Send
+            </button>
+        </div>
+        <p class="fst-italic mt-2 mb-0">{{ selected_file }}</p>
+        <label class="text-danger small">{{ error_bag.attach }}</label>
     </div>
-    <p class="fst-italic mt-2 mb-0">{{ selected_file }}</p>
-    <label class="text-danger small">{{ error_bag.attach }}</label>
 </template>
 
 <script setup>

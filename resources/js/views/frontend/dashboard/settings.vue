@@ -143,14 +143,18 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content" v-if="(subscription || {}).active">
                 <div class="modal-header">
-                    <h4 class="modal-title">Cancel Subscription</h4>
+                    <h4 class="modal-title fw-normal">Cancel Subscription</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <p>Are you sure to cancel your subscription?</p>
+                    <p>Are you sure you want to cancel your current subscription?
+                        You will lose your current subscription discount!</p>
+                    <p>If you are having any issues or have ideas for additional features
+                        we could add to improve this tool for you please
+                        <a href="javascript:void(0)" class="text-primary text-decoration-none" @click="gotoContact">contact us</a></p>
                 </div>
                 <div class="modal-footer d-flex justify-content-between">
-                    <button type="button" class="btn btn-danger" @click="cancelSubscription">Yes</button>
+                    <button type="button" class="btn btn-default" @click="cancelSubscription">Yes - Cancel my subscription</button>
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">No</button>
                 </div>
             </div>
@@ -427,6 +431,11 @@ const closeAccount = () => {
         return
     }
     request.closeAccount().finally(() => deleteModal.hide())
+}
+
+const gotoContact = () => {
+    cancelModal.hide()
+    router.push({name: 'feedback'})
 }
 
 const cancelSubscription = () => {

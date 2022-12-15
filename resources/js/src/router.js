@@ -1,9 +1,8 @@
-import { createRouter, createWebHistory, createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 import authService from './service/auth'
 
 const router = createRouter({
     history: createWebHistory(),
-    //history: createWebHashHistory(),
     routes: [
         // =============================================================================
         // Frontend Routes
@@ -20,18 +19,25 @@ const router = createRouter({
                             path: '/',
                             name: 'index',
                             component: () => import('@views/frontend/home/index'),
+                            meta: {
+                                title: 'Increase your Onlyfans income - FollowOF'
+                            }
                         },
                         {
                             path: '/contact',
                             name: 'contact',
                             component: () => import('@views/frontend/home/contact'),
+                            meta: {
+                                title: 'Contact Us - FollowOF'
+                            }
                         },
                         {
                             path: '/login',
                             name: 'login',
                             component: () => import('@views/frontend/home/login'),
                             meta: {
-                                guard: 'guest:user'
+                                guard: 'guest:user',
+                                title: 'Sign in - FollowOF'
                             }
                         },
                         {
@@ -39,7 +45,8 @@ const router = createRouter({
                             name: 'forgot-password',
                             component: () => import('@views/frontend/home/forgot-password'),
                             meta: {
-                                guard: 'guest:user'
+                                guard: 'guest:user',
+                                title: 'forgot password? - FollowOF'
                             }
                         },
                         {
@@ -47,7 +54,8 @@ const router = createRouter({
                             name: 'reset-password',
                             component: () => import('@views/frontend/home/reset-password'),
                             meta: {
-                                guard: 'guest:user'
+                                guard: 'guest:user',
+                                title: 'Reset password - FollowOF'
                             }
                         },
                         {
@@ -55,7 +63,8 @@ const router = createRouter({
                             name: 'register',
                             component: () => import('@views/frontend/home/register'),
                             meta: {
-                                guard: 'guest:user'
+                                guard: 'guest:user',
+                                title: 'Sign up - FollowOF'
                             }
                         },
                     ],
@@ -76,31 +85,49 @@ const router = createRouter({
                             path: '/dashboard',
                             name: 'dashboard',
                             component: () => import('@views/frontend/dashboard/index'),
+                            meta: {
+                                title: 'Dashboard - FollowOF'
+                            }
                         },
                         {
                             path: '/faq',
                             name: 'faq',
                             component: () => import('@views/frontend/dashboard/faq'),
+                            meta: {
+                                title: 'Tip & FAQ - FollowOF'
+                            }
                         },
                         {
                             path: '/settings',
                             name: 'settings',
                             component: () => import('@views/frontend/dashboard/settings'),
+                            meta: {
+                                title: 'Setting - FollowOF'
+                            }
                         },
                         {
                             path: '/upgrade',
                             name: 'upgrade',
                             component: () => import('@views/frontend/dashboard/upgrade'),
+                            meta: {
+                                title: 'Get preimum - FollowOF'
+                            }
                         },
                         {
                             path: '/referral',
                             name: 'referral',
                             component: () => import('@views/frontend/dashboard/referral'),
+                            meta: {
+                                title: 'Referral setting - FollowOF'
+                            }
                         },
                         {
                             path: '/feedback',
                             name: 'feedback',
                             component: () => import('@views/frontend/dashboard/feedback'),
+                            meta: {
+                                title: 'Feedback - FollowOF'
+                            }
                         },
                         {
                             path: '/logout',
@@ -133,16 +160,25 @@ const router = createRouter({
                             path: '/admin/login',
                             name: 'admin.login',
                             component: () => import('@views/admin/auth/login'),
+                            meta: {
+                                title: 'Sign in | Admin - FollowOF'
+                            }
                         },
                         {
                             path: '/admin/password/forgot',
                             name: 'admin.forgot-password',
                             component: () => import('@views/admin/auth/forgot-password'),
+                            meta: {
+                                title: 'Forgot password? | Admin - FollowOF'
+                            }
                         },
                         {
                             path: '/admin/password/reset',
                             name: 'admin.reset-password',
                             component: () => import('@views/admin/auth/reset-password'),
+                            meta: {
+                                title: 'Reset password | Admin - FollowOF'
+                            }
                         },
                     ],
                 },
@@ -162,44 +198,75 @@ const router = createRouter({
                             path: '/admin/users',
                             name: 'admin.users',
                             component: () => import('@views/admin/users'),
+                            meta: {
+                                title: 'Users | Admin - FollowOF'
+                            }
+                        },
+                        {
+                            path: '/admin/users/:id',
+                            name: 'admin.edit-user',
+                            component: () => import('@views/admin/users/edit'),
+                            meta: {
+                                parent: 'admin.users',
+                                title: 'Edit User | Admin - FollowOF'
+                            }
                         },
                         {
                             path: '/admin/subs',
                             name: 'admin.subs',
                             component: () => import('@views/admin/subs'),
+                            meta: {
+                                title: 'Subs | Admin - FollowOF'
+                            }
                         },
                         {
                             path: '/admin/faqs',
                             name: 'admin.faqs',
                             component: () => import('@views/admin/faqs'),
+                            meta: {
+                                title: 'Users | Admin - FollowOF'
+                            }
                         },
                         {
                             path: '/admin/feedbacks',
                             name: 'admin.feedbacks',
                             component: () => import('@views/admin/feedbacks'),
+                            meta: {
+                                title: 'Feedbacks | Admin - FollowOF'
+                            }
                         },
                         {
                             path: '/admin/offers',
                             name: 'admin.offers',
                             component: () => import('@views/admin/offers'),
+                            meta: {
+                                title: 'Offers | Admin - FollowOF'
+                            }
                         },
                         {
                             path: '/admin/withdrawals',
                             name: 'admin.withdrawals',
                             component: () => import('@views/admin/withdrawals'),
+                            meta: {
+                                title: 'Withdrawals | Admin - FollowOF'
+                            }
                         },
                         {
                             path: '/admin/withdrawals/:id',
                             name: 'admin.edit-withdrawal',
                             component: () => import('@views/admin/withdrawals/edit'),
                             meta: {
-                                parent: 'admin.withdrawals'
+                                parent: 'admin.withdrawals',
+                                title: 'Update Withdrawal Status | Admin - FollowOF'
                             }
                         },
                         {
                             path: '/admin/settings',
                             name: 'admin.settings',
                             component: () => import('@views/admin/settings'),
+                            meta: {
+                                title: 'Settings | Admin - FollowOF'
+                            }
                         },
                         {
                             path: '/admin/logout',
@@ -234,6 +301,7 @@ router.beforeEach((to, from) => {
     } else if (to.meta.guard === 'auth:admin' && !aToken) {
         return {name: 'admin.login'}
     }
+    document.title = to.meta.title || 'FollowOF'
 })
 
 export default router

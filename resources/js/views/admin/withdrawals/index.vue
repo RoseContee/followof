@@ -2,14 +2,12 @@
     <h3 class="mb-4">Withdrawals</h3>
     <ag-grid-vue
         ref="agGridTable"
-        class="ag-theme-alpine w-100 my-4"
-        domLayout="autoHeight"
+        class="ag-theme-alpine mt-4 vh-100"
         :enableCellTextSelection="true"
         :animateRows="true"
         :pagination="true"
         :paginationPageSize="25"
         :modules="modules"
-        :components="components"
         :defaultColDef="defaultColDef"
         :columnDefs="columnDefs"
         :rowData="rowData"
@@ -20,18 +18,15 @@
 
 <script setup>
 import { ClientSideRowModelModule } from '@ag-grid-community/client-side-row-model'
-import StatusCell from './cell/status'
-import LinkCell from './cell/link'
+import StatusCell from '../../components/grid/cell/withdrawal-status'
+import LinkCell from '../../components/grid/cell/withdrawal-link'
 import { defaultColDef, valueFormatter, comparator, } from '@/lib/ag-grid'
 const modules = ref([ClientSideRowModelModule])
-const components = ref({
-    LinkCell, StatusCell
-})
 const columnDefs = ref([
     {
         headerName: 'Email',
         field: 'email',
-        cellRenderer: 'LinkCell',
+        cellRenderer: LinkCell,
         filter: true,
         width: 250,
     },
@@ -52,7 +47,7 @@ const columnDefs = ref([
         field: 'status',
         filter: true,
         width: 110,
-        cellRenderer: 'StatusCell',
+        cellRenderer: StatusCell,
     },
     {
         headerName: 'Reason',
@@ -71,12 +66,6 @@ const columnDefs = ref([
         width: 150,
     },
 ])
-function onCellClicked(params) {
-    router.push({
-        name: 'admin.edit-withdrawal',
-        params: {id: params.data.id}
-    })
-}
 
 import { ref, computed, onBeforeMount } from 'vue'
 import { useStore } from 'vuex'
@@ -92,4 +81,11 @@ onBeforeMount(() => {
     store.dispatch('admin/clearData')
     request.withdrawals().then(({ data }) => store.dispatch('admin/setData', data))
 })
+
+function onCellClicked(params) {
+    router.push({
+        name: 'admin.edit-withdrawal',
+        params: {id: params.data.id}
+    })
+}
 </script>

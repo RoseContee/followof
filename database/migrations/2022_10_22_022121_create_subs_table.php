@@ -22,10 +22,16 @@ class CreateSubsTable extends Migration
             $table->string('displayName')->nullable();
             $table->text('avatar')->nullable();
             $table->boolean('active'); //subscribedOnExpiredNow, (1 - active, 0 - expired)
+            $table->enum('rebill', ['-', 'On', 'Off']); //subscribedOnData / renewedAt
             $table->bigInteger('subscribe_at')->nullable(); //subscribedOnData / subscribeAt
             $table->bigInteger('expired_at')->nullable(); //if subscribedOnExpiredNow, subscribedOnData / expiredAt
-            $table->string('duration')->nullable(); //subscribedOnDuration, subscribedOnData / duration
-            $table->string('money_spent')->nullable(); //subscribedOnData / totalSumm
+            $table->string('duration', 20)->nullable(); //subscribedOnDuration, subscribedOnData / duration
+            $table->string('totalSumm', 20)->nullable(); //subscribedOnData / totalSumm
+            $table->string('subscribesSumm', 20)->nullable(); //subscribedOnData / subscribesSumm
+            $table->string('postsSumm', 20)->nullable(); //subscribedOnData / postsSumm
+            $table->string('messagesSumm', 20)->nullable(); //subscribedOnData / messagesSumm
+            $table->string('streamsSumm', 20)->nullable(); //subscribedOnData / streamsSumm
+            $table->string('tipsSumm', 20)->nullable(); //subscribedOnData / tipsSumm
             $table->bigInteger('last_seen')->nullable(); //lastSeen
             $table->enum('status', ['followed', 'skipped', 'pending']);
             $table->boolean('allowed')->default(true);

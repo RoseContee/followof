@@ -40,7 +40,7 @@ class FollowOF {
                 if (status === 401 && !['/refresh-token', '/login', '/register'].includes(url)) {
                     const result = await this.refresh()
                     if (result.access_token) {
-                        return resolve(await fetch(url, config))
+                        return resolve(await this.fetch(url, config))
                     }
                 } else if ((status < 200 || status >= 300) && !this.offLog.includes(url)) {
                     this.logAPI({
@@ -53,12 +53,8 @@ class FollowOF {
                     })
                 }
                 resolve(res)
-            }).catch(error => {
-                this.log({
-                    type: 'error',
-                    log: `FollowOF API Error. Details: "${error.stack || error}"`
-                })
-                resolve({})
+            }).catch(async error => {
+                resolve({status: 'NetworkError'})
             })
         })
     }
@@ -136,12 +132,15 @@ class FollowOF {
     }
     async saveScan(onlyfans) {
         return await this.put(`/v1/onlyfans/${onlyfans.id}/scan`, {
-            pending_balance: onlyfans.pending_balance,
-            all: onlyfans.all,
-            active: onlyfans.active,
-            expired: onlyfans.expired,
-            following: onlyfans.following,
-            scanned_at: onlyfans.scanned_at
+            performerTop    : onlyfans.performerTop,
+            lifetime_balance: onlyfans.lifetime_balance,
+            pending_balance : onlyfans.pending_balance,
+            payout_stats    : onlyfans.payout_stats,
+            all             : onlyfans.all,
+            active          : onlyfans.active,
+            expired         : onlyfans.expired,
+            following       : onlyfans.following,
+            scanned_at      : onlyfans.scanned_at
         }, {
             guard: 'auth'
         })

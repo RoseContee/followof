@@ -21,14 +21,20 @@ export const formattedNumber = number => {
     return '1000M+'
 }
 
-export const formattedDate = (time) => {
+export const formattedDate = (time, day = true) => {
     if (!time || !Number(time)) return '-'
     time = new Date(Number(time))
-    const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-    return `${month[time.getUTCMonth()]} ${time.getUTCDate()}, ${time.getUTCFullYear()}`
+    if (day) {
+        const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+        return `${month[time.getUTCMonth()]} ${time.getUTCDate()}, ${time.getUTCFullYear()}`
+    }
+    const fullMonth = [
+        'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December',
+    ]
+    return `${fullMonth[time.getUTCMonth()]}, ${time.getUTCFullYear()}`
 }
 
-export const formattedDateTime = (time) => {
+export const formattedDateTime = time => {
     if (!time || !(time = Number(time))) return ''
     time = new Date(time)
     const week = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -51,8 +57,19 @@ export const formattedDateTime = (time) => {
     return `${week[time.getUTCDay()]}, ${date} ${month[time.getUTCMonth()]}, ${hour}:${minute}${l}`
 }
 
+export const getAllDaysInMonth = time => {
+    time = new Date(time)
+    const month = time.getMonth(), date = new Date(time.getFullYear(), month, 1)
+    let days = 1
+    while (date.getMonth() === month) {
+        days++
+        date.setDate(date.getDate() + 1)
+    }
+    return days
+}
+
 export const currencyFormat = (number, precision = 2) => {
-    if (!Number(number)) return number
+    if (isNaN(Number(number))) return number
     const formatter = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'USD',

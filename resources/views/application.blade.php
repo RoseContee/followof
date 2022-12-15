@@ -10,6 +10,7 @@
     <!-- Favicon -->
     <link rel="shortcut icon" href="{{ asset('public/favicon.png') }}">
     <link rel="stylesheet" href="{{ asset('public'.mix('css/app.css')) }}?t={{ time() }}">
+    <script src='https://kit.fontawesome.com/a076d05399.js' crossorigin='anonymous'></script>
 </head>
 <body>
 

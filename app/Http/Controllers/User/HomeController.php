@@ -86,7 +86,7 @@ class HomeController extends Controller
         foreach ($subs as $sub) {
             if ($sub['onlyfans_id'] != ($user['profile']['onlyfans']['onlyfans_id'] ?? null)) continue;
             $status = ucfirst($sub['status']);
-            if (!$sub['allowed']) $status = 'Manual Skipped';
+            if (!$sub['allowed']) $status = 'Skipped - Force';
             else if ($status == 'Skipped') $status = 'Skipped - Premium';
             $data[] = [
                 'sub_id'        => $sub['sub_id'],
@@ -95,10 +95,16 @@ class HomeController extends Controller
                 'username'      => $sub['username'],
                 'displayName'   => $sub['displayName'],
                 'active'        => !empty($sub['active']) ? 'Active' : 'Expired',
+                'rebill'        => $sub['rebill'],
                 'subscribe_at'  => $sub['subscribe_at'],
                 'expired_at'    => $sub['expired_at'],
                 'duration'      => $sub['duration'],
-                'money_spent'   => $sub['money_spent'],
+                'totalSumm'     => $sub['totalSumm'],
+                'subscribesSumm'=> $sub['subscribesSumm'],
+                'postsSumm'     => $sub['postsSumm'],
+                'messagesSumm'  => $sub['messagesSumm'],
+                'streamsSumm'   => $sub['streamsSumm'],
+                'tipsSumm'      => $sub['tipsSumm'],
                 'status'        => $status,
                 'last_seen'     => $sub['last_seen'],
             ];
@@ -106,15 +112,23 @@ class HomeController extends Controller
         return response()->json($data);
     }
 
-    public function skipSub(Request $request) {
+    public function updateSub(Request $request) {
         $profile = Profile::where('user_id', auth()->id())->first();
-        Sub::where('onlyfans_id', $profile['onlyfans_id'] ?? null)
+        $sub = Sub::where('onlyfans_id', $profile['onlyfans_id'] ?? null)
             ->where('sub_id', $request['sub_id'])
-            ->update([
-                'allowed' => false,
-            ]);
+            ->first();
+        if (!$sub) {
+            return response()->json([
+                'status' => 'Not found',
+            ], 404);
+        }
+        $sub['allowed'] = !$sub['allowed'];
+        $sub->save();
+        $status = ucfirst($sub['status']);
+        if (!$sub['allowed']) $status = 'Skipped - Force';
+        else if ($status == 'Skipped') $status = 'Skipped - Premium';
         return response()->json([
-            'status' => 'OK',
+            'status' => $status,
         ]);
     }
 

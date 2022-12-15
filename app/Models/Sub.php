@@ -12,8 +12,9 @@ class Sub extends Model
     protected $fillable = [
         'onlyfans_id',
         'sub_id', 'name', 'username', 'displayName', 'avatar', 'active',
-        'subscribe_at', 'expired_at', 'duration', 'money_spent', 'last_seen',
-        'status', 'allowed',
+        'rebill', 'subscribe_at', 'expired_at', 'duration',
+        'totalSumm', 'subscribesSumm', 'postsSumm', 'messagesSumm', 'streamsSumm', 'tipsSumm',
+        'last_seen', 'status', 'allowed',
     ];
 
     public function scopeActive($query) {

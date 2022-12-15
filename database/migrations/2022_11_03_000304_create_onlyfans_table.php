@@ -20,7 +20,10 @@ class CreateOnlyfansTable extends Migration
             $table->string('name');
             $table->string('username');
             $table->text('avatar')->nullable();
-            $table->string('pending_balance')->nullable();
+            $table->string('performerTop', 10)->nullable()->comment('% for admin table');
+            $table->string('lifetime_balance', 20)->nullable();
+            $table->string('pending_balance', 20)->nullable();
+            $table->text('payout_stats')->nullable();
             $table->integer('all')->default(0);
             $table->integer('active')->default(0);
             $table->integer('expired')->default(0);

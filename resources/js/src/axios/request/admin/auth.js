@@ -16,6 +16,14 @@ class Auth {
         return this.axios.get('users')
     }
 
+    fetchUser(id) {
+        return this.axios.get(`users/${id}`)
+    }
+
+    updateUser(id, payload) {
+        return this.axios.put(`users/${id}`, payload)
+    }
+
     subs() {
         return this.axios.get('subs')
     }

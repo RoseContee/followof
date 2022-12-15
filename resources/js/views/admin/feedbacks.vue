@@ -2,14 +2,12 @@
     <h3 class="mb-4">Feedbacks</h3>
     <ag-grid-vue
         ref="agGridTable"
-        class="ag-theme-alpine w-100 my-4"
-        domLayout="autoHeight"
+        class="ag-theme-alpine mt-4 vh-100"
         :enableCellTextSelection="true"
         :animateRows="true"
         :pagination="true"
         :paginationPageSize="25"
         :modules="modules"
-        :components="components"
         :defaultColDef="defaultColDef"
         :columnDefs="columnDefs"
         :rowData="rowData"
@@ -19,13 +17,10 @@
 
 <script setup>
 import { ClientSideRowModelModule } from '@ag-grid-community/client-side-row-model'
-import ContentCell from './cell/content'
-import AttachCell from './cell/attach'
+import ContentCell from '../components/grid/cell/feedback-content'
+import AttachCell from '../components/grid/cell/feedback-attach'
 import { defaultColDef, valueFormatter, comparator } from '@/lib/ag-grid'
 const modules = ref([ClientSideRowModelModule])
-const components = ref({
-    AttachCell, ContentCell,
-})
 const columnDefs = ref([
     {
         headerName: 'Submitted At',
@@ -56,13 +51,13 @@ const columnDefs = ref([
         autoHeight: true,
         sortable:false,
         width: 700,
-        cellRenderer: 'ContentCell',
+        cellRenderer: ContentCell,
     },
     {
         headerName: 'attach',
         field: 'attach',
         width: 200,
-        cellRenderer: 'AttachCell',
+        cellRenderer: AttachCell,
     },
 ])
 

@@ -1,23 +1,24 @@
 <template>
-    <div class="alert alert-success mb-4" v-if="subscription_succeed">
+    <div class="alert alert-success alert-dismissible mb-4" v-if="subscription_succeed">
         🎉 Congratulations - Your account has been upgraded
+        <button type="button" class="btn-close" @click="subscription_succeed = false"></button>
     </div>
-    <div class="d-flex align-items-center mb-4">
-        <div class="avatar">
+    <div class="d-block d-sm-flex align-items-center mb-4">
+        <div class="avatar mx-auto mx-sm-0 mb-3 mb-sm-0">
             <img :src="avatar" v-if="avatar"
                  class="img-fluid" alt="profile">
             <font-awesome-icon icon="user" v-else/>
         </div>
-        <div class="ms-2">
+        <div class="text-center text-sm-start ms-2">
             <h3>{{ username && `${username}'s` || 'My' }} Dashboard</h3>
             <p class="text-muted small mb-0">
-                <span>Active Followers:
+                <span class="d-block d-sm-inline-block">Active Followers:
                     <b id="active-followers" class="text-dark">{{ formattedNumber(active_followers) }}</b>
                 </span>
-                <span class="ms-3">Expired Followers:
+                <span class="ms-0 ms-sm-3 d-block d-sm-inline-block">Expired Followers:
                     <b id="expired-followers" class="text-dark">{{ formattedNumber(expired_followers) }}</b>
                 </span>
-                <span class="ms-3">Following:
+                <span class="ms-0 ms-sm-3 d-block d-sm-inline-block">Following:
                     <b id="following-followers" class="text-dark">{{ formattedNumber(following) }}</b>
                 </span>
             </p>
@@ -67,7 +68,7 @@
                     Follow tool:
                     <span class="form-switch ms-2">
                         <input type="checkbox" id="follow-tool" class="form-check-input"
-                               :checked="follow_tool" @change="saveChange"/>
+                               v-model="follow_tool" @change="saveChange"/>
                     </span>
                     <span id="follow-tool-label" class="fw-bold ms-2"
                           :class="{'text-danger': !follow_tool}">
@@ -124,13 +125,13 @@
             <div>
                 <div class="d-md-flex">
                     <label class="d-flex align-items-center mb-2">
-                        Scan for new subs to follow:
+                        Scan for new <br class="d-sm-none"> subs to follow:
                         <span id="scan-tool-label" class="fw-bold ms-2" :class="{'text-danger': !scan_tool}">
                             {{ scan_tool ? 'On' : 'Off' }}
                         </span>
                         <span class="form-switch ms-2">
                             <input type="checkbox" id="scan-tool" class="form-check-input"
-                                   :checked="scan_tool" @change="saveChange"/>
+                                   v-model="scan_tool" @change="saveChange"/>
                         </span>
                     </label>
                     <div class="ms-0 ms-md-3 mb-2">
@@ -162,15 +163,12 @@
 
         <ag-grid-vue
             ref="agGridTable"
-            class="ag-theme-alpine w-100 my-4"
-            domLayout="autoHeight"
+            class="ag-theme-alpine mt-4 vh-100"
             :enableCellTextSelection="true"
             :animateRows="true"
-            :pagination="true"
-            :paginationPageSize="25"
             :modules="modules"
-            :components="components"
             :defaultColDef="defaultColDef"
+            :gridOptions="gridOptions"
             :columnDefs="columnDefs"
             :rowData="subs"
             :context="context"
@@ -182,22 +180,27 @@
 
 <script setup>
 import { ClientSideRowModelModule } from '@ag-grid-community/client-side-row-model'
-import NameCell from '../../partials/grid/name'
-import AvatarCell from '../../partials/grid/avatar'
-import StatusCell from '../../partials/grid/status'
-import ActionCell from '../../partials/grid/action'
+import NameCell from '../../components/grid/cell/sub-name'
+import AvatarCell from '../../components/grid/cell/avatar'
+import MoneySpentCell from '../../components/grid/cell/sub-money-spent'
+import MoneySpentTooltip from '../../components/grid/tooltip/money-spent'
+import LastSeenHeader from '../../components/grid/header/last-seen'
+import LastSeeTooltip from '../../components/grid/tooltip/last-seen'
+import StatusCell from '../../components/grid/cell/sub-status'
+import ActionCell from '../../components/grid/cell/sub-action'
+import SelectFilter from '../../components/grid/filter/select'
 import { defaultColDef, valueFormatter, comparator, filterParams } from '@/lib/ag-grid'
 const modules = ref([ClientSideRowModelModule])
-const components = ref({
-    NameCell, AvatarCell, StatusCell, ActionCell
-})
+const gridOptions = {
+    tooltipShowDelay: 0,
+}
 const columnDefs = ref([
     {
         headerName: '',
         field: 'avatar',
         sortable: false,
         width: 66,
-        cellRenderer: 'AvatarCell',
+        cellRenderer: AvatarCell,
     },
     {
         headerName: 'Name',
@@ -207,13 +210,27 @@ const columnDefs = ref([
         filter: true,
         filterParams: {textMatcher: filterParams.textMatcher},
         width: 180,
-        cellRenderer: 'NameCell',
+        cellRenderer: NameCell,
     },
     {
         headerName: 'Sub Status',
         field: 'active',
         filter: true,
+        floatingFilterComponent: SelectFilter,
+        floatingFilterComponentParams: {
+            availableValues: ['Active', 'Expired']
+        },
         width: 105,
+    },
+    {
+        headerName: 'Rebill',
+        field: 'rebill',
+        filter: true,
+        floatingFilterComponent: SelectFilter,
+        floatingFilterComponentParams: {
+            availableValues: ['-', 'On', 'Off']
+        },
+        width: 80,
     },
     {
         headerName: 'Sign Up',
@@ -242,33 +259,42 @@ const columnDefs = ref([
     },
     {
         headerName: 'Money Spent',
-        field: 'money_spent',
-        valueFormatter: valueFormatter.currencyFormat,
-        filter: true,
+        field: 'totalSumm',
         width: 120,
+        cellRenderer: MoneySpentCell,
+        tooltipField: 'totalSumm',
+        tooltipComponent: MoneySpentTooltip,
     },
     {
         headerName: 'Action',
         field: 'status',
         filter: true,
+        floatingFilterComponent: SelectFilter,
+        floatingFilterComponentParams: {
+            availableValues: ['Followed', 'Pending', 'Skipped - Force', 'Skipped - Premium']
+        },
         width: 175,
-        cellRenderer: 'StatusCell',
+        cellRenderer: StatusCell,
     },
     {
         headerName: 'Last Seen',
+        headerComponent: LastSeenHeader,
         field: 'last_seen',
         valueFormatter: valueFormatter.dateFormat,
         comparator: comparator.dateComparator,
         filter: 'agDateColumnFilter',
         filterParams: {comparator: comparator.dateComparator},
         width: 130,
+        headerTooltip: 'Last Seen',
+        tooltipComponent: LastSeeTooltip,
     },
     {
         headerName: '',
+        sortable: false,
         wrapText: true,
         autoHeight: true,
-        width: 150,
-        cellRenderer: 'ActionCell',
+        width: 155,
+        cellRenderer: ActionCell,
     }
 ])
 
@@ -315,7 +341,7 @@ const error_bag = ref(initErrors())
 const context = ref({})
 onBeforeMount(() => {
     context.value = {
-        skipUser: skipUser
+        changeUser: changeUser
     }
     request.dashboard().then(({ data }) => {
         active_followers.value  = data.active_followers
@@ -383,14 +409,12 @@ const saveChange = () => {
     })
 }
 
-const skipUser = subId => {
-    request.skipSub({
+const changeUser = subId => {
+    request.udpateSub({
         sub_id: subId
-    }).then(() => {
+    }).then(({ data }) => {
         subs.value = subs.value.map(sub => {
-            if (sub.sub_id === subId) {
-                sub.allowed = 0
-            }
+            sub.sub_id === subId && (sub.status = data.status)
             return sub
         })
     })

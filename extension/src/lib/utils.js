@@ -62,3 +62,23 @@ export const cloneObject = obj => {
     }
     return obj
 }
+
+export const estimatedTime = estimated => {
+    if (isNaN(Number(estimated))) return estimated
+    estimated = Math.ceil(estimated / 1000)
+    let day, hour, minute, second, text
+    second = estimated % 60
+    text = `${second}s`
+    if (estimated = Math.floor(estimated / 60)) {
+        minute = estimated % 60
+        text = `${minute}m ${text}`
+        if (estimated = Math.floor(estimated / 60)) {
+            hour = estimated % 60
+            text = `${hour}h ${text}`
+            if (day = Math.floor(estimated / 24)) {
+                text = `${day}d ${text}`
+            }
+        }
+    }
+    return text
+}

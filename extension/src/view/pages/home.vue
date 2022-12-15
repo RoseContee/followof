@@ -67,7 +67,7 @@
                             <img src="@/assets/img/spinner.svg" alt="scanning">
                         </div>
                         <div class="text-end">
-                            <button class="btn btn-primary btn-rounded btn-sm" :disabled="!validated" @click="cancelScanFans">
+                            <button class="btn btn-primary btn-rounded btn-sm" :disabled="!validated" @click="stopScanFans">
                                 Cancel
                             </button>
                         </div>
@@ -87,10 +87,10 @@
                         Following: <span class="text-main">{{ formattedNumber(number.following) }}</span>
                     </div>
                 </div>
-                <p class="mb-3 text-muted" v-if="status === 'background-scanning'">
-                    Scanning fans is still running and can take some time to finish depending on how many fans you have,
-                    however you can now start following the tool.
-                </p>
+                <div class="alert alert-success small" v-if="status === 'background-scanning'">
+                    Scanning fans is still running and can take some time to finish depending on how many
+                    fans you have, however you can start following fans now.
+                </div>
                 <div class="card card-info mb-3">
                     <div class="card-body">
                         <div class="mb-3" v-if="status !== 'following'">
@@ -174,18 +174,22 @@
                         :disabled="!validated" @click="forceScanFans">
                         Scan Fans
                     </button>
-                    <button class="btn btn-danger btn-rounded btn-sm ms-3" v-else
-                        :disabled="!validated" @click="cancelScanFans">
-                        Cancel Scan
-                    </button>
                 </p>
-                <p class="text-muted mb-4">
+                <div class="text-muted mb-4">
                     Last scan
                     <span class="text-dark" v-if="status === 'background-scanning' || scanning">
                         <img src="@/assets/img/spinner.svg" class="spinner" alt="scanning"> In Progress
+                        <button class="btn btn-danger btn-rounded btn-sm ms-3"
+                                :disabled="!validated" @click="tooltip = 'stop-scan'">
+                            Stop Scan
+                        </button>
                     </span>
                     <span v-else>{{ `on ${formattedDateTime(scanned_at)}` || 'N/A' }}</span>
-                </p>
+                    <p class="text-muted small mt-2" v-if="status === 'background-scanning' || scanning">
+                        Estimated Full Scan time left:
+                        <span class="text-dark fw-bold">{{ estimatedTime(estimated) }}</span>
+                    </p>
+                </div>
                 <p class="text-center text-muted mb-0 small">
                     The tool can only find and follow fans when chrome is open.
                 </p>
@@ -208,7 +212,7 @@
                             <span class="text-muted cursor-pointer" @click="tooltip = ''">Close</span>
                         </div>
                     </div>
-                    <div class="alert" v-else>
+                    <div class="alert" v-else-if="tooltip === 'scan'">
                         <p>The scan delay will start after your current scan finishes.</p>
                         <p>To find new fans, we need to scan ALL of your followers each time we run a scan.</p>
                         <p>If you have many followers, recommend scanning less frequently,
@@ -216,6 +220,19 @@
                             to follow due to OF daily follow limits</p>
                         <div class="text-center mt-3">
                             <span class="text-muted cursor-pointer" @click="tooltip = ''">Close</span>
+                        </div>
+                    </div>
+                    <div class="alert" v-else>
+                        <p>Every scan needs to start from the beginning each time it is run.
+                            If you stop this scan, the next scan will start from the beginning again.</p>
+                        <p>Stopping a scan will stop looking for new fans but will store the fans found already.</p>
+                        <p>If the scan is taking a long time you can leave this page.
+                            As long as chrome is open and you have an active logged in session on onlyfans the scan can run.</p>
+                        <p>Do you want to stop the current scan?</p>
+
+                        <div class="d-flex justify-content-between">
+                            <button class="btn btn-danger" @click="stopScanFans">Yes</button>
+                            <button class="btn btn-light" @click="tooltip = ''">No</button>
                         </div>
                     </div>
                 </div>
@@ -244,21 +261,25 @@ chrome.runtime.onMessage.addListener(async (message, sender, response) => {
         case 'ScanningInBackground':
             status.value === 'scanning' && (status.value = 'background-scanning')
             break
+        case 'ScanEstimated':
+            estimated.value = message.estimated
+            break
         case 'ScanningNumbers':
             ['scanning', 'background-scanning'].includes(status.value) && (number.value = message.number)
             break
         case 'ScanCompleted':
             ['scanning', 'background-scanning'].includes(status.value) && (status.value = 'ready')
             scanning.value = false
-            number.value = message.number, scanned_at.value = message.scanned_at
+            message.number && (number.value = message.number, scanned_at.value = message.scanned_at)
             break
-        case 'CanceledScanFans':
+        case 'StoppedScanFans':
             if (['scanning', 'background-scanning'].includes(status.value)) {
                 status.value = 'init'
                 progress.value = 0
             }
             scanning.value = false
             loading.value = false
+            tooltip.value = ''
             break
         case 'StartedFollowingFans':
             status.value = 'following'
@@ -287,7 +308,7 @@ import { useRouter } from 'vue-router'
 import browser from '@/service/chrome'
 import followofRequest from '@/service/followof'
 import onlyfansRequest from '@/service/onlyfans'
-import { formattedNumber, formattedDateTime, cloneObject } from '@/lib/utils'
+import { formattedNumber, formattedDateTime, estimatedTime } from '@/lib/utils'
 
 const store = useStore()
 const router = useRouter()
@@ -306,6 +327,7 @@ const subscription = computed(() => store.getters.setting('subscription')), foll
 const follow_tool = ref(true), scan_tool = ref(true)
 const scan_intervals = ref({21600000: "6 hours", 172800000: "2 days"}), scan_interval = ref(172800000)
 const scanned_at = ref('')
+const estimated = ref('-')
 const tooltip = ref('')
 const validated = computed(() => !loading.value)
 
@@ -317,6 +339,7 @@ watchEffect(async () => {
         || o.name !== onlyfansAccount.value.name
         || o.username !== onlyfansAccount.value.username
         || o.avatar !== onlyfansAccount.value.avatar
+        || o.performerTop !== onlyfansAccount.value.performerTop
     ) {
         const followOF = await followofRequest.attachOnlyfans(onlyfansAccount.value)
         if (followOF.status === 'Unauthorized') {
@@ -398,9 +421,9 @@ const forceScanFans = () => {
     browser.send({signal: 'StartForceScanFans', me: user.value})
 }
 
-const cancelScanFans = () => {
+const stopScanFans = () => {
     loading.value = true
-    browser.send({signal: 'CancelScanFans'})
+    browser.send({signal: 'StopScanFans'})
 }
 
 const followingFans = () => {

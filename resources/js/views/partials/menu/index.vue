@@ -1,9 +1,9 @@
 <template>
     <aside class="sidebar" :class="{'collapsed': toggleSidebar}">
         <div class="sidebar-content">
-            <a href="javascript:void(0)" class="sidebar-brand">
-                <img :src="asset(Logo)" alt="Logo" class="rounded-pill">
-                <b>Follow</b>OF
+            <a href="javascript:void(0)" class="d-block navbar-brand fs-3 p-4">
+                <img :src="asset(Logo)" alt="Logo" style="width: 60px;" class="rounded-pill">
+                <b class="ms-2">Follow</b>OF
             </a>
             <nav class="navbar">
                 <ul class="navbar-nav">

@@ -107,6 +107,7 @@ if (!function_exists('onlyfansInfo')) {
             'name'              => $onlyfans['name'],
             'username'          => $onlyfans['username'],
             'avatar'            => $onlyfans['avatar'],
+            'performerTop'      => $onlyfans['performerTop'],
             'all'               => intval($onlyfans['all']),
             'active'            => intval($onlyfans['active']),
             'expired'           => intval($onlyfans['expired']),

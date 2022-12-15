@@ -23,10 +23,10 @@ export default createStore({
             if (user.email) {
                 commit('SET_USER', user)
                 dispatch('onlyfans')
-                return user
+            } else {
+                commit('SET_USER', null)
             }
-            commit('SET_USER', null)
-            return null
+            return user
         },
         updateProfile: ({ commit }, user) => commit('UPDATE_USER', user),
         removeProfile: ({ commit }) => commit('SET_USER', null),

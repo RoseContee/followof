@@ -88,10 +88,11 @@ class V1Controller extends Controller
 
     public function attachOnlyfans(Request $request) {
         $rule = [
-            'id'        => ['required', 'integer'],
-            'name'      => ['required'],
-            'username'  => ['required'],
-            'avatar'    => ['nullable'],
+            'id'            => ['required', 'integer'],
+            'name'          => ['required'],
+            'username'      => ['required'],
+            'avatar'        => ['nullable'],
+            'performerTop'  => ['nullable', 'numeric'],
         ];
         $validator = Validator::make($request->all(), $rule);
         if ($validator->fails()) {
@@ -110,7 +111,7 @@ class V1Controller extends Controller
         $error = ''; $onlyfans = null;
         foreach ($accounts as $account) {
             if ($account['user'] && $account['onlyfans_id'] == $onlyfans_id && $account['user_id'] != $user['id']) {
-                $error = "<b>{$username}</b> is being used by another account. Please log into that account to continue using the tool";
+                $error = "<b>{$username}</b> is being used by another account on followof.com. Please log into that account to continue using the tool";
                 break;
             } else if ($account['user'] && $account['user_id'] == $user['id'] && $account['onlyfans_id'] != $onlyfans_id) {
                 $error = "This account is registered to <b>{$username}</b>, please log out and create a new account to run the tool for a different onlyfans user.";
@@ -129,9 +130,10 @@ class V1Controller extends Controller
             $onlyfans['user_id']     = $user['id'];
             $onlyfans['onlyfans_id'] = $onlyfans_id;
         }
-        $onlyfans['name']     = $request['name'];
-        $onlyfans['username'] = $username;
-        $onlyfans['avatar']   = $request['avatar'];
+        $onlyfans['name']           = $request['name'];
+        $onlyfans['username']       = $username;
+        $onlyfans['avatar']         = $request['avatar'];
+        $onlyfans['performerTop']   = $request['performerTop'];
         $onlyfans->save();
         $user->profile()->updateOrCreate([
             'user_id' => $user['id']
@@ -144,16 +146,22 @@ class V1Controller extends Controller
 
     public function saveOnlyfanSubs($id, Request $request) {
         $rule = [
-            'subs'                => ['required', 'array'],
-            'subs.*.sub_id'       => ['required', 'integer'],
-            'subs.*.name'         => ['required'],
-            'subs.*.username'     => ['required'],
-            'subs.*.subscribe_at' => ['nullable', 'integer'],
-            'subs.*.expired_at'   => ['nullable', 'integer'],
-            'subs.*.duration'     => ['required'],
-            'subs.*.money_spent'  => ['required', 'numeric'],
-            'subs.*.last_seen'    => ['nullable', 'integer'],
-            'subs.*.status'       => ['required', 'in:followed,skipped,pending'],
+            'subs'                  => ['required', 'array'],
+            'subs.*.sub_id'         => ['required', 'integer'],
+            'subs.*.name'           => ['required'],
+            'subs.*.username'       => ['required'],
+            'subs.*.rebill'         => ['required', 'in:-,On,Off'],
+            'subs.*.subscribe_at'   => ['nullable', 'integer'],
+            'subs.*.expired_at'     => ['nullable', 'integer'],
+            'subs.*.duration'       => ['required'],
+            'subs.*.totalSumm'      => ['required', 'numeric'],
+            'subs.*.subscribesSumm' => ['required', 'numeric'],
+            'subs.*.postsSumm'      => ['required', 'numeric'],
+            'subs.*.messagesSumm'   => ['required', 'numeric'],
+            'subs.*.streamsSumm'    => ['required', 'numeric'],
+            'subs.*.tipsSumm'       => ['required', 'numeric'],
+            'subs.*.last_seen'      => ['nullable', 'integer'],
+            'subs.*.status'         => ['required', 'in:followed,skipped,pending'],
         ];
         $validator = Validator::make($request->all(), $rule);
         if ($validator->fails()) {
@@ -178,10 +186,16 @@ class V1Controller extends Controller
                 'displayName'   => $sub['displayName'],
                 'avatar'        => $sub['avatar'],
                 'active'        => $sub['active'],
+                'rebill'        => $sub['rebill'],
                 'subscribe_at'  => $sub['subscribe_at'],
                 'expired_at'    => $sub['expired_at'],
                 'duration'      => $sub['duration'],
-                'money_spent'   => $sub['money_spent'],
+                'totalSumm'     => $sub['totalSumm'],
+                'subscribesSumm'=> $sub['totalSumm'],
+                'postsSumm'     => $sub['totalSumm'],
+                'messagesSumm'  => $sub['totalSumm'],
+                'streamsSumm'   => $sub['totalSumm'],
+                'tipsSumm'      => $sub['totalSumm'],
                 'last_seen'     => $sub['last_seen'],
                 'status'        => $sub['status'],
             ]);
@@ -193,12 +207,14 @@ class V1Controller extends Controller
 
     public function saveOnlyfansScan($id, Request $request) {
         $rule = [
-            'pending_balance'   => ['required', 'integer'],
-            'all'               => ['required', 'integer'],
-            'active'            => ['required', 'integer'],
-            'expired'           => ['required', 'integer'],
-            'following'         => ['required', 'integer'],
-            'scanned_at'        => ['required', 'integer'],
+            'performerTop'      => ['nullable', 'numeric'],
+            'lifetime_balance'  => ['required', 'numeric'],
+            'pending_balance'   => ['required', 'numeric'],
+            'all'               => ['required', 'numeric'],
+            'active'            => ['required', 'numeric'],
+            'expired'           => ['required', 'numeric'],
+            'following'         => ['required', 'numeric'],
+            'scanned_at'        => ['required', 'numeric'],
         ];
         $validator = Validator::make($request->all(), $rule);
         if ($validator->fails()) {
@@ -214,7 +230,10 @@ class V1Controller extends Controller
                 'status' => 'Not found',
             ], 404);
         }
+        $onlyfans['performerTop']    = $request['performerTop'];
+        $onlyfans['lifetime_balance']= $request['lifetime_balance'];
         $onlyfans['pending_balance'] = $request['pending_balance'];
+        $onlyfans['payout_status']   = $request['payout_stats'];
         $onlyfans['all']             = $request['all'];
         $onlyfans['active']          = $request['active'];
         $onlyfans['expired']         = $request['expired'];

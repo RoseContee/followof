@@ -69,7 +69,7 @@ const login = () => {
             const errors = response.errors
             for (const field in errors) bag[field] = errors[field][0]
         } else {
-            bag.email = 'Something went wrong.'
+            bag.email = 'Something went wrong. It may be a network problem.'
         }
         error_bag.value = bag
         loading.value = false

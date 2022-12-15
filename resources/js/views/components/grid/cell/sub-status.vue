@@ -5,14 +5,11 @@
 </template>
 
 <script setup>
-import { computed, toRefs } from 'vue'
-const props = defineProps({
-    params: Object
-})
+import { computed } from 'vue'
+const { params } = defineProps()
 
 const $class = computed(() => {
-    const { params } = toRefs(props)
-    let value = params.value.value, $class = 'info'
+    let value = params.value, $class = 'info'
     if (value === 'Followed') $class = 'success'
     else if (value === 'Pending') $class = 'warning'
     return $class

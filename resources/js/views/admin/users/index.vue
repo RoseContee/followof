@@ -2,16 +2,15 @@
     <h3 class="mb-4">Users</h3>
     <ag-grid-vue
         ref="agGridTable"
-        class="ag-theme-alpine w-100 my-4"
-        domLayout="autoHeight"
+        class="ag-theme-alpine mt-4 vh-100"
         :enableCellTextSelection="true"
         :animateRows="true"
         :pagination="true"
         :paginationPageSize="25"
         :modules="modules"
-        :components="components"
         :defaultColDef="defaultColDef"
         :columnDefs="columnDefs"
+        @cell-clicked="onCellClicked"
         :rowData="rowData"
     >
     </ag-grid-vue>
@@ -19,19 +18,17 @@
 
 <script setup>
 import { ClientSideRowModelModule } from '@ag-grid-community/client-side-row-model'
-import AvatarCell from '../partials/grid/avatar'
-import { defaultColDef, valueFormatter, comparator, filterParams } from '@/lib/ag-grid'
+import AvatarCell from '../../components/grid/cell/avatar'
+import SelectFilter from '../../components/grid/filter/select'
+import { defaultColDef, valueFormatter, comparator } from '@/lib/ag-grid'
 const modules = ref([ClientSideRowModelModule])
-const components = ref({
-    AvatarCell
-})
 const columnDefs = ref([
     {
         headerName: '',
         field: 'avatar',
         sortable: false,
         width: 66,
-        cellRenderer: 'AvatarCell',
+        cellRenderer: AvatarCell,
     },
     {
         headerName: 'Name',
@@ -43,6 +40,10 @@ const columnDefs = ref([
         headerName: 'Status',
         field: 'status',
         filter: true,
+        floatingFilterComponent: SelectFilter,
+        floatingFilterComponentParams: {
+            availableValues: ['Active', 'Deleted']
+        },
         width: 100,
     },
     {
@@ -68,12 +69,26 @@ const columnDefs = ref([
         headerName: 'Installed?',
         field: 'extension_installed',
         filter: true,
+        floatingFilterComponent: SelectFilter,
+        floatingFilterComponentParams: {
+            availableValues: ['Yes', 'No']
+        },
         width: 100,
     },
     {
         headerName: 'Upgraded?',
         field: 'upgraded',
         filter: true,
+        floatingFilterComponent: SelectFilter,
+        floatingFilterComponentParams: {
+            availableValues: ['Yes', 'No']
+        },
+        width: 100,
+    },
+    {
+        headerName: 'Total Fans',
+        field: 'total_fans',
+        valueFormatter: valueFormatter.numberFormat,
         width: 100,
     },
     {
@@ -95,6 +110,12 @@ const columnDefs = ref([
         width: 100,
     },
     {
+        headerName: 'Pending Balance',
+        field: 'pending_balance',
+        valueFormatter: valueFormatter.currencyFormat,
+        width: 100,
+    },
+    {
         headerName: 'Referral Balance',
         field: 'referral_balance',
         valueFormatter: valueFormatter.currencyFormat,
@@ -103,7 +124,8 @@ const columnDefs = ref([
     {
         headerName: '%',
         field: 'percent',
-        width: 50,
+        valueFormatter: params => isNaN(Number(params.value)) ? params.value : `${params.value}%`,
+        width: 80,
     },
     {
         headerName: 'Referred',
@@ -127,4 +149,13 @@ onBeforeMount(() => {
     store.dispatch('admin/clearData')
     request.users().then(({ data }) => store.dispatch('admin/setData', data))
 })
+
+function onCellClicked(params) {
+    if (['avatar', 'name'].includes(params.column.colId)) {
+        router.push({
+            name: 'admin.edit-user',
+            params: {id: params.data.id}
+        })
+    }
+}
 </script>

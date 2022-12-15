@@ -59,7 +59,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, response) => {
         case 'StartForceScanFans':
             scanAllFans(message.me)
             break
-        case 'CancelScanFans':
+        case 'StopScanFans':
             appStatus = null
             onlyfansScanning = false
             abort && abort.abort()
@@ -68,7 +68,7 @@ chrome.runtime.onMessage.addListener(async (message, sender, response) => {
                 scan.temp = null
                 browser.save({scan: scan})
             }
-            browser.send({signal: 'CanceledScanFans'})
+            browser.send({signal: 'StoppedScanFans'})
             break
         case 'StartFollowingFans':
             appStatus = 'following'
@@ -94,7 +94,7 @@ const updateWebNumbers = async payload => {
     })
 }
 
-const startProgress = async () => {
+const startProgress = () => {
     let progress = 0;
     let timer = setInterval(() => {
         progress = Math.round((progress + 0.15) * 100) / 100
@@ -132,21 +132,28 @@ const scanAllFans = async me => {
         const { scan } = await browser.get({scan: {}})
 
         abort = new AbortController()
+        const [balances, payout_stats, subscriptions, following] = await Promise.all([
+            onlyfansRequest.balances(abort),
+            onlyfansRequest.payoutStats(abort),
+            onlyfansRequest.subsCount(abort),
+            onlyfansRequest.followingCount(limit, abort),
+        ])
+        let status
+        if ([balances, payout_stats, subscriptions, following].includes(status = 'AbortError')
+            || [balances, payout_stats, subscriptions, following].includes(status = 'NetworkError')
+        ) {
+            throw status
+        }
         try {
-            const [balances, subscriptions, following] = await Promise.all([
-                onlyfansRequest.balances(abort),
-                onlyfansRequest.subsCount(abort),
-                onlyfansRequest.followingCount(limit, abort)
-            ])
-            if ([balances, subscriptions, following].includes('AbortError')) throw 'AbortError'
-            onlyfans.pending_balance = balances.pending_balance
-            onlyfans.all = subscriptions.all
-            onlyfans.active = subscriptions.active
-            onlyfans.expired = subscriptions.expired
-            onlyfans.following = following.following
-        } catch (error) {
-            error !== 'AbortError' && (onlyfansLoggedIn = false)
-            throw error
+            onlyfans.lifetime_balance = balances.lifetime.value
+            onlyfans.pending_balance = balances.pending.value
+            onlyfans.payout_stats = JSON.stringify(payout_stats)
+            onlyfans.all = subscriptions.subscribers.all
+            onlyfans.active = subscriptions.subscribers.active
+            onlyfans.expired = subscriptions.subscribers.expired
+            onlyfans.following = following.following.value
+        } catch {
+            throw 'OnlyfansLogout'
         }
         try {
             if (scan.temp && scan.temp.onlyfans_id === onlyfans.id
@@ -157,9 +164,21 @@ const scanAllFans = async me => {
             }
         } catch {}
         all = onlyfans.all
-        let promises, subs
+        let promises, subs, result, allThousands = Math.min(1000, all)
         for (i = offset; i <= all && !stop; i += step) {
             if (abort.signal.aborted) throw 'AbortError'
+            let estimated = 0, rest
+            if (i < allThousands) {
+                estimated = (allThousands - i) / step * 200
+                rest = all - allThousands
+            } else {
+                rest = all - i
+            }
+            estimated += rest / limit * 400
+            browser.send({
+                signal: 'ScanEstimated',
+                estimated: Math.ceil(estimated)
+            })
             i && i < 1000 && await sleep(200)
             i >= 1000 && (step = limit) && await sleep(400)
             promises = []
@@ -167,10 +186,10 @@ const scanAllFans = async me => {
                 promises.push(onlyfansRequest.subscribers(limit, j, 'all', abort))
             }
             subs = [];
-            try {
-                (await Promise.all(promises)).forEach(fans => {
-                    if (fans === 'AbortError') throw 'AbortError'
-                    if (!fans.length) return stop = true
+            (await Promise.all(promises)).forEach(fans => {
+                if (['AbortError', 'NetworkError'].includes(fans)) throw fans
+                if (!fans.length) return stop = true
+                try {
                     fans.forEach(fan => {
                         let canFollow = true, status = null
                         scanned_all++
@@ -183,27 +202,33 @@ const scanAllFans = async me => {
                         fan.subscribedOnExpiredNow ? scanned_expired++ : scanned_active++
                         !status && (status = canFollow && fan.canAddSubscriber && !fan.canEarn ? 'can' : 'cannot')
                         subs.push({
-                            sub_id      : fan.id,
-                            name        : fan.name,
-                            username    : fan.username,
-                            displayName : fan.displayName,
-                            avatar      : fan.avatarThumbs && Object.values(fan.avatarThumbs)[0] || fan.avatar,
-                            active      : !fan.subscribedOnExpiredNow,
-                            subscribe_at: fan.subscribedOnData.subscribeAt && new Date(fan.subscribedOnData.subscribeAt).getTime() || null,
-                            expired_at  : fan.subscribedOnData.expiredAt && new Date(fan.subscribedOnData.expiredAt).getTime() || null,
-                            duration    : fan.subscribedOnDuration || '1 day',
-                            money_spent : fan.subscribedOnData.totalSumm || 0,
-                            last_seen   : fan.lastSeen && new Date(fan.lastSeen).getTime() || null,
-                            status      : status === 'followed' ? 'followed' : status === 'can' && 'pending' || 'skipped'
+                            sub_id          : fan.id,
+                            name            : fan.name,
+                            username        : fan.username,
+                            displayName     : fan.displayName,
+                            avatar          : fan.avatarThumbs && Object.values(fan.avatarThumbs)[0] || fan.avatar,
+                            active          : !fan.subscribedOnExpiredNow,
+                            rebill          : !!fan.subscribedOnData.renewedAt ? 'On' : (fan.subscribedOnDuration ? 'Off' : '-'),
+                            subscribe_at    : fan.subscribedOnData.subscribeAt && new Date(fan.subscribedOnData.subscribeAt).getTime() || null,
+                            expired_at      : fan.subscribedOnData.expiredAt && new Date(fan.subscribedOnData.expiredAt).getTime() || null,
+                            duration        : fan.subscribedOnDuration || '1 day',
+                            totalSumm       : fan.subscribedOnData.totalSumm || 0,
+                            subscribesSumm  : fan.subscribedOnData.subscribesSumm || 0,
+                            postsSumm       : fan.subscribedOnData.postsSumm || 0,
+                            messagesSumm    : fan.subscribedOnData.messagesSumm || 0,
+                            streamsSumm     : fan.subscribedOnData.streamsSumm || 0,
+                            tipsSumm        : fan.subscribedOnData.tipsSumm || 0,
+                            last_seen       : fan.lastSeen && new Date(fan.lastSeen).getTime() || null,
+                            status          : status === 'followed' ? 'followed' : status === 'can' && 'pending' || 'skipped'
                         })
-                        status === 'can' && !subscribers.find(el => el.id === fan.id)
-                            && subscribers.push({id: fan.id, active: !fan.subscribedOnExpiredNow})
+                        if (status === 'can' && !subscribers.find(el => el.id === fan.id)) {
+                            subscribers.push({id: fan.id, active: !fan.subscribedOnExpiredNow})
+                        }
                     })
-                })
-            } catch (error) {
-                error !== 'AbortError' && (onlyfansLoggedIn = false)
-                throw error
-            }
+                } catch {
+                    throw 'OnlyfansLogout'
+                }
+            })
             if (['scanning', 'background-scanning'].includes(appStatus)) {
                 const number = {
                     active: scanned_active,
@@ -218,8 +243,11 @@ const scanAllFans = async me => {
                     number: number
                 })
             }
-            if (subs.length && (followofRequest.saveSubs(onlyfans.id, subs)).status === 'Unauthorized') {
-                throw 'Unauthorized'
+            if (subs.length
+                && (result = await followofRequest.saveSubs(onlyfans.id, subs))
+                && ['Unauthorized', 'NetworkError'].includes(result.status)
+            ) {
+                throw result.status
             }
             scan.temp = {
                 onlyfans_id: onlyfans.id,
@@ -229,8 +257,10 @@ const scanAllFans = async me => {
             browser.save({scan: scan})
         }
         onlyfans.scanned_at = new Date().getTime()
-        if ((await followofRequest.saveScan(onlyfans)).status === 'Unauthorized') {
-            throw 'Unauthorized'
+        if ((result = await followofRequest.saveScan(onlyfans))
+            && ['Unauthorized', 'NetworkError'].includes(result.status)
+        ) {
+            throw result.status
         }
 
         scan.onlyfans_id = onlyfans.id
@@ -242,39 +272,49 @@ const scanAllFans = async me => {
         }
     } catch (error) {
         console.error(error)
-        if (error === 'AbortError') {
-            initAppStatus()
-            return []
-        }
-        if (error === 'Unauthorized') followofLoggedIn = false
-        else {
+        initAppStatus()
+        if (['AbortError', 'NetworkError', 'Unauthorized', 'OnlyfansLogout'].includes(error)) {
+            if (error === 'Unauthorized') {
+                followofLoggedIn = false
+                browser.send({signal: 'Logout'})
+            } else if (error === 'OnlyfansLogout') {
+                onlyfansLoggedIn = false
+                browser.send({signal: 'OnlyfansLogout'})
+            }
+            return error
+        } else {
+            if (['scanning', 'background-scanning'].includes(appStatus)) {
+                browser.send({
+                    signal: 'AppStatus',
+                    status: 'init',
+                    scanning: false,
+                })
+            } else {
+                browser.send({signal: 'ScanCompleted'})
+            }
             followofRequest.log({
                 type: 'error',
                 log: `Scan Fans Error. Details: "${error.stack || error}"`
             })
+            return false
         }
-        subscribers = []
     }
     initAppStatus()
-    if (!followofLoggedIn) browser.send({signal: 'Logout'})
-    else if (!onlyfansLoggedIn) browser.send({signal: 'OnlyfansLogout'})
-    else {
-        const number = {
-            active: me.onlyfans.active,
-            expired: me.onlyfans.expired,
-            following: me.onlyfans.following,
-        }
-        browser.send({
-            signal: 'ScanCompleted',
-            number: number,
-            scanned_at: me.onlyfans.scanned_at
-        })
-        updateWebNumbers({
-            number: number,
-            scanned_at: me.onlyfans.scanned_at,
-        })
+    const number = {
+        active: me.onlyfans.active,
+        expired: me.onlyfans.expired,
+        following: me.onlyfans.following,
     }
-    return subscribers
+    browser.send({
+        signal: 'ScanCompleted',
+        number: number,
+        scanned_at: me.onlyfans.scanned_at
+    })
+    updateWebNumbers({
+        number: number,
+        scanned_at: me.onlyfans.scanned_at,
+    })
+    return true
 }
 
 const autoScanFans = async () => {
@@ -283,7 +323,8 @@ const autoScanFans = async () => {
         const { status } = await browser.get({status: null}),
             possible_scan = followofLoggedIn && onlyfansLoggedIn && !onlyfansScanning
                 && ['ready', 'following'].includes(status)
-                && ((me = await followofRequest.profile()).email || (followofLoggedIn = false))
+                && (me = await followofRequest.profile())
+                && (me.email || (me.status === 'Unauthorized' && (followofLoggedIn = false)))
                 && me.scan_tool && me.onlyfans
         if (possible_scan
             && (((onlyfans = await onlyfansRequest.profile()).id && me.onlyfans.id === onlyfans.id)
@@ -293,6 +334,7 @@ const autoScanFans = async () => {
             onlyfansScanning = true
             const scan_interval = me.scan_interval || 172800000, passed_time = diffMilliseconds(me.onlyfans.scanned_at)
             if (!me.onlyfans.scanned_at || passed_time >= scan_interval) {
+                me.onlyfans.performerTop = onlyfans.performerTop
                 await scanAllFans(me)
                 interval = scan_interval
             } else if (me.onlyfans.scanned_at) {
@@ -313,12 +355,13 @@ const autoScanFans = async () => {
 }
 
 const autoFollowFans = async () => {
-    let interval = random(30000, 90000), me, onlyfans, hit_daily_limit
+    let interval = random(10000, 30000), me, onlyfans, hit_daily_limit
     try {
         const {status, scan, follow} = await browser.get({status: null, scan: {fans: []}, follow: {fans: []}}),
             possible_follow = followofLoggedIn && onlyfansLoggedIn && !onlyfansFollowing
                 && status === 'following'
-                && ((me = await followofRequest.profile()).email || (followofLoggedIn = false))
+                && (me = await followofRequest.profile())
+                && (me.email || (me.status === 'Unauthorized' && (followofLoggedIn = false)))
                 && me.follow_tool && (me.follow_active_subs || me.follow_expired_subs) && me.onlyfans
                 && (!me.follow_limit || me.follow_limit > me.onlyfans.total_followed)
                 && ((!follow.copied_at || follow.copied_at !== me.onlyfans.scanned_at)
@@ -340,7 +383,7 @@ const autoFollowFans = async () => {
             )
         ) {
             onlyfansFollowing = true
-            let which, fan
+            let which, fan, result
             do {
                 which = fan = null
                 for (let i = 0; i < 2; i++) {
@@ -354,46 +397,44 @@ const autoFollowFans = async () => {
                     if (fan = which && follow.fans.find(el => el.active === (which == 'active'))) break
                 }
                 if (!fan) break
-                const response = await followofRequest.checkSub(me.onlyfans.id, fan.id)
-                if (response.status === 'Unauthorized') {
+                result = await followofRequest.checkSub(me.onlyfans.id, fan.id)
+                if (['Unauthorized', 'NetworkError'].includes(result.status)) {
+                    if (result.status === 'Unauthorized') {
+                        followofLoggedIn = false
+                        browser.send({signal: 'Logout'})
+                    }
                     fan = null
-                    followofLoggedIn = false
-                    browser.send({signal: 'Logout'})
                     break
-                } else if (response.allowed) break
+                } else if (result.allowed) break
                 follow.fans = follow.fans.filter(el => el.id != fan.id)
                 browser.save({follow: follow})
             } while (follow.fans.length)
             if (fan) {
-                if (await onlyfansRequest.followFan(fan.id)) {
+                result = await onlyfansRequest.followFan(fan.id)
+                if (result && result.id) {
                     follow.fans = follow.fans.filter(el => el.id != fan.id)
                     me.onlyfans.total_followed++
                     me.onlyfans.followed_active += (which == 'active' ? 1 : 0)
                     me.onlyfans.followed_expired += (which == 'expired' ? 1 : 0)
                     me.onlyfans.followed_at = new Date().getTime()
                     me.onlyfans.following++
-                    const response = (await followofRequest.saveFollow({
+                    result = await followofRequest.saveFollow({
                         onlyfans_id: me.onlyfans.id,
                         followed_at: me.onlyfans.followed_at,
                         ...fan
-                    }))
-                    if (response.status === 'OK') {
-                        const number = {
-                            active: response.active,
-                            expired: response.expired,
-                            following: response.following,
-                        }
-                        browser.send({
+                    })
+                    if (result.status === 'OK') {
+                        const response = {
                             signal: 'FollowedFan',
-                            total_followed: response.total_followed,
-                            today_followed: response.today_followed,
-                            number: number,
-                        })
-                        updateWebNumbers({
-                            total_followed: response.total_followed,
-                            today_followed: response.today_followed,
-                            number: number,
-                        })
+                            total_followed: result.total_followed,
+                            today_followed: result.today_followed,
+                            number:  {
+                                active: result.active,
+                                expired: result.expired,
+                                following: result.following,
+                            },
+                        }
+                        browser.send(response), updateWebNumbers(response)
                         hit_daily_limit = me.daily_max_follow
                             && me.daily_max_follow <= me.onlyfans.followed_active + me.onlyfans.followed_expired
                         if (!hit_daily_limit) {
@@ -402,11 +443,11 @@ const autoFollowFans = async () => {
                             interval = random(follow_min_interval, follow_max_interval)
                         }
                         browser.save({follow: follow})
-                    } else if (response.status === 'Unauthorized') {
+                    } else if (result.status === 'Unauthorized') {
                         followofLoggedIn = false
                         browser.send({signal: 'Logout'})
                     }
-                } else {
+                } else if (result !== 'NetworkError') {
                     onlyfansLoggedIn = false
                     browser.send({signal: 'OnlyfansLogout'})
                 }
@@ -429,6 +470,7 @@ const autoFollowFans = async () => {
 
 autoScanFans()
 autoFollowFans()
+
 setInterval(() => {
     next_follow_time && next_follow_time--
     browser.send({

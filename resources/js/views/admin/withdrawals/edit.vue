@@ -78,12 +78,10 @@
 
 <script setup>
 import { ref, computed, onBeforeMount } from 'vue'
-import { useStore } from 'vuex'
 import { useRoute, useRouter } from 'vue-router'
 import { formattedDateTime, cloneObject } from '@/lib/helpers'
 import request from '@/axios/request/admin/auth'
 
-const store = useStore()
 const route = useRoute(), router = useRouter()
 
 const loading = ref(false)

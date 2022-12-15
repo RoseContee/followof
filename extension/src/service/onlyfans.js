@@ -56,7 +56,7 @@ class Onlyfans {
                 type: 'error',
                 log: `Cannot find signinfo`
             })
-            return null
+            return {error: true}
         }
         const { app_token, x_bc } = await browser.get({app_token: null, x_bc: null}),
             time = new Date().getTime(), url = this.baseAPIURL + path,
@@ -75,8 +75,23 @@ class Onlyfans {
                 }
             }).then(async response => {
                 const {status} = response, res = await response.json()
-                if ((status >= 200 && status < 300) || status === 401) return resolve(res)
-                if (![400, 429, 504].includes(status)) {
+                if (status >= 200 && status < 300) return resolve(res)
+                if ([400, 429].includes(status)) {
+                    if (!retries) {
+                        const message = (res && res.error && res.error.message) || ''
+                        if (['Something went wrong. [29141B1D]', 'Something went wrong. [BB91C8D6]'].includes(message)) {
+                            this.open('/', false), console.warn('app_token or x_bc is expired.')
+                        } else if (message.indexOf('refresh the page') !== -1) {
+                            this.signinfo(), console.warn('Signinfo is expired.')
+                        }
+                    }
+                    if (retries < 10) {
+                        await sleep(Math.min(Math.pow(2, retries) * 600, 10 * 1e3))
+                        return resolve(await this.fetch(path, config, retries + 1))
+                    }
+                    console.warn('Max retries attempts reached.')
+                }
+                if (status !== 401) {
                     followof.logAPI({
                         site: this.site,
                         url: url,
@@ -85,40 +100,10 @@ class Onlyfans {
                         status: status,
                         response: JSON.stringify(res)
                     })
-                    return resolve(res)
                 }
-                if (!retries) {
-                    const message = (res && res.error && res.error.message) || ''
-                    if (['Something went wrong. [29141B1D]', 'Something went wrong. [BB91C8D6]'].includes(message)) {
-                        this.open('/', false), console.warn('app_token or x_bc is expired.')
-                    } else if (message.indexOf('refresh the page') !== -1) {
-                        this.signinfo(), console.warn('Signinfo is expired.')
-                    }
-                }
-                if (retries < 10) {
-                    await sleep(Math.min(Math.pow(2, retries) * 600, 10 * 1e3))
-                    return resolve(await this.fetch(path, config, retries + 1))
-                }
-                console.warn('Max retries attempts reached.')
-                followof.logAPI({
-                    site: this.site,
-                    url: url,
-                    method: config.method,
-                    body: config.body,
-                    status: status,
-                    response: JSON.stringify(res)
-                })
-                return resolve(res)
+                return resolve({error: true})
             }).catch(error => {
-                console.error(error)
-                if (error.name !== 'AbortError') {
-                    followof.log({
-                        type: 'error',
-                        log: `Onlyfans API Error. Details: "${error.stack || error}"`
-                    })
-                    return resolve(null)
-                }
-                return resolve('AbortError')
+                return resolve(error.name === 'AbortError' ? 'AbortError' : 'NetworkError')
             })
         })
     }
@@ -143,54 +128,73 @@ class Onlyfans {
         })
     }
     async profile() {
-        const profile = await this.get(`/users/me`) || {}
-        if (profile.id) {
+        const profile = await this.get(`/users/me`)
+        if (profile && profile.id) {
             return {
-                id: profile.id,
-                name: profile.name,
-                username: profile.username,
-                avatar: profile.avatarThumbs && Object.values(profile.avatarThumbs)[0] || profile.avatar
+                id          : profile.id,
+                name        : profile.name,
+                username    : profile.username,
+                avatar      : profile.avatarThumbs && Object.values(profile.avatarThumbs)[0] || profile.avatar,
+                performerTop: profile.performerTop,
             }
         }
         return profile
     }
-    async balances() {
-        const balances = await this.get(`/payouts/balances`) || {}
-        if (balances.payoutPending !== undefined) {
-            return {pending_balance: balances.payoutPending}
+    async balances(abort) {
+        const balances = await this.get(`/payouts/balances`, {
+            signal: (abort || {}).signal
+        })
+        if (balances && (balances.payoutAvailable !== undefined || balances.payoutPending !== undefined)) {
+            return {
+                lifetime: {
+                    value: balances.payoutAvailable
+                },
+                pending: {
+                    value: balances.payoutPending
+                }
+            }
         }
-        return null
+        return balances
+    }
+    async payoutStats(abort) {
+        const timeZone = new window.Intl.DateTimeFormat().resolvedOptions().timeZone
+        return await this.get(`/payouts/stats`, {
+            params: {
+                timeZone: timeZone
+            },
+            signal: (abort || {}).signal
+        })
     }
     async subsCount(abort) {
-        const subscriptions = await this.get(`/subscriptions/count/all`, {
+        return await this.get(`/subscriptions/count/all`, {
             signal: (abort || {}).signal
-        }) || {}
-        return subscriptions.subscribers || subscriptions === 'AbortError' && 'AbortError' || null
+        })
     }
     async followingCount(limit, abort) {
         const url = `/lists?offset=0&skip_users=all&limit=${limit}&format=infinite`
         const lists = await this.get(url, {
             signal: (abort || {}).signal
-        }) || {}
-        if (lists.list && Array.isArray(lists.list)) {
-            let following
-            lists.list.find(list => list.type === 'following' && (following = list.usersCount))
-            return {following: Number(following) || 0}
+        })
+        if (lists && lists.list && Array.isArray(lists.list)) {
+            const following = lists.list.find(list => list.type === 'following')
+            return {
+                following: {
+                    value: following && Number(following.usersCount) || 0
+                }
+            }
         }
-        return lists === 'AbortError' && 'AbortError' || null
+        return lists
     }
     async subscribers(limit, offset, type, abort) {
         const url = `/subscriptions/subscribers?limit=${limit}&offset=${offset}&sort=desc&field=last_activity&type=${type}`
-        const subscribers = await this.get(url, {
+        return await this.get(url, {
             signal: (abort || {}).signal
         })
-        return Array.isArray(subscribers) && subscribers || subscribers === 'AbortError' && 'AbortError' || []
     }
     async followFan(fan_id) {
-        const fan = await this.post(`/users/${fan_id}/subscribe`, {
+        return await this.post(`/users/${fan_id}/subscribe`, {
             source: "fans"
         })
-        return !!(fan && fan.id)
     }
 }
 export default new Onlyfans()

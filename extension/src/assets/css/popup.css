@@ -222,3 +222,15 @@ img.spinner {
     width: 25px;
     animation: 1.5s linear infinite spinner-border;
 }
+
+.alert {
+    border-radius: .5rem;
+    padding: .5rem;
+}
+
+.alert-success {
+    --bs-alert-color: #215c46;
+    --bs-alert-bg: #d2f9e6;
+    --bs-alert-border-color: #d2f9e6;
+    line-height: 1.5;
+}
