@@ -29,7 +29,7 @@
             </div>
         </div>
     </nav>
-    <div class="container" v-if="!subscribed && offer && route.name !== 'install-guide'">
+    <div class="container" v-if="!subscribed && offer && !['privacy', 'install-guide'].includes(route.name)">
         <div class="alert alert-success mt-3">
             <p v-html="offer.description"></p>
             <p class="mb-0" v-if="loggedIn">

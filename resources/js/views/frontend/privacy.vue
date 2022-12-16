@@ -168,7 +168,7 @@
 
         <h5>ADDITIONAL INFORMATION AND ASSISTANCE</h5>
         <p>If you have any questions or concerns about this Privacy Notice and/or how we process personal data,
-            please contact us at privacy@followof.com.</p>
+            please contact us at <a href="mailto:privacy@followof.com" class="text-primary text-decoration-none">privacy@followof.com</a>.</p>
     </div>
 </template>
 

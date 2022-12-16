@@ -70,17 +70,17 @@ const router = createRouter({
                     ],
                 },
                 {
-                    path: '/install-guide',
-                    name: 'install-guide',
-                    component: () => import('@views/frontend/guide'),
-                },
-                {
                     path: '/privacy',
                     name: 'privacy',
                     component: () => import('@views/frontend/privacy'),
                     meta: {
                         title: 'Privacy Policy - FollowOF'
                     }
+                },
+                {
+                    path: '/install-guide',
+                    name: 'install-guide',
+                    component: () => import('@views/frontend/guide'),
                 },
                 {
                     path: '/',
