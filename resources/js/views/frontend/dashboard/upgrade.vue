@@ -202,6 +202,7 @@ const upgrade = async () => {
                 for (const field in errors) bag[field] = errors[field][0]
                 error_bag.value = bag
             } else if (response.data.message) {
+                console.log(response.data)
                 error_message.value = response.data.message
             }
             if (response.status === 403) {
