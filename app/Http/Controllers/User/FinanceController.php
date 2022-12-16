@@ -234,8 +234,8 @@ class FinanceController extends Controller
         }
         if (!($subscription_id = ($subscription['id'] ?? null))) {
             return response()->json([
-                'status' => $customer['status'] ?? 'Stripe Error',
-                'message' => $customer['message'] ?? $stripe_error_message,
+                'status' => $subscription['status'] ?? 'Stripe Error',
+                'message' => $subscription['message'] ?? $stripe_error_message,
             ], 422);
         }
         if ($subscription['status'] != 'active') {
