@@ -6,7 +6,7 @@
                 <font-awesome-icon icon="angle-down" />
             </span>
         </h6>
-        <div :id="`${type}-${index}`" class="mt-3 collapse">
+        <div :id="`${type}-${index}`" class="mt-3 white-space-pre-line collapse">
             {{ faq.answer }}
         </div>
     </div>
