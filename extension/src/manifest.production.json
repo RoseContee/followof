@@ -10,7 +10,7 @@
         "default_popup": "popup.html"
     },
     "content_scripts" : [{
-        "matches": [ "https://b4u2k.com/followof/*" ],
+        "matches": [ "https://followof.com/*" ],
         "js": [ "/content-script.js" ]
     }],
     "icons": {
@@ -21,7 +21,7 @@
     },
     "host_permissions": [
         "https://onlyfans.com/*",
-        "https://b4u2k.com/*"
+        "https://followof.com/*"
     ],
     "permissions": [
         "tabs", "activeTab", "storage", "webRequest", "declarativeNetRequestWithHostAccess"

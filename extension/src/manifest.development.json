@@ -12,6 +12,7 @@
     "content_scripts" : [{
         "matches": [
             "https://b4u2k.com/followof/*",
+            "https://followof.com/*",
             "http://localhost/followof/*"
         ],
         "js": [ "/content-script.js" ]
@@ -25,6 +26,7 @@
     "host_permissions": [
         "https://onlyfans.com/*",
         "https://b4u2k.com/*",
+        "https://followof.com/*",
         "http://localhost/*"
     ],
     "permissions": [
