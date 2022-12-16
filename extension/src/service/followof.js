@@ -132,6 +132,7 @@ class FollowOF {
     }
     async saveScan(onlyfans) {
         return await this.put(`/v1/onlyfans/${onlyfans.id}/scan`, {
+            subscribePrice  : onlyfans.subscribePrice,
             performerTop    : onlyfans.performerTop,
             lifetime_balance: onlyfans.lifetime_balance,
             pending_balance : onlyfans.pending_balance,

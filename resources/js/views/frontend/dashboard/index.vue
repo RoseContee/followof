@@ -161,20 +161,26 @@
             Tool Settings
         </h6>
 
-        <ag-grid-vue
-            ref="agGridTable"
-            class="ag-theme-alpine mt-4 vh-100"
-            :enableCellTextSelection="true"
-            :animateRows="true"
-            :modules="modules"
-            :defaultColDef="defaultColDef"
-            :gridOptions="gridOptions"
-            :columnDefs="columnDefs"
-            :rowData="subs"
-            :context="context"
-            @grid-ready="onGridReady"
-        >
-        </ag-grid-vue>
+        <div class="position-relative mt-4" :class="{'full-screen': full_screen}">
+            <a href="javascript:void(0)" class="btn-zoom text-primary" @click="full_screen = !full_screen">
+                <font-awesome-icon icon="minimize" size="2x" v-if="full_screen"/>
+                <font-awesome-icon icon="maximize" size="2x" v-else/>
+            </a>
+            <ag-grid-vue
+                ref="agGridTable"
+                class="ag-theme-alpine vh-100"
+                :enableCellTextSelection="true"
+                :animateRows="true"
+                :modules="modules"
+                :defaultColDef="defaultColDef"
+                :gridOptions="gridOptions"
+                :columnDefs="columnDefs"
+                :rowData="subs"
+                :context="context"
+                @grid-ready="onGridReady"
+            >
+            </ag-grid-vue>
+        </div>
     </div>
 </template>
 
@@ -335,6 +341,7 @@ const daily_max_follow = ref('')
 const scan_tool = ref(true), scan_interval = ref(172800000), scan_intervals = ref({172800000: '2 days'})
 const scanned_at = ref('-')
 
+const full_screen = ref(false)
 const subs = ref([])
 const error_bag = ref(initErrors())
 

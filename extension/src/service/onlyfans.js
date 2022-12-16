@@ -131,11 +131,12 @@ class Onlyfans {
         const profile = await this.get(`/users/me`)
         if (profile && profile.id) {
             return {
-                id          : profile.id,
-                name        : profile.name,
-                username    : profile.username,
-                avatar      : profile.avatarThumbs && Object.values(profile.avatarThumbs)[0] || profile.avatar,
-                performerTop: profile.performerTop,
+                id            : profile.id,
+                name          : profile.name,
+                username      : profile.username,
+                avatar        : profile.avatarThumbs && Object.values(profile.avatarThumbs)[0] || profile.avatar,
+                subscribePrice: profile.subscribePrice,
+                performerTop  : profile.performerTop,
             }
         }
         return profile
@@ -157,11 +158,8 @@ class Onlyfans {
         return balances
     }
     async payoutStats(abort) {
-        const timeZone = new window.Intl.DateTimeFormat().resolvedOptions().timeZone
-        return await this.get(`/payouts/stats`, {
-            params: {
-                timeZone: timeZone
-            },
+        const timeZone = new Intl.DateTimeFormat().resolvedOptions().timeZone
+        return await this.get(`/payouts/stats?timeZone=${timeZone}`, {
             signal: (abort || {}).signal
         })
     }

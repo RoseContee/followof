@@ -54,14 +54,28 @@ if (!function_exists('subscriptionDetails')) {
         if (($user['membership_expired_at'] && time() * 1000 > $user['membership_expired_at'])
             || !$user['subscription_id']
         ) {
+            $expired = true;
             //Check subscription status manually
-            // do here
+            if ($subscription_id = $user['subscription_id']) {
+                $stripe = new \App\Merchants\StripeMerchant();
+                $subscription = $stripe->retrieveSubscription($subscription_id);
+                if (!empty($subscription['id']) && $subscription['status'] === 'active'
+                    && ($expired_at = $subscription['current_period_end'] * 1000)
+                    && $expired_at > $user['membership_expired_at']
+                ) {
+                    $expired = false;
+                    $user['membership_expired_at'] = $expired_at;
+                    $user->save();
+                }
+            }
             //End
-            $user['membership_id'] = $user['membership_expired_at'] =
-            $user['subscription_id'] = $user['subscription_price'] =
-            $user['subscription_active'] = null;
-            $user->save();
-            return null;
+            if ($expired) {
+                $user['membership_id'] = $user['membership_expired_at'] =
+                $user['subscription_id'] = $user['subscription_price'] =
+                $user['subscription_active'] = null;
+                $user->save();
+                return null;
+            }
         }
         return [
             'name'          => $membership['name'],
@@ -107,6 +121,7 @@ if (!function_exists('onlyfansInfo')) {
             'name'              => $onlyfans['name'],
             'username'          => $onlyfans['username'],
             'avatar'            => $onlyfans['avatar'],
+            'subscribePrice'    => floatval($onlyfans['subscribePrice']),
             'performerTop'      => $onlyfans['performerTop'],
             'all'               => intval($onlyfans['all']),
             'active'            => intval($onlyfans['active']),

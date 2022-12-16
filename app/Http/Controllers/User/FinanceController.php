@@ -8,6 +8,7 @@ use App\Models\Membership;
 use App\Models\Price;
 use App\Models\Referral;
 use App\Models\Setting;
+use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -325,5 +326,97 @@ class FinanceController extends Controller
 
     public function webhook(Request $request) {
         logger($request);
+        $webhookSecret = env('STRIPE_WEBHOOK_SECRET');
+        if ($webhookSecret) {
+            try {
+                $event = \Stripe\Webhook::constructEvent(
+                    $request->getContent(),
+                    $request->header('stripe-signature'),
+                    $webhookSecret
+                );
+            } catch (\Exception $e) {
+                return response()->json([
+                    'error' => $e->getMessage()
+                ], 403);
+            }
+        } else {
+            $event = $request;
+        }
+        $stripe = new StripeMerchant();
+        $object = $event['data']['object'];
+        switch ($event['type']) {
+            case 'invoice.paid':
+                if ($subscription_id = $object['subscription']) {
+                    if ($object['billing_reason'] == 'subscription_create') {
+                        try {
+                            $payment_intent = $stripe->retrievePaymentIntent($object['payment_intent']);
+                            $stripe->updateSubscriptionPaymentMethod($subscription_id, $payment_intent->payment_method);
+                            logger('Default payment method set for subscription:' . $payment_intent->payment_method);
+                        } catch (\Exception $e) {
+                            logger($e->getMessage());
+                            logger('️Falied to update the default payment method for subscription: ' . $subscription_id);
+                        }
+                    }
+                    $customer_id = $object['customer'];
+                    $invoice_id = $object['id'];
+                    if (Transaction::where('customer_id', $customer_id)
+                        ->where('invoice_id', $invoice_id)
+                        ->doesntExist()
+                    ) {
+                        $user = User::withTrashed()->where('customer_id', $customer_id)->first();
+                        $expired_at = ($object['period_end'] ?? 0) * 1000;
+                        if ($user && $user['membership_expired_at'] < $expired_at) {
+                            $user['membership_expired_at'] = $expired_at;
+                            $user['subscription_id'] = $subscription_id;
+                            $user['subscription_active'] = true;
+                            $user->save();
+                        }
+                        Transaction::create([
+                            'user_id' => $user['id'] ?? '',
+                            'customer_id' => $customer_id,
+                            'subscription_id' => $subscription_id,
+                            'invoice_id' => $invoice_id,
+                            'price_id' => $object['lines']['data'][0]['price']['id'] ?? '',
+                            'product_id' => '',
+                            'amount' => $object['lines']['data'][0]['price']['unit_amount'] ?? '',
+                            'membership_id' => 1,
+                            'offer_id' => null,
+                            'period' => $object['lines']['data'][0]['price']['recurring']['interval_count'] ?? '',
+                            'unit' => $object['lines']['data'][0]['price']['recurring']['interval'] ?? '',
+                            'started_at' => ($object['period_start'] ?? 0) * 1000,
+                            'end_at' => $expired_at,
+                            'type' => 'recurring',
+                        ]);
+                    }
+                }
+                logger('Invoice paid: ' . $event['id']);
+                break;
+            case 'invoice.payment_failed':
+                $customer_id = $object['customer'];
+                $user = User::withTrashed()->where('customer_id', $customer_id)->first();
+                if ($user) {
+                    $user['membership_id'] = $user['membership_expired_at'] =
+                    $user['subscription_id'] = $user['subscription_price'] =
+                    $user['subscription_active'] = null;
+                    $user->save();
+                }
+                logger('Invoice payment failed: ' . $event['id']);
+                break;
+            case 'invoice.finalized':
+                logger('Invoice finalized: ' . $event['id']);
+                break;
+            case 'customer.subscription.deleted':
+                $customer_id = $object['customer'];
+                $user = User::withTrashed()->where('customer_id', $customer_id)->first();
+                if ($user) {
+                    $user['membership_id'] = $user['membership_expired_at'] =
+                    $user['subscription_id'] = $user['subscription_price'] =
+                    $user['subscription_active'] = null;
+                    $user->save();
+                }
+                logger('Subscription canceled: ' . $event['id']);
+                break;
+            default:
+        }
     }
 }

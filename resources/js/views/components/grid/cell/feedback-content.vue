@@ -1,6 +1,6 @@
 <template>
-    <div :class="{'text-truncate': !expand}" @click="expand = !expand">
-        {{ params.value }}
+    <div :class="{'text-truncate': !expand}"
+         @click="expand = !expand" v-html="params.value">
     </div>
 </template>
 

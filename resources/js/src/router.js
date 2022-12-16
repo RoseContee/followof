@@ -75,6 +75,14 @@ const router = createRouter({
                     component: () => import('@views/frontend/guide'),
                 },
                 {
+                    path: '/privacy',
+                    name: 'privacy',
+                    component: () => import('@views/frontend/privacy'),
+                    meta: {
+                        title: 'Privacy Policy - FollowOF'
+                    }
+                },
+                {
                     path: '/',
                     component: () => import('@views/partials/layouts'),
                     meta: {
@@ -266,6 +274,14 @@ const router = createRouter({
                             component: () => import('@views/admin/settings'),
                             meta: {
                                 title: 'Settings | Admin - FollowOF'
+                            }
+                        },
+                        {
+                            path: '/admin/logs',
+                            name: 'admin.logs',
+                            component: () => import('@views/admin/logs'),
+                            meta: {
+                                title: 'Extension Logs | Admin - FollowOF'
                             }
                         },
                         {

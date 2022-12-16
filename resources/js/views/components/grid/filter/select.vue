@@ -18,10 +18,15 @@ export default {
     },
     methods: {
         onFiltering() {
-            this.params.parentFilterInstance(instance => {
-                if (this.filter === '') instance.onFloatingFilterChanged(null, null)
-                else instance.onFloatingFilterChanged('equal', this.filter)
-            })
+            if (this.filter === '') {
+                this.params.parentFilterInstance(instance => {
+                    instance.onFloatingFilterChanged(null, null)
+                })
+            } else {
+                this.params.parentFilterInstance(instance => {
+                    instance.onFloatingFilterChanged('equals', this.filter)
+                })
+            }
         },
         onParentModelChanged(parentModel) {
             if (!parentModel) this.filter = ''

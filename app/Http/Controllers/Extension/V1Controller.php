@@ -92,6 +92,7 @@ class V1Controller extends Controller
             'name'          => ['required'],
             'username'      => ['required'],
             'avatar'        => ['nullable'],
+            'subscribePrice'=> ['required', 'numeric'],
             'performerTop'  => ['nullable', 'numeric'],
         ];
         $validator = Validator::make($request->all(), $rule);
@@ -133,6 +134,7 @@ class V1Controller extends Controller
         $onlyfans['name']           = $request['name'];
         $onlyfans['username']       = $username;
         $onlyfans['avatar']         = $request['avatar'];
+        $onlyfans['subscribePrice'] = $request['subscribePrice'];
         $onlyfans['performerTop']   = $request['performerTop'];
         $onlyfans->save();
         $user->profile()->updateOrCreate([
@@ -191,11 +193,11 @@ class V1Controller extends Controller
                 'expired_at'    => $sub['expired_at'],
                 'duration'      => $sub['duration'],
                 'totalSumm'     => $sub['totalSumm'],
-                'subscribesSumm'=> $sub['totalSumm'],
-                'postsSumm'     => $sub['totalSumm'],
-                'messagesSumm'  => $sub['totalSumm'],
-                'streamsSumm'   => $sub['totalSumm'],
-                'tipsSumm'      => $sub['totalSumm'],
+                'subscribesSumm'=> $sub['subscribesSumm'],
+                'postsSumm'     => $sub['postsSumm'],
+                'messagesSumm'  => $sub['messagesSumm'],
+                'streamsSumm'   => $sub['streamsSumm'],
+                'tipsSumm'      => $sub['tipsSumm'],
                 'last_seen'     => $sub['last_seen'],
                 'status'        => $sub['status'],
             ]);
@@ -207,9 +209,10 @@ class V1Controller extends Controller
 
     public function saveOnlyfansScan($id, Request $request) {
         $rule = [
+            'subscribePrice'    => ['required', 'numeric'],
             'performerTop'      => ['nullable', 'numeric'],
-            'lifetime_balance'  => ['required', 'numeric'],
-            'pending_balance'   => ['required', 'numeric'],
+            'lifetime_balance'  => ['nullable', 'numeric'],
+            'pending_balance'   => ['nullable', 'numeric'],
             'all'               => ['required', 'numeric'],
             'active'            => ['required', 'numeric'],
             'expired'           => ['required', 'numeric'],
@@ -230,10 +233,11 @@ class V1Controller extends Controller
                 'status' => 'Not found',
             ], 404);
         }
+        $onlyfans['subscribePrice']  = $request['subscribePrice'];
         $onlyfans['performerTop']    = $request['performerTop'];
         $onlyfans['lifetime_balance']= $request['lifetime_balance'];
         $onlyfans['pending_balance'] = $request['pending_balance'];
-        $onlyfans['payout_status']   = $request['payout_stats'];
+        $onlyfans['payout_stats']    = $request['payout_stats'];
         $onlyfans['all']             = $request['all'];
         $onlyfans['active']          = $request['active'];
         $onlyfans['expired']         = $request['expired'];

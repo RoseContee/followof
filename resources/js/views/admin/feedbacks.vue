@@ -27,8 +27,6 @@ const columnDefs = ref([
         field: 'created_at',
         valueFormatter: valueFormatter.dateFormat,
         comparator: comparator.dateComparator,
-        filter: 'agDateColumnFilter',
-        filterParams: {comparator: comparator.dateComparator},
         width: 130,
     },
     {

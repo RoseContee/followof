@@ -1,4 +1,7 @@
-import { formattedDate, getDateFromTimestamp, formattedNumber, currencyFormat } from './helpers'
+import {
+    formattedDate, formattedDateTime, getDateFromTimestamp,
+    formattedNumber, currencyFormat
+} from './helpers'
 import { trimEnd } from 'lodash'
 
 export const defaultColDef = {
@@ -14,6 +17,9 @@ export const valueFormatter = {
     },
     dateFormat(params) {
         return formattedDate(params.value)
+    },
+    dateTimeFormat(params) {
+        return formattedDateTime(params.value)
     },
     currencyFormat(params) {
         return currencyFormat(params.value)

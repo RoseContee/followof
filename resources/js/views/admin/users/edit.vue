@@ -218,9 +218,9 @@ const parseEarning = earning => {
                 title: title,
                 from: title,
                 to: formattedDate(new Date(date.getFullYear(), date.getMonth(), getAllDaysInMonth(month * 1000))),
-                subs: {
-                    total_gross: e.subs && e.subs.map(el => el.gross).reduce((a, b) => a + b, 0),
-                    total_net:  e.subs && e.subs.map(el => el.net).reduce((a, b) => a + b, 0),
+                subscribes: {
+                    total_gross: e.subscribes && e.subscribes.map(el => el.gross).reduce((a, b) => a + b, 0),
+                    total_net:  e.subscribes && e.subscribes.map(el => el.net).reduce((a, b) => a + b, 0),
                 },
                 tips: {
                     total_gross: e.tips && e.tips.map(el => el.gross).reduce((a, b) => a + b, 0),

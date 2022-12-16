@@ -340,6 +340,7 @@ watchEffect(async () => {
         || o.username !== onlyfansAccount.value.username
         || o.avatar !== onlyfansAccount.value.avatar
         || o.performerTop !== onlyfansAccount.value.performerTop
+        || o.subscribePrice !== onlyfansAccount.value.subscribePrice
     ) {
         const followOF = await followofRequest.attachOnlyfans(onlyfansAccount.value)
         if (followOF.status === 'Unauthorized') {

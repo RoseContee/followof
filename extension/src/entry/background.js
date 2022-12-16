@@ -208,7 +208,7 @@ const scanAllFans = async me => {
                             displayName     : fan.displayName,
                             avatar          : fan.avatarThumbs && Object.values(fan.avatarThumbs)[0] || fan.avatar,
                             active          : !fan.subscribedOnExpiredNow,
-                            rebill          : !!fan.subscribedOnData.renewedAt ? 'On' : (fan.subscribedOnDuration ? 'Off' : '-'),
+                            rebill          : !!fan.subscribedOnData.renewedAt ? 'On' : (fan.subscribedOnDuration ? (onlyfans.subscribePrice ? 'Off' : 'On') : '-'),
                             subscribe_at    : fan.subscribedOnData.subscribeAt && new Date(fan.subscribedOnData.subscribeAt).getTime() || null,
                             expired_at      : fan.subscribedOnData.expiredAt && new Date(fan.subscribedOnData.expiredAt).getTime() || null,
                             duration        : fan.subscribedOnDuration || '1 day',
@@ -334,6 +334,7 @@ const autoScanFans = async () => {
             onlyfansScanning = true
             const scan_interval = me.scan_interval || 172800000, passed_time = diffMilliseconds(me.onlyfans.scanned_at)
             if (!me.onlyfans.scanned_at || passed_time >= scan_interval) {
+                me.onlyfans.subscribePrice = onlyfans.subscribePrice
                 me.onlyfans.performerTop = onlyfans.performerTop
                 await scanAllFans(me)
                 interval = scan_interval

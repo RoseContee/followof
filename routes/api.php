@@ -139,6 +139,7 @@ Route::group([
             'feedbacks'     => 'FeedbacksController',
             'referrals'     => 'ReferralsController',
             'withdrawals'   => 'WithdrawalsController',
+            'logs'          => 'LogsController',
         ]);
 
         Route::get('settings'   , 'SettingsController@index');

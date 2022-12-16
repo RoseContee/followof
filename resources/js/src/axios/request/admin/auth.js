@@ -103,5 +103,9 @@ class Auth {
     updatePassword(payload) {
         return this.axios.post('password', payload)
     }
+
+    logs() {
+        return this.axios.get('logs')
+    }
 }
 export default new Auth()

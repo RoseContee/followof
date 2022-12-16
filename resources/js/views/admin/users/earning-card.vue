@@ -27,10 +27,10 @@
                                 Subscriptions
                             </div>
                             <div class="col-sm-4 d-none d-sm-block text-end">
-                                {{ currencyFormat(earning.subs && earning.subs.total_gross || 0) }}
+                                {{ currencyFormat(earning.subscribes && earning.subscribes.total_gross || 0) }}
                             </div>
                             <div class="col-6 col-sm-4 text-end">
-                                {{ currencyFormat(earning.subs && earning.subs.total_net || 0) }}
+                                {{ currencyFormat(earning.subscribes && earning.subscribes.total_net || 0) }}
                             </div>
                         </div>
                     </li>

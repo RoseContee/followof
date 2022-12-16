@@ -162,6 +162,18 @@ class StripeMerchant
         return $paymentMethod;
     }
 
+    public function retrievePaymentIntent($payment_intent_id) {
+        try {
+            $payment_intent = $this->stripe->paymentIntents->retrieve($payment_intent_id);
+        } catch (\Exception $exception) {
+            $payment_intent = [
+                'status' => 'Stripe Error',
+                'message' => $exception->getMessage(),
+            ];
+        }
+        return $payment_intent;
+    }
+
     public function createCustomer($user) {
         try {
             $customer = $this->stripe->customers->create($user);
@@ -317,6 +329,23 @@ class StripeMerchant
         return $subscription;
     }
 
+    public function updateSubscriptionPaymentMethod($subscription_id, $payment_method) {
+        try {
+            $subscription = $this->stripe->subscriptions->update(
+                $subscription_id,
+                [
+                    'default_payment_method' => $payment_method
+                ]
+            );
+        } catch (\Exception $exception) {
+            $subscription = [
+                'status' => 'Stripe Error',
+                'message' => $exception->getMessage(),
+            ];
+        }
+        return $subscription;
+    }
+
     public function createWebhook($url) {
         try {
             $webhook = $this->stripe->webhookEndpoints->create([
@@ -329,6 +358,7 @@ class StripeMerchant
                     'invoice.payment_action_required',
                     'invoice.payment_failed',
                     'invoice.updated',
+                    'invoice.finalized',
                 ],
             ]);
         } catch (\Exception $exception) {
