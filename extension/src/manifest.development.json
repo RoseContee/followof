@@ -16,6 +16,12 @@
             "http://localhost/followof/*"
         ],
         "js": [ "/content-script.js" ]
+    }, {
+        "matches": [
+            "https://onlyfans.com/*"
+        ],
+        "js": [ "/onlyfans.js" ],
+        "css": [ "/css/onlyfans.css" ]
     }],
     "icons": {
         "16": "/icons/16.png",

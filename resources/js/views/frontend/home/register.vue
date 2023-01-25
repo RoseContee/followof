@@ -28,7 +28,10 @@
                 our <a href="javascript:void(0)" class="text-dark">Terms and Conditions</a>.
             </p>
             <div class="d-grid mb-4">
-                <button class="btn btn-primary btn-rounded" :disabled="!validated" @click="register">Sign up</button>
+                <button class="btn btn-primary btn-rounded" :disabled="!validated" @click="register">
+                    <font-awesome-icon icon="spinner" spin v-if="loading" />
+                    <span v-else>Sign up</span>
+                </button>
             </div>
             <hr>
             <p class="text-center">

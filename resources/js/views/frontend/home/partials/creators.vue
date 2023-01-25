@@ -1,5 +1,5 @@
 <template>
-    <div class="bg-black bg-opacity-003 py-5">
+    <div class="py-5">
         <div class="container text-center">
             <div class="row">
                 <div class="col-12 offset-md-2 col-md-8">

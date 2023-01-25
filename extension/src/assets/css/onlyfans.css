@@ -1,0 +1,98 @@
+.b-chat__header__wrapper {
+    padding-top: 5px;
+}
+
+.b-chat__header__title .g-page-title button {
+    text-transform: capitalize;
+}
+
+@media (max-width: 679px) {
+    .b-chat__header__title .g-page-title {
+        display: block !important;
+    }
+
+    .b-chat__header__title .g-page-title .follow-status {
+        display: block;
+        margin-left: 0 !important;
+    }
+
+    .b-chat__header__title .g-page-title .follow-status button {
+        display: block;
+        margin-left: 0 !important;
+    }
+}
+
+.b-chat__header__sub-title {
+    width: 100%;
+    padding-left: 30px;
+    display: block;
+    align-items: center;
+    font-size: 80%;
+    color: #8a96a3;
+    margin-bottom: 3px;
+}
+
+@media (min-width: 430px) {
+    .b-chat__header__sub-title {
+        display: flex;
+    }
+}
+
+@media (min-width: 1004px) {
+    .b-chat__header__sub-title {
+        padding-left: 34px;
+    }
+}
+
+.b-chat__header__sub-title span {
+    display: flex;
+}
+
+.b-chat__header__sub-title span:nth-child(odd) {
+    margin-right: 3px;
+}
+
+.b-chat__header__sub-title span:nth-child(even) {
+    color: var(--text-color);
+}
+
+.b-chat__header__sub-title .g-icon {
+    width: 17px;
+    height: 17px;
+}
+
+.b-chat__header__sub-title .spend-tooltip {
+    position: relative;
+}
+
+.b-chat__header__sub-title .spend-tooltip .tooltip {
+    position: absolute;
+    top: 15px;
+    right: 0;
+    display: none;
+}
+
+.b-chat__header__sub-title .spend-tooltip:hover .tooltip {
+    display: block;
+}
+
+.b-chat__header__sub-title .spend-tooltip .tooltip .tooltip-inner ul {
+    margin: 0;
+    border-radius: 0.5rem;
+}
+
+.b-chat__header__sub-title .spend-tooltip .tooltip .tooltip-inner ul li {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 3px;
+    border-bottom: solid 1px #33363b;
+}
+
+.text-success {
+    color: #35d063 !important;
+}
+
+.text-danger {
+    color: #ff1d1d !important;
+}

@@ -34,10 +34,12 @@ module.exports = {
       patterns: [{
         from: path.resolve(`src/manifest.${process.env.NODE_ENV}.json`),
         to: `${path.resolve('dist')}/manifest.json`
-      },
-      {
+      }, {
         from: path.resolve(`public/`),
         to: `${path.resolve('dist')}/`
+      }, {
+        from: path.resolve('src/assets/css/onlyfans.css'),
+        to: `${path.resolve('dist')}/css`
       }]
     }])
   },

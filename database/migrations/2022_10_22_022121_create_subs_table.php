@@ -35,6 +35,7 @@ class CreateSubsTable extends Migration
             $table->bigInteger('last_seen')->nullable(); //lastSeen
             $table->enum('status', ['followed', 'skipped', 'pending']);
             $table->boolean('allowed')->default(true);
+            $table->boolean('error')->default(false);
             $table->timestamps();
         });
     }

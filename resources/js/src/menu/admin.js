@@ -30,6 +30,11 @@ export default [
         text: 'Withdrawals',
     },
     {
+        path: '/admin/announcements',
+        name: 'admin.announcements',
+        text: 'Announcements',
+    },
+    {
         path: '/admin/settings',
         name: 'admin.settings',
         text: 'Settings',

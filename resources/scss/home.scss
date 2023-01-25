@@ -52,6 +52,10 @@ html, body {
     font-weight: 900 !important;
 }
 
+.fs-1 {
+    font-size: 1rem !important;
+}
+
 [data-bs-toggle="collapse"] {
     cursor: pointer;
     .arrow-down {
@@ -77,7 +81,7 @@ html, body {
     --bs-btn-bg: #fe3f7c;
     --bs-btn-border-color: #fe3f7c;
     --bs-btn-color: #fff;
-    padding: 1rem 0.5rem;
+    padding: 1rem;
     font-size: 1.1rem;
     font-weight: 500;
     &:hover {
@@ -97,10 +101,9 @@ html, body {
     }
 }
 
-.intro-video, [data-vjs-player] {
+.intro-video {
     width: 100%;
-    max-height: 600px;
-    background-color: #000;
+    //max-height: 600px;
     border-radius: 1rem;
 }
 
@@ -122,7 +125,7 @@ ul.what-can {
         color: var(--bs-primary-color);
         margin-right: .5rem;
     }
-    li:last-child:before {
+    li.custom-list:before {
         content: none;
     }
 }

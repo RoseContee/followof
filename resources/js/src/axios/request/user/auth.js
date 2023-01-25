@@ -65,8 +65,14 @@ class Auth {
         return this.axios.get('referral')
     }
 
-    createReferral() {
-        return this.axios.post('referral')
+    createReferral(payload) {
+        return this.axios.post('referral', payload)
+    }
+
+    deleteReferral(payload) {
+        return this.axios.delete(`referral`, {
+            data: payload
+        })
     }
 
     requestWithdraw(payload) {

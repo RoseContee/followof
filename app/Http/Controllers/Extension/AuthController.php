@@ -71,8 +71,10 @@ class AuthController extends Controller
             'active' => true,
         ]);
         $user->profile()->create();
-        $user->referral()->create([
-            'code' => Referral::generateCode($user['id'])
+        $user->referrals()->create([
+            'user_id' => $user['id'],
+            'code' => Referral::generateCode($user['id']),
+            'default' => 1,
         ]);
         $token = auth()->attempt($request->only(['email', 'password']));
         return response()->json(accessTokenInfo($token));

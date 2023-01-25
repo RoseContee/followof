@@ -41,7 +41,7 @@ const router = createRouter({
                             }
                         },
                         {
-                            path: '/password/forgot',
+                            path: '/password-forgot',
                             name: 'forgot-password',
                             component: () => import('@views/frontend/home/forgot-password'),
                             meta: {
@@ -50,7 +50,7 @@ const router = createRouter({
                             }
                         },
                         {
-                            path: '/password/reset',
+                            path: '/password-reset',
                             name: 'reset-password',
                             component: () => import('@views/frontend/home/reset-password'),
                             meta: {
@@ -173,7 +173,7 @@ const router = createRouter({
                             }
                         },
                         {
-                            path: '/admin/password/forgot',
+                            path: '/admin/password-forgot',
                             name: 'admin.forgot-password',
                             component: () => import('@views/admin/auth/forgot-password'),
                             meta: {
@@ -181,7 +181,7 @@ const router = createRouter({
                             }
                         },
                         {
-                            path: '/admin/password/reset',
+                            path: '/admin/password-reset',
                             name: 'admin.reset-password',
                             component: () => import('@views/admin/auth/reset-password'),
                             meta: {
@@ -269,11 +269,11 @@ const router = createRouter({
                             }
                         },
                         {
-                            path: '/admin/settings',
-                            name: 'admin.settings',
-                            component: () => import('@views/admin/settings'),
+                            path: '/admin/announcements',
+                            name: 'admin.announcements',
+                            component: () => import('@views/admin/announcements'),
                             meta: {
-                                title: 'Settings | Admin - FollowOF'
+                                title: 'Announcements | Admin - FollowOF'
                             }
                         },
                         {
@@ -282,6 +282,14 @@ const router = createRouter({
                             component: () => import('@views/admin/logs'),
                             meta: {
                                 title: 'Extension Logs | Admin - FollowOF'
+                            }
+                        },
+                        {
+                            path: '/admin/settings',
+                            name: 'admin.settings',
+                            component: () => import('@views/admin/settings'),
+                            meta: {
+                                title: 'Settings | Admin - FollowOF'
                             }
                         },
                         {

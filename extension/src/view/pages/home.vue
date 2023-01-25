@@ -113,11 +113,21 @@
                                 <span v-if="!follow_tool">
                                     Following Fans has stopped
                                 </span>
+                                <span v-else-if="hit_onlyfans_daily_limit">
+                                    Following fans has stopped due to hitting the OF daily follow limit.
+                                    The tool will automatically start again when the limit resets.
+                                </span>
                                 <span v-else-if="following_status === 'limit'">
-                                    HIT DAILY ONLYFANS LIMIT
+                                    Hit Daily Max Limit
                                 </span>
                                 <span v-else-if="following_status === 'no-users'">
-                                    No Users Left To Follow
+                                    No more fans to follow - Please run the scan again to find new fans
+                                </span>
+                                <span v-else-if="following_status === 'no-active-users'">
+                                    No more active fans to follow - Please run the scan again to find new fans
+                                </span>
+                                <span v-else-if="following_status === 'no-expired-users'">
+                                    No more expired fans to follow - Please run the scan again to find new fans
                                 </span>
                                 <span v-else-if="following_status === 'reached'">
                                     Reached Free Follow Limit.
@@ -244,11 +254,20 @@
 </template>
 
 <script setup>
+import { ref, computed, onBeforeMount, onMounted, watchEffect } from 'vue'
+import { useStore } from 'vuex'
+import { useRouter } from 'vue-router'
+import browser from '@/service/chrome'
+import followofRequest from '@/service/followof'
+import onlyfansRequest from '@/service/onlyfans'
+import { formattedNumber, formattedDateTime, estimatedTime } from '@/lib/utils'
+
 chrome.runtime.onMessage.addListener(async (message, sender, response) => {
     switch (message.signal) {
         case 'AppStatus':
             status.value = message.status || 'init'
             scanning.value = message.scanning
+            hit_onlyfans_daily_limit.value = !!message.hit_limit
             break
         case 'StartedScanningFans':
             status.value === 'init' && (status.value = 'scanning')
@@ -289,6 +308,14 @@ chrome.runtime.onMessage.addListener(async (message, sender, response) => {
             number.value = message.number
             updateFollowStatus(message.total_followed, today_followed.value = message.today_followed)
             break
+        case 'NoUsersToFollow':
+            following_status.value = 'no-users'
+            if (message.active && !message.expired) following_status.value = 'no-active-users'
+            else if (!message.active && message.expired) following_status.value = 'no-expired-users'
+            break
+        case 'HitOnlyfansLimit':
+            hit_onlyfans_daily_limit.value = true
+            break
         case 'Logout':
             logout()
             break
@@ -302,14 +329,6 @@ chrome.runtime.onMessage.addListener(async (message, sender, response) => {
     }
 })
 
-import { ref, computed, onBeforeMount, onMounted, watchEffect } from 'vue'
-import { useStore } from 'vuex'
-import { useRouter } from 'vue-router'
-import browser from '@/service/chrome'
-import followofRequest from '@/service/followof'
-import onlyfansRequest from '@/service/onlyfans'
-import { formattedNumber, formattedDateTime, estimatedTime } from '@/lib/utils'
-
 const store = useStore()
 const router = useRouter()
 
@@ -322,7 +341,7 @@ const status = ref('init') //init, scanning, background-scanning, ready, followi
 const progress = ref(0)
 const number = ref({active: 0, expired: 0, following: 0})
 const scanning = ref(false), following_status = ref('progress'), today_followed = ref(0)
-const next_follow_time = ref(0)
+const next_follow_time = ref(0), hit_onlyfans_daily_limit = ref(false)
 const subscription = computed(() => store.getters.setting('subscription')), follow_limit = ref(0)
 const follow_tool = ref(true), scan_tool = ref(true)
 const scan_intervals = ref({21600000: "6 hours", 172800000: "2 days"}), scan_interval = ref(172800000)
@@ -383,13 +402,24 @@ const updateFollowStatus = async (total_followed, today_followed) => {
     } else if (user.value.daily_max_follow && user.value.daily_max_follow <= today_followed) {
         following_status.value = 'limit'
     } else {
-        const {scan, follow} = await browser.get({scan: {fans: []}, follow: {fans: []}})
-        if ((follow.onlyfans_id === user.value.onlyfans.id && follow.fans.length)
-            || (scan.onlyfans_id === user.value.onlyfans.id && scan.fans.length)
+        const {scan, follow} = await browser.get({scan: {fans: []}, follow: {fans: []}}),
+            active = user.value.follow_active_subs, expired = user.value.follow_expired_subs
+        if ((
+                follow.onlyfans_id === user.value.onlyfans.id && follow.fans.length
+                && follow.fans.find(el => (active && el.active) || (expired && !el.active))
+            )
+            || (
+                scan.onlyfans_id === user.value.onlyfans.id
+                && (!follow.copied_at || follow.copied_at !== user.value.onlyfans.scanned_at)
+                && scan.fans.length
+                && scan.fans.find(el => (active && el.active) || (expired && !el.active))
+            )
         ) {
             following_status.value = 'progress'
         } else {
             following_status.value = 'no-users'
+            if (active && !expired) following_status.value = 'no-active-users'
+            else if (!active && expired) following_status.value = 'no-expired-users'
         }
     }
 }

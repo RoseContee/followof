@@ -18,9 +18,39 @@
         <div class="row mt-3">
             <div class="col-12" v-if="type === 'account'">
                 <div>
+                    <h5 class="mb-3">Account</h5>
+                    <div class="alert alert-success alert-dismissible message" v-if="updatedSetting">
+                        The account setting has been updated.
+                        <button type="button" class="btn-close" @click="updatedSetting = false"></button>
+                    </div>
+                    <div class="mb-3">
+                        <label>Status</label>
+                        <select id="status" class="form-control" v-model="status">
+                            <option value="1">Active</option>
+                            <option value="0">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label>Upgraded</label>
+                        <select id="status" class="form-control"
+                                :class="{'is-invalid': error_bag.upgraded}"
+                                v-model="upgraded" @change="error_bag.upgraded = ''">
+                            <option value="1">Yes</option>
+                            <option value="0" v-if="!(user || {}).subscription">No</option>
+                        </select>
+                        <label class="invalid-feedback mt-0">{{ error_bag.upgraded }}</label>
+                    </div>
+                    <button class="btn btn-default" :disabled="!validatedSetting" @click="updateSetting">
+                        Save
+                    </button>
+                </div>
+
+                <hr>
+
+                <div>
                     <h5 class="mb-3">Account Information</h5>
                     <div class="alert alert-success alert-dismissible message" v-if="updatedAccount">
-                        Your account information has been updated.
+                        The account information has been updated.
                         <button type="button" class="btn-close" @click="updatedAccount = false"></button>
                     </div>
                     <div class="mb-3">
@@ -41,7 +71,7 @@
                 <div>
                     <h5 class="mb-3">Change Password</h5>
                     <div class="alert alert-success alert-dismissible message" v-if="updatedPassword">
-                        Your password has been updated.
+                        The password has been updated.
                         <button type="button" class="btn-close" @click="updatedPassword = false"></button>
                     </div>
                     <div class="mb-3">
@@ -106,6 +136,14 @@ const loading = ref(false)
 const user_id = computed(() => route.params.id)
 const user = ref(null)
 const type = ref('account')
+const loadingSetting = ref(false), updatedSetting = ref(false)
+const validatedSetting = computed(() => {
+    return !loadingSetting.value
+        && (status.value != (user.value || {}).status
+            || upgraded.value != (user.value || {}).upgraded
+        )
+})
+const status = ref(1), upgraded = ref(0)
 const loadingAccount = ref(false), updatedAccount = ref(false)
 const email = ref('')
 const validatedAccount = computed(() => {
@@ -125,6 +163,8 @@ const validated = computed(() => !loading.value)
 onBeforeMount(() => {
     request.fetchUser(user_id.value).then(({ data }) => {
         user.value = data.user
+        status.value = data.user.status
+        upgraded.value = data.user.subscription ? 1 : 0
         email.value = data.user.email
         parseEarning(data.user
             && data.user.earning
@@ -140,6 +180,7 @@ onBeforeMount(() => {
 
 function initErrors() {
     return {
+        upgraded: '',
         email: '',
         password: '', password_confirmation: ''
     }
@@ -147,6 +188,27 @@ function initErrors() {
 
 const changeTab = tab => {
     type.value = tab
+}
+
+const updateSetting = () => {
+    loadingSetting.value = true
+    const payload = {
+        status: status.value,
+        upgraded: upgraded.value,
+    }
+    request.updateUserSetting(user_id.value, payload).then(() =>{
+        updatedSetting.value = true
+        user.value.status = status.value
+        user.value.upgraded = upgraded.value
+    }).catch(({ response }) => {
+        if (response && response.data) {
+            if (response.data.errors) {
+                const bag = initErrors(), errors = response.data.errors
+                for (const field in errors) bag[field] = errors[field][0]
+                error_bag.value = bag
+            }
+        }
+    }).finally(() => loadingSetting.value = false)
 }
 
 const updateAccount = () => {

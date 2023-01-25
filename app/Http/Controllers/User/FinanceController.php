@@ -86,7 +86,7 @@ class FinanceController extends Controller
 
     public function plans() {
         $plans = Membership::orderBy('order')->get([
-            'id', 'name', 'description', 'price', 'period', 'unit', 'default',
+            'id', 'price', 'period', 'unit', 'default',
         ]);
         return response()->json([
             'plans' => $plans,

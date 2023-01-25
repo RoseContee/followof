@@ -82,3 +82,66 @@ export const estimatedTime = estimated => {
     }
     return text
 }
+
+export const currencyFormat = (number, precision = 2) => {
+    if (isNaN(Number(number))) return number
+    const formatter = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+    })
+    number = formatter.format(number)
+    if (!precision) {
+        const temp = number.split('.')
+        if (Number(temp[1]) === 0) number = temp[0]
+    }
+    return number
+}
+
+
+export const waitElementFor = async selector => {
+    let elem
+    while (!(elem = document.querySelector(selector))) await sleep(100)
+    return elem
+}
+
+export const changeElementInnerHTML = (selector, html) => {
+    let elem = document.querySelector(selector)
+    if (!elem) return
+    elem.innerHTML = html
+}
+
+export const changeElementsInnerHTML = (selectors, html) => {
+    if (Array.isArray(selectors)) {
+        selectors.map(selector => changeElementInnerHTML(selector, html))
+    } else {
+        changeElementInnerHTML(selectors, html)
+    }
+}
+
+export const addElementClass = (selector, classes) => {
+    let elem = document.querySelector(selector)
+    if (!elem) return
+    classes.split(' ').map(el => elem.classList.add(el))
+}
+
+export const addElementsClass = (selectors, classes) => {
+    if (Array.isArray(selectors)) {
+        selectors.map(selector => addElementClass(selector, classes))
+    } else {
+        addElementClass(selectors, classes)
+    }
+}
+
+export const removeElementClass = (selector, classes) => {
+    let elem = document.querySelector(selector)
+    if (!elem) return
+    classes.split(' ').map(el => elem.classList.remove(el))
+}
+
+export const removeElementsClass = (selectors, classes) => {
+    if (Array.isArray(selectors)) {
+        selectors.map(selector => removeElementClass(selector, classes))
+    } else {
+        removeElementClass(selectors, classes)
+    }
+}

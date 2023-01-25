@@ -81,9 +81,9 @@ const columnDefs = ref([
         filter: true,
         floatingFilterComponent: SelectFilter,
         floatingFilterComponentParams: {
-            availableValues: ['Yes', 'No']
+            availableValues: ['Yes', 'Yes - Admin', 'No']
         },
-        width: 100,
+        width: 120,
     },
     {
         headerName: 'Total Fans',

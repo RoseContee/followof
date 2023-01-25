@@ -55,6 +55,8 @@ Route::group([
         Route::put('onlyfans/{id}/scan'             , 'V1Controller@saveOnlyfansScan');
         Route::get('onlyfans/{id}/subs/{sub_id}'    , 'V1Controller@checkSub');
         Route::put('onlyfans/{id}/follow/{sub_id}'  , 'V1Controller@saveOnlyfansFollow');
+        Route::put('onlyfans/{id}/skip'             , 'V1Controller@skipError');
+        Route::put('onlyfans/{id}/updateFollowStatus', 'V1Controller@updateFollowStatus');
     });
 });
 
@@ -71,8 +73,9 @@ Route::group([
     ], function () {
         Route::post('login'             , 'AuthController@login');
         Route::post('refresh-token'     , 'AuthController@refreshToken');
-        Route::post('password/forgot'   , 'AuthController@forgot');
-        Route::post('password/reset'    , 'AuthController@reset');
+        Route::post('password-forgot'   , 'AuthController@forgot');
+        Route::get('password-reset-token', 'AuthController@resetToken');
+        Route::post('password-reset'    , 'AuthController@reset');
         Route::post('register'          , 'AuthController@register');
     });
 
@@ -95,6 +98,7 @@ Route::group([
 
         Route::get('referral'   , 'ReferralController@index');
         Route::post('referral'  , 'ReferralController@create');
+        Route::delete('referral', 'ReferralController@destroy');
 
         Route::post('feedback'  , 'FeedbackController@submitFeedback');
 
@@ -118,8 +122,9 @@ Route::group([
     ], function () {
         Route::post('login'             , 'AuthController@login');
         Route::post('refresh-token'     , 'AuthController@refreshToken');
-        Route::post('password/forgot'   , 'AuthController@forgot');
-        Route::post('password/reset'    , 'AuthController@reset');
+        Route::post('password-forgot'   , 'AuthController@forgot');
+        Route::get('password-reset-token', 'AuthController@resetToken');
+        Route::post('password-reset'    , 'AuthController@reset');
     });
 
     Route::group([
@@ -139,11 +144,18 @@ Route::group([
             'feedbacks'     => 'FeedbacksController',
             'referrals'     => 'ReferralsController',
             'withdrawals'   => 'WithdrawalsController',
+            'announcements' => 'AnnouncementsController',
             'logs'          => 'LogsController',
         ]);
+
+        Route::put('users/{id}/setting', 'UsersController@updateSetting');
+
+        Route::put('announcements/{id}/update', 'AnnouncementsController@updateAnnouncement');
 
         Route::get('settings'   , 'SettingsController@index');
         Route::post('settings'  , 'SettingsController@saveSetting');
         Route::post('password'  , 'SettingsController@updatePassword');
+
+        Route::get('usage'      , 'SettingsController@usage');
     });
 });

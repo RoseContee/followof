@@ -16,6 +16,7 @@ class UsersController extends Controller
         ])->withTrashed()->orderBy('created_at', 'desc')->get();
         $data = [];
         foreach ($users as $user) {
+            $subscription = subscriptionDetails($user);
             $data[] = [
                 'id'                    => $user['id'],
                 'avatar'                => $user['profile']['onlyfans']['avatar'] ?? null,
@@ -25,7 +26,7 @@ class UsersController extends Controller
                 'created_at'            => $user['created_at'] ? (strtotime($user['created_at']) * 1000) : null,
                 'country'               => $user['profile']['country'],
                 'extension_installed'   => !empty($user['profile']['onlyfans']) ? 'Yes' : 'No',
-                'upgraded'              => !empty(subscriptionDetails($user)) ? 'Yes' : 'No',
+                'upgraded'              => $subscription ? ($subscription['price'] ? 'Yes' : 'Yes - Admin') : 'No',
                 'total_fans'            => $user['profile']['onlyfans']['all'] ?? '-',
                 'active_fans'           => $user['profile']['onlyfans']['active'] ?? '-',
                 'expired_fans'          => $user['profile']['onlyfans']['expired'] ?? '-',
@@ -41,7 +42,7 @@ class UsersController extends Controller
 
     public function show($id) {
         $user = User::with([
-            'profile', 'profile.onlyfans'
+            'profile', 'profile.onlyfans', 'membership'
         ])->withTrashed()->find($id);
         if (!$user) {
             return response()->json([
@@ -53,8 +54,12 @@ class UsersController extends Controller
             $payout_stats = json_decode($user['profile']['onlyfans']['payout_stats'] ?? null, true);
         } catch (\Exception $exception) {
         }
+        $subscription = subscriptionDetails($user);
         return response()->json([
             'user' => [
+                'status' => $user['active'],
+                'upgraded' => $subscription ? 1 : 0,
+                'subscription' => !empty($subscription['price']),
                 'email' => $user['email'],
                 'name' => $user['profile']['username'] ?? null,
                 'earning' => [
@@ -94,6 +99,43 @@ class UsersController extends Controller
         } else {
             $user['password'] = bcrypt($request['password']);
         }
+        $user->save();
+        return response()->json([
+            'status' => 'OK'
+        ]);
+    }
+
+    public function updateSetting(Request $request, $id) {
+        $user = User::with(['membership'])->withTrashed()->find($id);
+        if (!$user) {
+            return response()->json([
+                'status' => 'Not found'
+            ], 404);
+        }
+        $rule = [
+            'status' => 'boolean',
+            'upgraded' => 'boolean',
+        ];
+        $validator = Validator::make($request->all(), $rule);
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'Bad Request',
+                'errors' => $validator->errors()->messages()
+            ], 400);
+        }
+        $upgraded = !empty($request['upgraded']);
+        if (!$upgraded) {
+            $subscription = subscriptionDetails($user);
+            if (!empty($subscription['price'])) {
+                $validator->errors()->add('upgraded', 'Cannot downgrade membership for this user.');
+                return response()->json([
+                    'status' => 'Bad Request',
+                    'errors' => $validator->errors()->messages()
+                ], 403);
+            }
+        }
+        $user['upgraded'] = !empty($request['upgraded']);
+        $user['active'] = !empty($request['status']);
         $user->save();
         return response()->json([
             'status' => 'OK'

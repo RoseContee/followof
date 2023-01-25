@@ -19,7 +19,7 @@ onBeforeMount(() => {
             data = await store.dispatch('profile')
         }
         if (data.status === 'NetworkError') {
-            alert('There may be a problem with your network. Check your internet connection.')
+            alert('Can\'t connect to FollowOF - website down for maintenance, please check back later.')
             close()
         } else if (!data.email) router.push({name: 'login'})
     })

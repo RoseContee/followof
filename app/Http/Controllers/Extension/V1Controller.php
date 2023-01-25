@@ -49,7 +49,9 @@ class V1Controller extends Controller
             'follow_active_subs'  => !empty($profile['follow_active_subs']),
             'follow_expired_subs' => !empty($profile['follow_expired_subs']),
             'follow_priority'     => $profile['follow_priority'],
+            'follow_order'        => intval($profile['follow_order']),
             'daily_max_follow'    => $profile['daily_max_follow'],
+            'time_waster_helper'  => !empty($profile['time_waster_helper']),
             'onlyfans'            => onlyfansInfo($onlyfans),
             'active'              => !empty($user['active']),
             'fetch_limit'         => intval($setting['fetch_limit']),
@@ -226,7 +228,7 @@ class V1Controller extends Controller
                 'errors' => $validator->errors()->messages(),
             ], 400);
         }
-        $user = User::with(['profile', 'profile.onlyfans'])->find(auth()->id());
+        $user = User::with(['profile.onlyfans'])->find(auth()->id());
         $onlyfans = $user['profile']['onlyfans'] ?? null;
         if (!$onlyfans || $onlyfans['onlyfans_id'] != $id) {
             return response()->json([
@@ -255,8 +257,8 @@ class V1Controller extends Controller
                 ->first())
         ) {
             return response()->json([
-                'allowed' => false
-            ]);
+                'status' => 'Not found',
+            ], 404);
         }
         return response()->json([
             'allowed' => !empty($sub['allowed'])
@@ -275,7 +277,7 @@ class V1Controller extends Controller
                 'errors' => $validator->errors()->messages(),
             ], 400);
         }
-        $user = User::with(['profile', 'profile.onlyfans'])->find(auth()->id());
+        $user = User::with(['profile.onlyfans'])->find(auth()->id());
         $onlyfans = $user['profile']['onlyfans'] ?? null;
         if (!$onlyfans || $onlyfans['onlyfans_id'] != $id) {
             return response()->json([
@@ -305,6 +307,60 @@ class V1Controller extends Controller
             'active'         => $onlyfans['active'],
             'expired'        => $onlyfans['expired'],
             'following'      => $onlyfans['following'],
+        ]);
+    }
+
+    public function skipError($id, Request $request) {
+        $user = User::with(['profile.onlyfans'])->find(auth()->id());
+        $onlyfans = $user['profile']['onlyfans'] ?? null;
+        if (!$onlyfans || $onlyfans['onlyfans_id'] != $id) {
+            return response()->json([
+                'status' => 'Not found',
+            ], 404);
+        }
+        Sub::where('onlyfans_id', $id)
+            ->where('sub_id', $request['sub_id'])
+            ->update(['error' => true]);
+        return response()->json([
+            'status' => 'OK',
+        ]);
+    }
+
+    public function updateFollowStatus($id, Request $request) {
+        $user = User::with(['profile.onlyfans'])->find(auth()->id());
+        $onlyfans = $user['profile']['onlyfans'] ?? null;
+        if (!$onlyfans || $onlyfans['onlyfans_id'] != $id) {
+            return response()->json([
+                'status' => 'Not found',
+            ], 404);
+        }
+        $status = $request['status'];
+        if ($status === 'pending') {
+            $update = [
+                'status' => 'pending',
+                'allowed' => false,
+            ];
+        } else if ($status === 'skipped') {
+            $update = [
+                'status' => 'pending',
+                'allowed' => true,
+            ];
+        } else {
+            return response()->json([
+                'status' => 'Forbidden'
+            ], 403);
+        }
+        Sub::where('onlyfans_id', $id)->where('sub_id', $request['sub_id'])
+            ->update($update);
+        $status = '';
+        if ($sub = Sub::where('onlyfans_id', $id)->where('sub_id', $request['sub_id'])->first()) {
+            $status = ucfirst($sub['status']);
+            if (!$sub['allowed']) $status = 'Skipped - Force';
+            else if ($status == 'Skipped') $status = 'Skipped - Premium';
+        }
+        return response()->json([
+            'status' => 'OK',
+            'fan_status' => $status,
         ]);
     }
 }

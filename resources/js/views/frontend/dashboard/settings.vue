@@ -21,25 +21,27 @@
                         <span class="text-success fw-bold" v-if="subscription.active">Active</span>
                         <span class="text-danger fw-bold" v-else>Canceled</span>
                     </h5>
-                    <div v-if="subscription.active">
-                        <p class="text-muted small">
-                            Next Rebill, on {{ formattedDate(subscription.expires_on) }} - ${{ subscription.price }}
-                        </p>
+                    <div v-if="subscription.price">
+                        <div v-if="subscription.active">
+                            <p class="text-muted small">
+                                Next Rebill, on {{ formattedDate(subscription.expires_on) }} - ${{ subscription.price }}
+                            </p>
+                        </div>
+                        <div v-else>
+                            <p class="text-muted small mb-1">
+                                Unlimited ends, on {{ formattedDate(subscription.expires_on) }}
+                            </p>
+                            <p>Click below to make sure you don't lose your unlimited follows!</p>
+                        </div>
+                        <button class="btn btn-default" v-if="subscription.active"
+                                data-bs-toggle="modal" data-bs-target="#cancelBillModel">
+                            Cancel My Subscription
+                        </button>
+                        <button class="btn btn-primary" v-else
+                                @click="router.push({name: 'upgrade'})">
+                            Renew subscription
+                        </button>
                     </div>
-                    <div v-else>
-                        <p class="text-muted small mb-1">
-                            Unlimited ends, on {{ formattedDate(subscription.expires_on) }}
-                        </p>
-                        <p>Click below to make sure you don't lose your unlimited follows!</p>
-                    </div>
-                    <button class="btn btn-default" v-if="subscription.active"
-                            data-bs-toggle="modal" data-bs-target="#cancelBillModel">
-                        Cancel My Subscription
-                    </button>
-                    <button class="btn btn-primary" v-else
-                            @click="router.push({name: 'upgrade'})">
-                        Renew subscription
-                    </button>
                 </div>
             </div>
 

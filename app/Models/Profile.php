@@ -14,7 +14,8 @@ class Profile extends Model
     protected $fillable = [
         'user_id', 'country', 'referral_balance', 'name',
         'follow_tool', 'follow_active_subs', 'follow_expired_subs',
-        'follow_priority', 'daily_max_follow', 'scan_tool', 'scan_interval',
+        'follow_priority', 'follow_order', 'daily_max_follow', 'scan_tool', 'scan_interval',
+        'time_waster_helper',
         'onlyfans_id', 'username',
     ];
 

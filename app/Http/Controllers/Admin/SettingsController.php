@@ -9,6 +9,21 @@ use Illuminate\Support\Facades\Validator;
 
 class SettingsController extends Controller
 {
+    public function usage() {
+        $dir = PHP_OS === 'WINNT' ? 'C:' : '/';
+        $total_space = disk_total_space($dir);
+        $free_space = disk_free_space($dir);
+        $usage_space = $total_space - $free_space;
+        $usage = round($usage_space / 1024 / 1024/ 1024, 2);
+        $total = round($total_space / 1024 / 1024 / 1024, 2);
+        $percent = $total == 0 ? 0 : round($usage / $total * 100, 2);
+        return response()->json([
+            'usage' => $usage,
+            'total' => $total,
+            'percent' => $percent,
+        ]);
+    }
+
     public function index() {
         $settings = Setting::getSetting();
         return response()->json($settings);

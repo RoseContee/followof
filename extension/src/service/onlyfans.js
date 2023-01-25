@@ -83,6 +83,12 @@ class Onlyfans {
                             this.open('/', false), console.warn('app_token or x_bc is expired.')
                         } else if (message.indexOf('refresh the page') !== -1) {
                             this.signinfo(), console.warn('Signinfo is expired.')
+                        } else if (message.indexOf('Daily limit exceeded') !== -1) {
+                            return resolve('Daily limit exceeded')
+                        } else if (message.indexOf('User not found') !== -1) {
+                            return resolve('Not found')
+                        } else {
+                            return resolve({error: true})
                         }
                     }
                     if (retries < 10) {
@@ -124,6 +130,13 @@ class Onlyfans {
         return await this.fetch(url, {
             ...config,
             method: 'PUT',
+            body: JSON.stringify(body),
+        })
+    }
+    async delete(url, body, config) {
+        return await this.fetch(url, {
+            ...config,
+            method: 'DELETE',
             body: JSON.stringify(body),
         })
     }
@@ -192,6 +205,17 @@ class Onlyfans {
     async followFan(fan_id) {
         return await this.post(`/users/${fan_id}/subscribe`, {
             source: "fans"
+        })
+    }
+    async userProfile(fan_id) {
+        return await this.get(`/users/${fan_id}`)
+    }
+    async reasons() {
+        return await this.get(`/unsubscribe/reasons`)
+    }
+    async unfollowFan(fan_id, reason) {
+        return await this.delete(`/users/${fan_id}/subscribe`, {
+            reason: reason
         })
     }
 }

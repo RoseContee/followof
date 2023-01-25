@@ -98,7 +98,9 @@
                                v-model="follow_expired_subs" @change="saveChange"/>
                     </span>
                 </label>
-                <div class="ms-0 ms-md-3 mb-2">
+            </div>
+            <div class="d-md-flex mb-4 mb-md-2">
+                <div class="mb-2">
                     <label class="d-flex align-items-center">
                         Give Priority to:
                         <select class="custom-control py-1 ms-2" style="width: 100px;"
@@ -108,6 +110,19 @@
                         </select>
                     </label>
                     <span class="d-block text-danger small">{{ error_bag.follow_priority }}</span>
+                </div>
+                <div class="ms-0 ms-md-3 mb-2">
+                    <label class="d-flex align-items-center">
+                        and
+                        <select class="custom-control py-1 ms-2" style="width: 120px;"
+                                v-model="follow_order" @change="saveChange(), error_bag.follow_order =''">
+                            <option value="0">Oldest Fans</option>
+                            <option value="1">Newest Fans</option>
+                            <option value="2">Most Spent</option>
+                            <option value="3">Last Online</option>
+                        </select>
+                    </label>
+                    <span class="d-block text-danger small">{{ error_bag.follow_order }}</span>
                 </div>
             </div>
             <div class="mb-4">
@@ -150,6 +165,22 @@
                     Last follower scan: <span id="scanned-at">{{ formattedDateTime(scanned_at) }}</span>
                 </p>
             </div>
+            <div class="mb-4">
+                <label class="follow-tool-switch mb-2">
+                    Time waster helper:
+                    <span class="form-switch ms-2">
+                        <input type="checkbox" class="form-check-input"
+                               v-model="time_waster_helper" @change="saveChange"/>
+                    </span>
+                    <span class="fw-bold ms-2"
+                          :class="{'text-danger': !time_waster_helper}">
+                        {{ time_waster_helper && 'Active' || 'Inactive' }}
+                    </span>
+                </label>
+                <p class="text-muted small">
+                    At the top of the inbox it will show if the fan has an expired subscription, resub on and past spend to you.
+                </p>
+            </div>
         </div>
         <h6 data-bs-toggle="collapse" data-bs-target="#tool-settings"
             :class="{'collapsed': hideToolSettings}" @click="toggleToolSettings">
@@ -162,6 +193,9 @@
         </h6>
 
         <div class="position-relative mt-4" :class="{'full-screen': full_screen}">
+            <div id="loading-data" style="position:absolute;width:calc(100% + 4rem);height:100%;top:0;left:0;z-index:1;color:#000;text-align:center;padding-top:10rem;margin-left:-2rem;margin-right:-2rem;">
+                <font-awesome-icon icon="spinner" size="3x" spin-pulse />
+            </div>
             <a href="javascript:void(0)" class="btn-zoom text-primary" @click="full_screen = !full_screen">
                 <font-awesome-icon icon="minimize" size="2x" v-if="full_screen"/>
                 <font-awesome-icon icon="maximize" size="2x" v-else/>
@@ -181,6 +215,7 @@
             >
             </ag-grid-vue>
         </div>
+        <button id="updateSubButton" class="d-none" data-sub="" data-status="" @click="updateSub"></button>
     </div>
 </template>
 
@@ -277,7 +312,7 @@ const columnDefs = ref([
         filter: true,
         floatingFilterComponent: SelectFilter,
         floatingFilterComponentParams: {
-            availableValues: ['Followed', 'Pending', 'Skipped - Force', 'Skipped - Premium']
+            availableValues: ['Followed', 'Pending', 'Skipped - Force', 'Skipped - Premium', 'Skipped - Error']
         },
         width: 175,
         cellRenderer: StatusCell,
@@ -299,7 +334,7 @@ const columnDefs = ref([
         sortable: false,
         wrapText: true,
         autoHeight: true,
-        width: 155,
+        width: 200,
         cellRenderer: ActionCell,
     }
 ])
@@ -336,10 +371,12 @@ const follow_limit = computed(() => store.getters.setting('free_follow_limit'))
 const total_followed = ref(0)
 const today_followed = ref(0), hit_daily_limit = ref(false)
 const follow_tool = ref(true)
-const follow_active_subs = ref(true), follow_expired_subs = ref(true), follow_priority = ref('expired')
+const follow_active_subs = ref(true), follow_expired_subs = ref(true),
+    follow_priority = ref('expired'), follow_order = ref(0)
 const daily_max_follow = ref('')
 const scan_tool = ref(true), scan_interval = ref(172800000), scan_intervals = ref({172800000: '2 days'})
 const scanned_at = ref('-')
+const time_waster_helper = ref(false)
 
 const full_screen = ref(false)
 const subs = ref([])
@@ -358,18 +395,23 @@ onBeforeMount(() => {
         follow_active_subs.value = data.follow_active_subs
         follow_expired_subs.value = data.follow_expired_subs
         follow_priority.value   = data.follow_priority
+        follow_order.value      = data.follow_order
         daily_max_follow.value  = data.daily_max_follow
         scan_tool.value         = data.scan_tool
         scan_interval.value     = data.scan_interval
         scan_intervals.value    = data.scan_intervals
         scanned_at.value        = data.scanned_at
+        time_waster_helper.value = data.time_waster_helper
 
         installed.value         = data.installed
         total_followed.value    = data.total_followed
         today_followed.value    = data.followed_active + data.followed_expired
         hit_daily_limit.value   = daily_max_follow.value && daily_max_follow.value <= today_followed.value
     })
-    request.subs().then(({ data }) => subs.value = data)
+    request.subs().then(({ data }) => {
+        subs.value = data
+        document.getElementById('loading-data').style.display = 'none';
+    })
 })
 onMounted(() => {
     if (store.getters.subscription_success) {
@@ -381,6 +423,7 @@ onMounted(() => {
 function initErrors() {
     return {
         follow_priority: '',
+        follow_order: '',
         daily_max_follow: '',
         scan_interval: '',
     }
@@ -402,9 +445,11 @@ const saveChange = () => {
         follow_active_subs: follow_active_subs.value,
         follow_expired_subs: follow_expired_subs.value,
         follow_priority: follow_priority.value,
+        follow_order: follow_order.value,
         daily_max_follow: daily_max_follow.value,
         scan_tool: scan_tool.value,
         scan_interval: scan_interval.value,
+        time_waster_helper: time_waster_helper.value,
     }).catch(({ response }) => {
         if (response && response.data) {
             if (response.data.errors) {
@@ -420,10 +465,21 @@ const changeUser = subId => {
     request.udpateSub({
         sub_id: subId
     }).then(({ data }) => {
+        const elem = document.getElementById('updateSubButton')
+        elem.dataset.sub = subId
+        elem.dataset.status = data.status
+        elem.click()
+    })
+}
+
+const updateSub = e => {
+    const subId = e.target.dataset.sub,
+        status = e.target.dataset.status
+    if (subId && status) {
         subs.value = subs.value.map(sub => {
-            sub.sub_id === subId && (sub.status = data.status)
+            sub.sub_id == subId && (sub.status = status)
             return sub
         })
-    })
+    }
 }
 </script>

@@ -9,10 +9,12 @@
 
             </div>
             <div class="col-lg-4 text-center mt-5 mt-lg-0">
-                <video-player :src="asset('/images/video/intro.mov')" controls autoplay muted/>
+                <video :src="asset('/images/video/intro.mov')" class="intro-video" controls autoplay muted/>
             </div>
         </div>
     </div>
+
+    <time-waster v-if="route.name === 'index'" />
 
     <creators-area v-if="route.name === 'index'" />
 
@@ -22,9 +24,8 @@
 </template>
 
 <script setup>
-import { VideoPlayer } from '@videojs-player/vue'
-import 'video.js/dist/video-js.css'
 import HeaderMenu from './header'
+import TimeWaster from './timewaster'
 import CreatorsArea from './creators'
 import FaqsArea from './faqs'
 import FooterArea from './footer'

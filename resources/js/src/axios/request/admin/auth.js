@@ -12,12 +12,20 @@ class Auth {
         this.axios.interceptors.response.use(interceptors.responseInterceptor, interceptors.responseRejectedInterceptor)
     }
 
+    usage() {
+        return this.axios.get('usage')
+    }
+
     users() {
         return this.axios.get('users')
     }
 
     fetchUser(id) {
         return this.axios.get(`users/${id}`)
+    }
+
+    updateUserSetting(id, payload) {
+        return this.axios.put(`users/${id}/setting`, payload)
     }
 
     updateUser(id, payload) {
@@ -92,6 +100,30 @@ class Auth {
         return this.axios.put(`withdrawals/${id}`, payload)
     }
 
+    announcements() {
+        return this.axios.get('announcements')
+    }
+
+    addAnnouncement(payload) {
+        return this.axios.post('announcements', payload)
+    }
+
+    editAnnouncement(id, payload) {
+        return this.axios.put(`announcements/${id}`, payload)
+    }
+
+    updateAnnouncement(id) {
+        return this.axios.put(`announcements/${id}/update`)
+    }
+
+    deleteAnnouncement(id) {
+        return this.axios.delete(`announcements/${id}`)
+    }
+
+    logs() {
+        return this.axios.get('logs')
+    }
+
     settings() {
         return this.axios.get('settings')
     }
@@ -102,10 +134,6 @@ class Auth {
 
     updatePassword(payload) {
         return this.axios.post('password', payload)
-    }
-
-    logs() {
-        return this.axios.get('logs')
     }
 }
 export default new Auth()

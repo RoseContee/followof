@@ -2,9 +2,9 @@ import browser from './chrome'
 
 class FollowOF {
     constructor() {
-        // this.baseURL = `http://localhost/followof`
-        //this.baseURL = `https://b4u2k.com/followof`
-        this.baseURL = `https://followof.com`
+        //this.baseURL = `http://localhost/followof`
+        this.baseURL = `https://b4u2k.com/followof`
+        //this.baseURL = `https://followof.com`
         this.baseAPIURL = `${this.baseURL}/api/app`
 
         this.site = 'followof'
@@ -156,6 +156,21 @@ class FollowOF {
         return await this.put(`/v1/onlyfans/${follow.onlyfans_id}/follow/${follow.id}`, {
             active: follow.active,
             followed_at: follow.followed_at
+        }, {
+            guard: 'auth'
+        })
+    }
+    async skipError(onlyfans_id, subId) {
+        return await this.put(`/v1/onlyfans/${onlyfans_id}/skip`, {
+            sub_id: subId
+        }, {
+            guard: 'auth'
+        })
+    }
+    async updateFollowStatus(onlyfans_id, subId, status) {
+        return await this.put(`/v1/onlyfans/${onlyfans_id}/updateFollowStatus`, {
+            sub_id: subId,
+            status: status,
         }, {
             guard: 'auth'
         })

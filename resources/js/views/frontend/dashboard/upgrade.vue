@@ -23,11 +23,16 @@
                            v-model="membership" @change="error_bag.membership = ''"
                            :value="plan.id"/>
                     <div class="membership-card">
-                        <h5 class="mb-3">{{ plan.name }}</h5>
+                        <h5 class="mb-3">Unlimited Membership Monthly Access</h5>
                         <div class="row">
                             <div class="col-sm-8">
-                                <p class="mb-2">{{ plan.description }}</p>
-                                <p class="mb-0">Cancel anytime with one click</p>
+                                <ul class="what-can my-0">
+                                    <li class="fs-1">Follow unlimited users</li>
+                                    <li class="fs-1">Advice and Tips from 0.02% Creators</li>
+                                    <li class="fs-1">Premium Support</li>
+                                    <li class="fs-1">Cancel anytime with one click</li>
+                                    <li class="custom-list fs-1">🎁 Bonus - Timewaster inbox helper included!</li>
+                                </ul>
                             </div>
                             <div class="col-sm-4 text-end">
                                 <span class="text-danger text-decoration-line-through" v-if="offer && plan.price != 0">
@@ -177,10 +182,15 @@ function discountPrice(price) {
 const checkCard = e => card_ready.value = e.complete
 
 const upgrade = async () => {
-    loading.value = true
+    // loading.value = true
 
     const cardElement = stripeElem.value.stripeElement
-    const { token } = await stripeElems.value.instance.createToken(cardElement)
+    const data = await stripeElems.value.instance.confirmPayment({
+        elements: cardElement,
+    }).then(result => {
+        console.log(result)
+    })
+    /*const { token } = await stripeElems.value.instance.createToken(cardElement)
     request.upgrade({
         membership: membership.value,
         name: name.value,
@@ -209,6 +219,6 @@ const upgrade = async () => {
                 router.push({name: 'dashboard'})
             }
         }
-    }).finally(() => loading.value = false)
+    }).finally(() => loading.value = false)*/
 }
 </script>

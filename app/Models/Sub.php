@@ -14,7 +14,7 @@ class Sub extends Model
         'sub_id', 'name', 'username', 'displayName', 'avatar', 'active',
         'rebill', 'subscribe_at', 'expired_at', 'duration',
         'totalSumm', 'subscribesSumm', 'postsSumm', 'messagesSumm', 'streamsSumm', 'tipsSumm',
-        'last_seen', 'status', 'allowed',
+        'last_seen', 'status', 'allowed', 'error',
     ];
 
     public function scopeActive($query) {

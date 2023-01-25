@@ -28,11 +28,15 @@ class Guest {
     }
 
     forgot(payload) {
-        return this.axios.post('password/forgot', payload)
+        return this.axios.post('password-forgot', payload)
+    }
+
+    resetToken(token) {
+        return this.axios.get('password-reset-token?token=' + token)
     }
 
     reset(payload) {
-        return this.axios.post('password/reset', payload)
+        return this.axios.post('password-reset', payload)
     }
 }
 export default new Guest()

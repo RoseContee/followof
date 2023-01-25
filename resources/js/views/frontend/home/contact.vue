@@ -32,7 +32,10 @@
             </div>
             <div class="d-grid mb-3">
                 <button class="btn btn-primary btn-rounded"
-                        :disabled="!validated" @click="submit">Send</button>
+                        :disabled="!validated" @click="submit">
+                    <font-awesome-icon icon="spinner" spin v-if="loading" />
+                    <span v-else>Send</span>
+                </button>
             </div>
         </div>
     </div>

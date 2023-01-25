@@ -7,7 +7,8 @@
         <li><b>10-20%</b> of people usually subscribe back to you</li>
         <li><b>Sell PPV / custom content</b> via mass-messages to everyone you followed</li>
         <li>100% Safe - Works from your own browser, you don't need to give us your OF password</li>
-        <li>🚀 Bonus guide on how to <b>maximize</b> your OF income</li>
+        <li class="custom-list">🚀 Bonus - Tips on how to <b>maximize</b> your OF income</li>
+        <li class="custom-list">⏰ Bonus - Timewaster inbox helper</li>
     </ul>
     <button class="btn free-trial-button" v-if="!loggedIn"
             @click="router.push({name: 'register'})">

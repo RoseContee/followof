@@ -28,7 +28,7 @@ class SettingSeeder extends Seeder
             'value' => 'feedback@followof.com',
         ], [
             'key' => 'chrome_store',
-            'value' => 'https://chrome.google.com/webstore/category/extensions',
+            'value' => 'https://chrome.google.com/webstore/detail/followof-onlyfans-fan-fol/fphmoancknichloikkanedjfmenedgdp',
         ], [
             'key' => 'signinfo_link',
             'value' => 'https://ofautofollower.com/pilot/onlyfans/signinfo.json',

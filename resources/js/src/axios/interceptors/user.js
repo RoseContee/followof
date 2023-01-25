@@ -61,6 +61,11 @@ export default {
             requests = []
             router.push({name: 'logout'})
         }
+        if ((response || {}).status === 403 && config.url === 'refresh-token') {
+            isRefreshingAccessToken = false
+            requests = []
+            router.push({name: 'logout'})
+        }
         return Promise.reject(error)
     }
 }

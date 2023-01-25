@@ -1,14 +1,14 @@
 {
-    "/js/app.js": "/js/app.js?id=5446f5ec131e601cb9dd110d9bff1bdc",
-    "/css/app.css": "/css/app.css?id=ce4f33e6f9f060be95bffbde0384c698",
-    "/favicon.png": "/favicon.png?id=ec4fae1e5815b7674d290548ac5b97b0",
-    "/images/video/intro.mov": "/images/video/intro.mov?id=a450b1c3d1aac17c5adc094c00f30683",
-    "/images/cards/amex.svg": "/images/cards/amex.svg?id=17b9bb52393099c6ab8f9cb03b19382a",
-    "/images/cards/dinersclub.svg": "/images/cards/dinersclub.svg?id=c633cbaf32b729c82db464a0ccf6c563",
-    "/images/cards/discover.svg": "/images/cards/discover.svg?id=94cd9f261a21639df151f925b5fc5e73",
-    "/images/cards/jcb.svg": "/images/cards/jcb.svg?id=64f1fafcfd37010c8b80eec819e3283c",
-    "/images/cards/master-card.svg": "/images/cards/master-card.svg?id=5bccc86f22a5c88836b24ff4bd363304",
-    "/images/cards/unionpay.svg": "/images/cards/unionpay.svg?id=2ad6a8aacdf808cd0829f299306d790d",
-    "/images/cards/unknown.svg": "/images/cards/unknown.svg?id=6df93732a9a7f72c4b44e2407e8dc1b9",
-    "/images/cards/visa.svg": "/images/cards/visa.svg?id=3cf6dabe17902add72b3a35ca199fcfe"
+    "/js/app.js": "/js/app.js",
+    "/css/app.css": "/css/app.css",
+    "/favicon.png": "/favicon.png",
+    "/images/video/intro.mov": "/images/video/intro.mov",
+    "/images/cards/amex.svg": "/images/cards/amex.svg",
+    "/images/cards/dinersclub.svg": "/images/cards/dinersclub.svg",
+    "/images/cards/discover.svg": "/images/cards/discover.svg",
+    "/images/cards/jcb.svg": "/images/cards/jcb.svg",
+    "/images/cards/master-card.svg": "/images/cards/master-card.svg",
+    "/images/cards/unionpay.svg": "/images/cards/unionpay.svg",
+    "/images/cards/unknown.svg": "/images/cards/unknown.svg",
+    "/images/cards/visa.svg": "/images/cards/visa.svg"
 }

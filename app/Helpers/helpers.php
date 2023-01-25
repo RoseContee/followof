@@ -50,7 +50,14 @@ if (!function_exists('getOffer')) {
 
 if (!function_exists('subscriptionDetails')) {
     function subscriptionDetails($user) {
-        if (!($membership = $user['membership'])) return null;
+        if ($user['upgraded']) {
+            return [
+                'price' => 0,
+                'expires_on' => null,
+                'active' => 1,
+            ];
+        }
+        if (!$user['membership']) return null;
         if (($user['membership_expired_at'] && time() * 1000 > $user['membership_expired_at'])
             || !$user['subscription_id']
         ) {
@@ -78,8 +85,6 @@ if (!function_exists('subscriptionDetails')) {
             }
         }
         return [
-            'name'          => $membership['name'],
-            'description'   => $membership['description'],
             'price'         => floatval($user['subscription_price']),
             'expires_on'    => $user['membership_expired_at'],
             'active'        => !empty($user['subscription_active']),
@@ -139,5 +144,16 @@ if (!function_exists('onlyfansInfo')) {
 if (!function_exists('millisecondcmp')) {
     function millisecondcmp($time1, $time2) {
         return strcmp(date('Y-m-d', (int)($time1 / 1e3)), date('Y-m-d', (int)($time2 / 1e3)));
+    }
+}
+
+if (!function_exists('recaptcha_verify')) {
+    function recaptcha_verify($grecaptcha) {
+        $secret_key = env('RECAPTCHA_SECRET_KEY');
+        $response = \Illuminate\Support\Facades\Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
+            'secret' => $secret_key,
+            'response' => $grecaptcha,
+        ]);
+        return !empty($response['success']);
     }
 }

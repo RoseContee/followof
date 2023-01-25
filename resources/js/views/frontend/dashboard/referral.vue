@@ -18,42 +18,87 @@
     </div>
 
     <div class="row my-4">
-        <div class="col-md-7 col-lg-6 col-xl-5">
-            <div class="input-group">
+        <div class="col-md-8 col-lg-8 col-xl-6">
+            <div class="input-group mb-3" v-for="(referral, index) in referrals" :key="index">
                 <div class="form-control custom-control d-flex align-items-center text-truncate">
-                    {{ referral_link }}
+                    {{ referral.link }}
                 </div>
-                <button id="copy-to-clipboard" class="btn btn-secondary" v-show="referral_link"
-                        v-clipboard:copy="referral_link" v-clipboard:success="onCopy"
-                        data-bs-toggle="tooltip" title="Copy to clipboard">
+                <button class="btn btn-secondary" v-clipboard:copy="referral.link" v-clipboard:success="onCopy">
                     Copy
                 </button>
-                <button class="btn btn-primary" v-if="!referral_link"
-                        :disabled="loading" @click="createReferral">
-                    Create
-                </button>
+                <div :class="{'invisible': referral.default}">
+                    <button class="btn" @click="selected_code = referral.code"
+                            data-bs-toggle="modal" data-bs-target="#deleteModal">
+                        <font-awesome-icon icon="trash" />
+                    </button>
+                </div>
             </div>
+            <div v-if="!referrals.length || addNew">
+                <div class="input-group">
+                    <input class="form-control custom-control" v-model="code" @input="checkCode"/>
+                    <button class="btn btn-primary"
+                            :disabled="!!(loading || !code || error_bag.code)" @click="createReferral">
+                        Create
+                    </button>
+                    <button class="btn btn-danger" @click="addNew = false, code = ''" v-if="referrals.length">
+                        Cancel
+                    </button>
+                </div>
+                <div class="small text-danger">{{ error_bag.code }}</div>
+            </div>
+            <a href="javascript:void(0)" class="text-primary text-decoration-none" v-else
+               @click="addNew = true">
+                Add New Tracking Link
+            </a>
         </div>
     </div>
 
-    <h3 class="mb-3">Tracking</h3>
-    <div class="d-md-flex">
-        <p class="d-flex align-items-center">
-            Clicks: <b class="ms-2">{{ clicks }}</b>
-        </p>
-        <p class="d-flex align-items-center ms-0 ms-md-4">
-            Sign ups: <b class="ms-2">{{ signups }}</b>
-        </p>
-        <p class="d-flex align-items-center ms-0 ms-md-4">
-            Upgrades: <b class="ms-2">{{ upgrades }}</b>
-        </p>
-        <p class="d-flex align-items-center ms-0 ms-md-4">
+    <div class="d-sm-flex mb-3">
+        <h3 class="mb-2 mb-sm-0">Tracking</h3>
+        <p class="d-flex align-items-center ms-0 ms-sm-3 mb-0">
             Balance: <b class="ms-2">{{ currencyFormat(balance) }}</b>
-        </p>
-        <p class="d-flex align-items-center ms-0 ms-md-4" v-if="!pendingWithdrawal && balance > 30">
-            <a href="javascript:void(0)" class="text-primary text-decoration-none"
+            <a href="javascript:void(0)" v-if="!pendingWithdrawal && balance > 30"
+               class="text-primary text-decoration-none ms-2"
                data-bs-toggle="modal" data-bs-target="#withdrawModal">Withdraw Balance</a>
         </p>
+    </div>
+    <div class="d-md-flex" v-for="(referral, index) in referrals" :key="index">
+        <p class="d-flex align-items-center bg-dark bg-opacity-003 p-2 mb-1">
+            <b>{{ referral.code }}</b>
+        </p>
+        <p class="d-flex align-items-center ms-0 ms-md-4 mb-1">
+            Clicks: <b class="ms-2">{{ referral.clicks }}</b>
+        </p>
+        <p class="d-flex align-items-center ms-0 ms-md-4 mb-1">
+            Sign ups: <b class="ms-2">{{ referral.signups }}</b>
+        </p>
+        <p class="d-flex align-items-center ms-0 ms-md-4 mb-1">
+            Upgrades: <b class="ms-2">{{ referral.upgrades }}</b>
+        </p>
+    </div>
+
+    <div id="deleteModal" class="modal fade">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">Delete Referral Link</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure to remove referral link?</p>
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-danger"
+                                :disabled="loading" @click="deleteReferral">
+                            Yes
+                        </button>
+                        <button type="button" class="btn btn-light" @click="selected_code = ''"
+                                data-bs-dismiss="modal">
+                            No
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div id="withdrawModal" class="modal fade">
@@ -161,22 +206,25 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useStore } from 'vuex'
-import { Tooltip, Modal } from 'bootstrap'
+import { useRouter } from 'vue-router'
+import { Modal } from 'bootstrap'
 import { currencyFormat } from '@/lib/helpers'
 import request from '@/axios/request/user/auth'
+import {trimEnd} from "lodash";
 
 const store = useStore()
+const router = useRouter()
 
 const loading = ref(false)
 const pendingWithdrawal = ref(null), error_message = ref('')
 const referral_discount = computed(() => store.getters.setting('referral_discount'))
 const referral_credit = computed(() => store.getters.setting('referral_credit'))
-const referral_link = ref('')
-const clicks = ref(0), signups = ref(0), upgrades = ref(0)
+const referrals = ref([])
+const addNew = ref(false), code = ref(''), selected_code = ref('')
+let deleteModal
 const balance = ref(0)
 const bank = ref(null)
 const edit_bank = ref(true)
-let bankModal
 const amount = ref('')
 const country = ref(''), currency = ref(''), holder_name = ref(''), bank_name = ref('')
 const routing_number = ref(''), account_number = ref(''), iban = ref('')
@@ -196,21 +244,14 @@ onMounted(() => {
         request.referral(), request.settings()
     ]).then(values => {
         let { data } = values[0]
-        referral_link.value = data.referral_link
-        clicks.value = data.clicks
-        signups.value = data.signups
-        upgrades.value = data.upgrades
+        referrals.value = data.referrals
         balance.value = data.balance
         pendingWithdrawal.value = data.withdrawal
 
         bank.value = values[1].data.bank
         initBankForm()
     })
-    const tooltipElement = document.getElementById('copy-to-clipboard')
-    tooltip = new Tooltip(tooltipElement, {
-        container: 'body',
-        trigger : 'hover'
-    })
+    deleteModal = new Modal(document.getElementById('deleteModal'))
     const elem = document.getElementById('withdrawModal')
     withdrawModal = new Modal(elem)
     elem.addEventListener('hidden.bs.modal', event => initBankForm())
@@ -218,6 +259,7 @@ onMounted(() => {
 
 function initErrors() {
     return {
+        code: '',
         amount: '',
         country: '', currency: '', holder_name: '', bank_name: '',
         routing_number: '', account_number: '', iban: ''
@@ -235,16 +277,53 @@ function initBankForm() {
     iban.value = (bank.value || {}).iban
 }
 
-const onCopy = () => {
-    document.querySelector('.tooltip-inner').innerHTML = 'Copied!'
-    tooltip.update()
+const onCopy = e => {
+    e.trigger.innerHTML = 'Copied'
+    setTimeout(() => {
+        e.trigger.innerHTML = 'Copy'
+    }, 5000)
+}
+
+const checkCode = () => {
+    if (!code.value) return error_bag.value.code = ''
+    if (router.getRoutes().find(el => el.path === `/${trimEnd(code.value, '/')}`)
+        || code.value.indexOf('admin/') === 0
+        || code.value.indexOf('api/') === 0
+    ) {
+        error_bag.value.code = 'This code is not allowed.'
+    } else {
+        error_bag.value.code = ''
+    }
 }
 
 const createReferral = () => {
     loading.value = true
-    request.createReferral().then(({ data }) => {
-        referral_link.value = data.referral_link
+    request.createReferral({
+        code: code.value
+    }).then(({ data }) => {
+        code.value = ''
+        referrals.value.push(data)
+    }).catch(({ response }) => {
+        if (response && response.data) {
+            if (response.data.errors) {
+                const bag = initErrors(), errors = response.data.errors
+                for (const field in errors) bag[field] = errors[field][0]
+                error_bag.value = bag
+            }
+        }
     }).finally(() => loading.value = false)
+}
+
+const deleteReferral = () => {
+    if (!selected_code.value) return deleteModal.hide()
+    loading.value = true
+    request.deleteReferral({
+        code: selected_code.value
+    }).finally(() => {
+        deleteModal.hide()
+        referrals.value = referrals.value.filter(el => el.code != selected_code.value)
+        loading.value = false
+    })
 }
 
 const checkAmount = () => {

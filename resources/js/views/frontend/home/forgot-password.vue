@@ -13,7 +13,10 @@
                 </div>
                 <div class="d-grid mb-3">
                     <button class="btn btn-primary btn-rounded"
-                            :disabled="!validated" @click="sendRequest">Next</button>
+                            :disabled="!validated" @click="sendRequest">
+                        <font-awesome-icon icon="spinner" spin v-if="loading" />
+                        <span v-else>Next</span>
+                    </button>
                 </div>
                 <p class="text-center">
                     <router-link class="text-decoration-none text-dark"

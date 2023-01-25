@@ -112,7 +112,7 @@ const columnDefs = ref([
         filter: true,
         floatingFilterComponent: SelectFilter,
         floatingFilterComponentParams: {
-            availableValues: ['Followed', 'Pending', 'Skipped - Force', 'Skipped - Premium']
+            availableValues: ['Followed', 'Pending', 'Skipped - Force', 'Skipped - Premium', 'Skipped - Error']
         },
         width: 175,
         cellRenderer: StatusCell,

@@ -179,17 +179,19 @@
 }
 
 .full-screen {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+
     .btn-zoom {
         position: fixed;
         top: 0;
         right: 0;
     }
     .ag-theme-alpine {
-        position: fixed !important;
-        top: 0 !important;
-        left: 0 !important;
-        width: 100% !important;
-        height: 100% !important;
         margin: 0 !important;
     }
 }

@@ -61,11 +61,13 @@ class HomeController extends Controller
             'follow_active_subs'  => !empty($profile['follow_active_subs']),
             'follow_expired_subs' => !empty($profile['follow_expired_subs']),
             'follow_priority'   => $profile['follow_priority'] ?? 'expired',
+            'follow_order'      => $profile['follow_order'],
             'daily_max_follow'  => $profile['daily_max_follow'] ?? '',
             'scan_tool'         => !empty($profile['scan_tool']),
             'scan_interval'     => $scan_interval,
             'scan_intervals'    => $scan_intervals,
             'scanned_at'        => $onlyfans['scanned_at'] ?? null,
+            'time_waster_helper'=> !empty($profile['time_waster_helper']),
 
             'installed'         => !empty($onlyfans),
             'total_followed'    => intval($onlyfans['total_followed'] ?? 0),
@@ -86,9 +88,11 @@ class HomeController extends Controller
         foreach ($subs as $sub) {
             if ($sub['onlyfans_id'] != ($user['profile']['onlyfans']['onlyfans_id'] ?? null)) continue;
             $status = ucfirst($sub['status']);
-            if (!$sub['allowed']) $status = 'Skipped - Force';
+            if ($sub['error']) $status = 'Skipped - Error';
+            else if (!$sub['allowed']) $status = 'Skipped - Force';
             else if ($status == 'Skipped') $status = 'Skipped - Premium';
             $data[] = [
+                'onlyfans_id'   => $sub['onlyfans_id'],
                 'sub_id'        => $sub['sub_id'],
                 'avatar'        => $sub['avatar'],
                 'name'          => $sub['name'],
@@ -99,12 +103,12 @@ class HomeController extends Controller
                 'subscribe_at'  => $sub['subscribe_at'],
                 'expired_at'    => $sub['expired_at'],
                 'duration'      => $sub['duration'],
-                'totalSumm'     => $sub['totalSumm'],
-                'subscribesSumm'=> $sub['subscribesSumm'],
-                'postsSumm'     => $sub['postsSumm'],
-                'messagesSumm'  => $sub['messagesSumm'],
-                'streamsSumm'   => $sub['streamsSumm'],
-                'tipsSumm'      => $sub['tipsSumm'],
+                'totalSumm'     => floatval($sub['totalSumm']),
+                'subscribesSumm'=> floatval($sub['subscribesSumm']),
+                'postsSumm'     => floatval($sub['postsSumm']),
+                'messagesSumm'  => floatval($sub['messagesSumm']),
+                'streamsSumm'   => floatval($sub['streamsSumm']),
+                'tipsSumm'      => floatval($sub['tipsSumm']),
                 'status'        => $status,
                 'last_seen'     => $sub['last_seen'],
             ];
@@ -135,6 +139,7 @@ class HomeController extends Controller
     public function saveProfile(Request $request) {
         $rule = [
             'follow_priority'   => ['in:expired,active'],
+            'follow_order'      => ['in:0,1,2,3'],
             'daily_max_follow'  => ['nullable', 'integer', 'gt:0'],
             'scan_interval'     => ['integer'],
         ];
@@ -155,9 +160,11 @@ class HomeController extends Controller
             'follow_active_subs'    => !empty($request['follow_active_subs']),
             'follow_expired_subs'   => !empty($request['follow_expired_subs']),
             'follow_priority'       => $request['follow_priority'],
+            'follow_order'          => $request['follow_order'],
             'daily_max_follow'      => $request['daily_max_follow'] ?: null,
             'scan_tool'             => !empty($request['scan_tool']),
             'scan_interval'         => $scan_interval,
+            'time_waster_helper'    => !empty($request['time_waster_helper']),
         ]);
         return response()->json([
             'status' => 'OK'

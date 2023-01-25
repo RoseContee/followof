@@ -13,7 +13,8 @@ class SubsController extends Controller
         $data = [];
         foreach ($subs as $sub) {
             $status = ucfirst($sub['status']);
-            if (!$sub['allowed']) $status = 'Skipped - Force';
+            if ($sub['error']) $status = 'Skipped - Error';
+            else if (!$sub['allowed']) $status = 'Skipped - Force';
             else if ($status == 'Skipped') $status = 'Skipped - Premium';
             $data[] = [
                 'owner'         => $sub['onlyfans']['username'] ?? null,
@@ -25,12 +26,12 @@ class SubsController extends Controller
                 'subscribe_at'  => $sub['subscribe_at'],
                 'expired_at'    => $sub['expired_at'],
                 'duration'      => $sub['duration'],
-                'totalSumm'     => $sub['totalSumm'],
-                'subscribesSumm'=> $sub['subscribesSumm'],
-                'postsSumm'     => $sub['postsSumm'],
-                'messagesSumm'  => $sub['messagesSumm'],
-                'streamsSumm'   => $sub['streamsSumm'],
-                'tipsSumm'      => $sub['tipsSumm'],
+                'totalSumm'     => floatval($sub['totalSumm']),
+                'subscribesSumm'=> floatval($sub['subscribesSumm']),
+                'postsSumm'     => floatval($sub['postsSumm']),
+                'messagesSumm'  => floatval($sub['messagesSumm']),
+                'streamsSumm'   => floatval($sub['streamsSumm']),
+                'tipsSumm'      => floatval($sub['tipsSumm']),
                 'status'        => $status,
                 'last_seen'     => $sub['last_seen'],
             ];

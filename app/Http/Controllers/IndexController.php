@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Announcement;
 use App\Models\Faq;
 use App\Models\Feedback;
 use App\Models\Membership;
@@ -16,12 +17,13 @@ class IndexController extends Controller
     public function country(Request $request) {
         try {
             $client = new Client();
-            $response = $client->get('http://ip-api.com/json/'.$request->ip());
+            $response = $client->get('http://www.geoplugin.net/json.gp?ip='.$request->ip());
             $result = json_decode($response->getBody(), true);
         } catch(\Exception $exception) {}
         return response()->json([
-            'country' => $result['countryCode'] ?? null,
-            'timezone' => $result['timezone'] ?? null,
+            'country' => $result['geoplugin_countryCode'] ?? null,
+            'timezone' => $result['geoplugin_timezone'] ?? null,
+            'currency' => $result['geoplugin_currencyCode'] ?? null,
         ]);
     }
 
@@ -31,6 +33,7 @@ class IndexController extends Controller
             'chrome_store', 'referral_discount', 'referral_credit', 'free_follow_limit',
         ]);
         $offer = getOffer(Referral::with(['user', 'user.profile'])->default()->first());
+        $announcement = Announcement::default()->first(['id', 'title', 'description', 'allow_close']);
         return response()->json([
             'chrome_store'      => $setting['chrome_store'],
             'referral_discount' => intval($setting['referral_discount']),
@@ -38,6 +41,7 @@ class IndexController extends Controller
             'free_follow_limit' => intval($setting['free_follow_limit']),
             'faqs'              => $faqs,
             'offer'             => $offer,
+            'announcement'      => $announcement,
         ]);
     }
 

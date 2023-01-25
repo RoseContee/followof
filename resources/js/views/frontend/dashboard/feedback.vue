@@ -28,7 +28,8 @@
             </button>
             <button class="btn btn-primary"
                     :disabled="!validated" @click="submit">
-                Send
+                <font-awesome-icon icon="spinner" spin v-if="loading" />
+                <span v-else>Send</span>
             </button>
         </div>
         <p class="fst-italic mt-2 mb-0">{{ selected_file }}</p>

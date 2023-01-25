@@ -16,6 +16,7 @@ library.add(fas, far, fab)
 import 'bootstrap'
 
 import VueClipboard from 'vue3-clipboard'
+import VueRecaptcha from 'vue3-recaptcha-v2'
 
 createApp(App)
     .use(router)
@@ -23,6 +24,9 @@ createApp(App)
     .use(VueClipboard, {
         autoSetContainer: true,
         appendToBody: true,
+    })
+    .use(VueRecaptcha, {
+        siteKey: '6LdlPNgjAAAAAHPRI3Phnc71kuPrYf0lKvneQbew'
     })
     .component('ag-grid-vue', AgGridVue)
     .component('font-awesome-icon', FontAwesomeIcon)
