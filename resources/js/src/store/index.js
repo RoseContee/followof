@@ -18,7 +18,7 @@ export default createStore({
     }),
     getters: {
         geo: state => state.geo,
-        faqs: state => type => state.settings.faqs.filter(el => el.type === type),
+        faqs: state => type => (state.settings.faqs || []).filter(el => el.type === type),
         settings: state => cloneObject(state.settings),
         setting: state => key => (state.settings || {})[key],
         offer: state => cloneObject(state.offer),

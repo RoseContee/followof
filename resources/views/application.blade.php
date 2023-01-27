@@ -8,8 +8,8 @@
     <title>FollowOF</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ asset('public/favicon.png') }}">
-    <link rel="stylesheet" href="{{ asset('public'.mix('css/app.css')) }}?t={{ time() }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.png') }}">
+    <link rel="stylesheet" href="{{ asset(mix('css/app.css')) }}?t={{ time() }}">
 </head>
 <body>
 
@@ -19,6 +19,6 @@
 
 <div id="app"></div>
 
-<script src="{{ asset('public'.mix('js/app.js')) }}?t={{ time() }}"></script>
+<script src="{{ asset(mix('js/app.js')) }}?t={{ time() }}"></script>
 </body>
 </html>

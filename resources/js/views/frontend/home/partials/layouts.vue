@@ -8,7 +8,7 @@
                 <router-view />
 
             </div>
-            <div class="col-lg-4 text-center mt-5 mt-lg-0">
+            <div class="offset-sm-2 col-sm-8 offset-md-3 col-md-6 offset-lg-0 col-lg-4 mt-5 mt-lg-0">
                 <video :src="asset('/images/video/intro.mov')" class="intro-video" controls autoplay muted/>
             </div>
         </div>

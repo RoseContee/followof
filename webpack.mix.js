@@ -39,7 +39,7 @@ if (mix.inProduction()) {
     mix.version()
     mix.webpackConfig({
         output: {
-            publicPath: '/followof/public/',
+            //publicPath: '/followof/public/',
             //publicPath: '/public/',
             chunkFilename: 'js/chunks/[name].[chunkhash].js',
         }
@@ -47,7 +47,7 @@ if (mix.inProduction()) {
 } else {
     mix.webpackConfig({
         output: {
-            publicPath: '/followof/public/',
+            //publicPath: '/followof/public/',
             //publicPath: '/public/',
             chunkFilename: 'js/chunks/[name].js',
         }
