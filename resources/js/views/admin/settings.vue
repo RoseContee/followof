@@ -86,7 +86,8 @@
             </div>
             <div class="d-grid">
                 <button class="btn btn-primary" :disabled="!validatedSetting" @click="saveSetting">
-                    Save
+                    <font-awesome-icon icon="spinner" spin v-if="loadingSetting" />
+                    <span v-else>Save</span>
                 </button>
             </div>
         </div>
@@ -126,7 +127,8 @@
             </div>
             <div class="d-grid">
                 <button class="btn btn-primary" :disabled="!validatedPassword" @click="updatePassword">
-                    Update
+                    <font-awesome-icon icon="spinner" spin v-if="loadingPassword" />
+                    <span v-else>Update</span>
                 </button>
             </div>
         </div>
@@ -154,8 +156,7 @@ const validatedSetting = computed(() => {
     return !loadingSetting.value
         && contact_email.value && feedback_email.value && chrome_store.value
         && free_follow_limit.value > 0 && fetch_limit.value > 0 && scan_intervals.value.length > 0
-        && follow_min_interval.value > 0 && follow_max_interval.value > 0
-        && follow_min_interval.value <= follow_max_interval.value
+        && 0 < follow_min_interval.value && follow_min_interval.value <= follow_max_interval.value
 })
 const loadingPassword = ref(false), updatedPassword = ref(false)
 const validatedPassword = computed(() => {
@@ -283,6 +284,7 @@ const updatePassword = () => {
         password_confirmation: password_confirmation.value,
     }).then(() => {
         updatedPassword.value = true
+        old_password.value = password.value = password_confirmation.value = ''
     }).catch(({ response }) => {
         if (response && response.data) {
             if (response.data.errors) {
