@@ -164,6 +164,7 @@ const validatedSetting = computed(() => {
     console.log(free_follow_limit.value)
     console.log(fetch_limit.value)
     console.log(scan_intervals.value)
+    console.log(scan_intervals.value.length)
     console.log(follow_min_interval.value)
     console.log(follow_max_interval.value)
     console.log(validate)
