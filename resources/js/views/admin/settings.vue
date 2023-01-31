@@ -153,10 +153,21 @@ const follow_min_interval = ref(30000), follow_max_interval = ref(90000)
 const old_password = ref(''), password = ref(''), password_confirmation = ref('')
 const error_bag = ref(initErrors())
 const validatedSetting = computed(() => {
-    return !loadingSetting.value
+    const validate = !loadingSetting.value
         && contact_email.value && feedback_email.value && chrome_store.value
         && free_follow_limit.value > 0 && fetch_limit.value > 0 && scan_intervals.value.length > 0
         && 0 < follow_min_interval.value && follow_min_interval.value <= follow_max_interval.value
+    console.log(loadingSetting.value)
+    console.log(contact_email.value)
+    console.log(feedback_email.value)
+    console.log(chrome_store.value)
+    console.log(free_follow_limit.value)
+    console.log(fetch_limit.value)
+    console.log(scan_intervals.value)
+    console.log(follow_min_interval.value)
+    console.log(follow_max_interval.value)
+    console.log(validate)
+    return validate
 })
 const loadingPassword = ref(false), updatedPassword = ref(false)
 const validatedPassword = computed(() => {
