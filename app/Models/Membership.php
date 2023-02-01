@@ -12,7 +12,8 @@ class Membership extends Model
 
     protected $fillable = [
         'product_id',
-        'name', 'description', 'price', 'period', 'unit', 'follow_limit',
+        //'name', 'description',
+        'price', 'period', 'unit', 'follow_limit',
         'order', 'default',
     ];
 
