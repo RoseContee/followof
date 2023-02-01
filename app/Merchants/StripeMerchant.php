@@ -15,8 +15,8 @@ class StripeMerchant
     public function createProduct($membership) {
         try {
             $product = $this->stripe->products->create([
-                'name' => $membership['name'],
-                'description' => $membership['description'],
+                'name' => 'Unlimited Membership Monthly Access',
+                'description' => 'Unlimited Membership Monthly Access',
                 'default_price_data' => [
                     'currency' => 'USD',
                     'unit_amount_decimal' => $membership['price'] * 100,
@@ -40,8 +40,8 @@ class StripeMerchant
             $product = $this->stripe->products->update(
                 $product_id,
                 [
-                    'name' => $membership['name'],
-                    'description' => $membership['description'],
+                    'name' => 'Unlimited Membership Monthly Access',
+                    'description' => 'Unlimited Membership Monthly Access',
                 ]
             );
         } catch (\Exception $exception) {
