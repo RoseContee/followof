@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
-    "name": "FollowOF",
-    "description": "FollowOF",
-    "version": "1.0.0",
+    "name": "FollowOF - OnlyFans Fan Follower Tool",
+    "description": "An automation tool to speed up repetitive actions, save time and increase sub retention on Onlyfans.",
+    "version": "0.0.0.2",
     "background": {
         "service_worker": "/background.js"
     },
