@@ -412,6 +412,7 @@ class FinanceController extends Controller
     }
 
     public function webhook(Request $request) {
+        logger($request);
         $webhookSecret = config('stripe.webhook_secret');
         if ($webhookSecret) {
             try {
