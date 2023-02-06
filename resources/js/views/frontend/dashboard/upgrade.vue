@@ -1,7 +1,7 @@
 <template>
     <h3 class="mb-4">Upgrade</h3>
 
-    <div class="row pt-2">
+    <div class="row">
         <div class="col-12" v-if="banned">
             <div class="alert alert-danger message">
                 <h5>Sorry for inconvenience.</h5>

@@ -1,7 +1,7 @@
 <template>
     <h3 class="mb-4">Complete your payment</h3>
 
-    <div class="row pt-2">
+    <div class="row">
         <div class="col-sm-11 col-md-9 col-lg-7 col-xl-5 mx-auto" v-if="!succeeded">
             <div class="alert alert-danger alert-dismissible message" v-if="error_message">
                 {{ error_message }}
