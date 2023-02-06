@@ -31,7 +31,7 @@
                             <li class="fs-1">Cancel anytime with one click</li>
                             <li class="custom-list fs-1">🎁 Bonus - Timewaster inbox helper included!</li>
                         </ul>
-                        <div class="text-center mt-3">
+                        <div class="fw-bold text-center mt-3">
                             <span class="text-danger text-decoration-line-through" v-if="offer && plan.price != 0">
                                 {{ plan.price ? currencyFormat(plan.price, 0) : 'Free' }}
                             </span>
