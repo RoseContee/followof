@@ -262,7 +262,7 @@ CREATE TABLE `memberships` (
   `product_id` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'stripe id of this product.',
   `price` varchar(8) COLLATE utf8mb4_unicode_ci NOT NULL,
   `period` tinyint(4) NOT NULL,
-  `unit` enum('month','year') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'month',
+  `unit` enum('month','year','day') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'month',
   `follow_limit` int(11) DEFAULT NULL,
   `order` int(11) NOT NULL DEFAULT 0,
   `default` tinyint(1) NOT NULL DEFAULT 0,
@@ -525,11 +525,10 @@ DROP TABLE IF EXISTS `saved_cards`;
 CREATE TABLE `saved_cards` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` bigint(20) NOT NULL,
-  `customer_id` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `paymentMethod_id` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
   `brand` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `brand_icon` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'unknown.svg',
   `last4` varchar(4) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `default` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
@@ -560,7 +559,7 @@ CREATE TABLE `settings` (
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `settings_key_unique` (`key`)
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=24 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -569,7 +568,7 @@ CREATE TABLE `settings` (
 
 LOCK TABLES `settings` WRITE;
 /*!40000 ALTER TABLE `settings` DISABLE KEYS */;
-INSERT INTO `settings` VALUES (1,'site_name','FollowOF','2023-01-27 23:52:30','2023-01-27 23:52:30'),(2,'favicon','favicon.ico','2023-01-27 23:52:30','2023-01-27 23:52:30'),(3,'contact_email','contact@followof.com','2023-01-27 23:52:30','2023-01-31 23:45:59'),(4,'feedback_email','feedback@followof.com','2023-01-27 23:52:30','2023-01-31 23:45:59'),(5,'chrome_store','https://chrome.google.com/webstore/detail/followof-onlyfans-fan-fol/fphmoancknichloikkanedjfmenedgdp','2023-01-27 23:52:30','2023-01-31 23:45:59'),(6,'signinfo_link','https://ofautofollower.com/pilot/onlyfans/signinfo.json','2023-01-27 23:52:30','2023-01-27 23:52:30'),(7,'referral_discount','50','2023-01-27 23:52:30','2023-02-01 00:52:59'),(8,'referral_credit','50','2023-01-27 23:52:30','2023-02-01 00:52:59'),(9,'free_period',NULL,'2023-01-27 23:52:30','2023-01-27 23:52:30'),(10,'free_follow_limit','25','2023-01-27 23:52:30','2023-01-31 23:45:59'),(11,'fetch_limit','10','2023-01-27 23:52:30','2023-01-31 23:45:59'),(12,'scan_intervals','1 hours,6 hours,12 hours,1 days,2 days,3 days,1 weeks,2 weeks,3 weeks,1 months,2 months,3 months','2023-01-27 23:52:30','2023-01-31 23:45:59'),(13,'follow_min_interval','500','2023-01-27 23:52:30','2023-01-31 23:45:59'),(14,'follow_max_interval','3000','2023-01-27 23:52:30','2023-01-31 23:45:59');
+INSERT INTO `settings` VALUES (1,'site_name','FollowOF','2023-01-27 23:52:30','2023-01-27 23:52:30'),(2,'favicon','favicon.ico','2023-01-27 23:52:30','2023-01-27 23:52:30'),(3,'contact_email','contact@followof.com','2023-01-27 23:52:30','2023-01-31 23:45:59'),(4,'feedback_email','feedback@followof.com','2023-01-27 23:52:30','2023-01-31 23:45:59'),(5,'chrome_store','https://chrome.google.com/webstore/detail/followof-onlyfans-fan-fol/fphmoancknichloikkanedjfmenedgdp','2023-01-27 23:52:30','2023-01-31 23:45:59'),(6,'signinfo_link','https://ofautofollower.com/pilot/onlyfans/signinfo.json','2023-01-27 23:52:30','2023-01-27 23:52:30'),(7,'referral_discount','50','2023-01-27 23:52:30','2023-02-03 00:08:35'),(8,'referral_credit','50','2023-01-27 23:52:30','2023-02-03 00:08:35'),(9,'free_period',NULL,'2023-01-27 23:52:30','2023-01-27 23:52:30'),(10,'free_follow_limit','25','2023-01-27 23:52:30','2023-01-31 23:45:59'),(11,'fetch_limit','10','2023-01-27 23:52:30','2023-01-31 23:45:59'),(12,'scan_intervals','1 hours,6 hours,12 hours,1 days,2 days,3 days,1 weeks,2 weeks,3 weeks,1 months,2 months,3 months','2023-01-27 23:52:30','2023-01-31 23:45:59'),(13,'follow_min_interval','500','2023-01-27 23:52:30','2023-01-31 23:45:59'),(14,'follow_max_interval','3000','2023-01-27 23:52:30','2023-01-31 23:45:59');
 /*!40000 ALTER TABLE `settings` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -631,16 +630,16 @@ CREATE TABLE `transactions` (
   `customer_id` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `subscription_id` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `invoice_id` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `price_id` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `product_id` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `amount` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `membership_id` bigint(20) NOT NULL,
+  `invoice_url` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `invoice_number` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `membership_id` int(11) DEFAULT NULL,
   `offer_id` bigint(20) DEFAULT NULL,
+  `amount` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `period` int(11) DEFAULT NULL,
   `unit` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `started_at` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `end_at` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `type` enum('start','renew','recurring','cancel') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `type` enum('start','recurring','cancel') COLLATE utf8mb4_unicode_ci NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
@@ -675,6 +674,7 @@ CREATE TABLE `users` (
   `subscription_id` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `subscription_price` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `subscription_active` tinyint(1) DEFAULT NULL,
+  `last_payment_intent` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `referral_id` bigint(20) DEFAULT NULL,
   `signup_refer` bigint(20) DEFAULT NULL,
   `upgraded` tinyint(1) NOT NULL DEFAULT 0,
@@ -740,4 +740,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2023-02-02 20:16:23
+-- Dump completed on 2023-02-06 11:40:09

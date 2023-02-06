@@ -12,168 +12,6 @@ class StripeMerchant
         $this->stripe = new Stripe\StripeClient(config('stripe.secret_key'));
     }
 
-    public function createProduct($membership) {
-        try {
-            $product = $this->stripe->products->create([
-                'name' => 'Unlimited Membership Monthly Access',
-                'description' => 'Unlimited Membership Monthly Access',
-                'default_price_data' => [
-                    'currency' => 'USD',
-                    'unit_amount_decimal' => $membership['price'] * 100,
-                    'recurring' => [
-                        'interval_count' => $membership['period'],
-                        'interval' => $membership['unit'],
-                    ]
-                ]
-            ]);
-        } catch (\Exception $exception) {
-            $product = [
-                'status' => 'Stripe Error',
-                'message' => $exception->getMessage(),
-            ];
-        }
-        return $product;
-    }
-
-    public function updateProduct($product_id, $membership) {
-        try {
-            $product = $this->stripe->products->update(
-                $product_id,
-                [
-                    'name' => 'Unlimited Membership Monthly Access',
-                    'description' => 'Unlimited Membership Monthly Access',
-                ]
-            );
-        } catch (\Exception $exception) {
-            $product = [
-                'status' => 'Stripe Error',
-                'message' => $exception->getMessage(),
-            ];
-        }
-        return $product;
-    }
-
-    public function updateProductPrice($product_id, $price) {
-        try {
-            $price = $this->stripe->prices->create([
-                'unit_amount_decimal' => $price['price'] * 100,
-                'currency' => 'USD',
-                'recurring' => [
-                    'interval_count' => $price['period'],
-                    'interval' => $price['unit'],
-                ],
-                'product' => $product_id,
-            ]);
-            $product = $this->stripe->products->update(
-                $product_id,
-                [
-                    'default_price' => $price['id'],
-                ]
-            );
-        } catch (\Exception $exception) {
-            $product = [
-                'status' => 'Stripe Error',
-                'message' => $exception->getMessage(),
-            ];
-        }
-        return $product;
-    }
-
-    public function retrieveProduct($product_id) {
-        try {
-            $product = $this->stripe->products->retrieve($product_id);
-        } catch (\Exception $exception) {
-            $product = [
-                'status' => 'Stripe Error',
-                'message' => $exception->getMessage(),
-            ];
-        }
-        return $product;
-    }
-
-    public function createPrice($offer) {
-        try {
-            $price = $this->stripe->prices->create([
-                'unit_amount_decimal' => $offer['price'] * 100,
-                'currency' => 'USD',
-                'recurring' => [
-                    'interval_count' => $offer['period'],
-                    'interval' => $offer['unit'],
-                ],
-                'product' => $offer['product_id'],
-            ]);
-        } catch (\Exception $exception) {
-            $price = [
-                'status' => 'Stripe Error',
-                'message' => $exception->getMessage(),
-            ];
-        }
-        return $price;
-    }
-
-    public function retrievePrice($price_id) {
-        try {
-            $price = $this->stripe->prices->retrieve($price_id);
-        } catch (\Exception $exception) {
-            $price = [
-                'status' => 'Stripe Error',
-                'message' => $exception->getMessage(),
-            ];
-        }
-        return $price;
-    }
-
-    public function retrieveToken($token_id) {
-        try {
-            $token = $this->stripe->tokens->retrieve($token_id);
-        } catch (\Exception $exception) {
-            $token = [
-                'status' => 'Stripe Error',
-                'message' => $exception->getMessage(),
-            ];
-        }
-        return $token;
-    }
-
-    public function retrievePaymentMethod($paymentMethod_id) {
-        try {
-            $paymentMethod = $this->stripe->paymentMethods->retrieve($paymentMethod_id);
-        } catch (\Exception $exception) {
-            $paymentMethod = [
-                'status' => 'Stripe Error',
-                'message' => $exception->getMessage(),
-            ];
-        }
-        return $paymentMethod;
-    }
-
-    public function attachPaymentMethodToCustomer($paymentMethod_id, $customer_id) {
-        try {
-            $paymentMethod = $this->stripe->paymentMethods->attach(
-                $paymentMethod_id,
-                ['customer' => $customer_id]
-            );
-        } catch (\Exception $exception) {
-            $paymentMethod = [
-                'status' => 'Stripe Error',
-                'message' => $exception->getMessage(),
-            ];
-        }
-        return $paymentMethod;
-    }
-
-    public function retrievePaymentIntent($payment_intent_id) {
-        try {
-            $payment_intent = $this->stripe->paymentIntents->retrieve($payment_intent_id);
-        } catch (\Exception $exception) {
-            $payment_intent = [
-                'status' => 'Stripe Error',
-                'message' => $exception->getMessage(),
-            ];
-        }
-        return $payment_intent;
-    }
-
     public function createCustomer($user) {
         try {
             $customer = $this->stripe->customers->create($user);
@@ -210,53 +48,165 @@ class StripeMerchant
         return $customer;
     }
 
-    public function setCustomerDefaultPaymentMethod($customer_id, $paymentMethod_id) {
+    public function createProduct($membership) {
         try {
-            $customer = $this->stripe->customers->update(
-                $customer_id,
-                [
-                    'invoice_settings' => [
-                        'default_payment_method' => $paymentMethod_id,
-                    ],
+            $product = $this->stripe->products->create([
+                'name' => 'Unlimited Membership Monthly Access',
+                'description' => "Follow unlimited users\n
+                                  Advice and Tips from 0.02% Creators\n
+                                  Premium Support\n
+                                  Cancel anytime with one click\n
+                                  🎁 Bonus - Timewaster inbox helper included!",
+                'default_price_data' => [
+                    'currency' => 'USD',
+                    'unit_amount_decimal' => $membership['price'] * 100,
+                    'recurring' => [
+                        'interval_count' => $membership['period'],
+                        'interval' => $membership['unit'],
+                    ]
                 ]
-            );
+            ]);
         } catch (\Exception $exception) {
-            $customer = [
+            $product = [
                 'status' => 'Stripe Error',
                 'message' => $exception->getMessage(),
             ];
         }
-        return $customer;
+        return $product;
     }
 
-    public function updateSubscriptionItemPrice($subscriptionItem_id, $price_id, $metadata = []) {
+    public function updateProductPrice($product_id, $price) {
         try {
-            $subscription = $this->stripe->subscriptionItems->update(
-                $subscriptionItem_id,
+            $price = $this->createPrice($product_id, $price);
+            $product = $this->stripe->products->update(
+                $product_id,
                 [
-                    'price' => $price_id,
-                    'metadata' => $metadata
+                    'default_price' => $price['id'],
                 ]
             );
         } catch (\Exception $exception) {
-            $subscription = [
+            $product = [
                 'status' => 'Stripe Error',
                 'message' => $exception->getMessage(),
             ];
         }
-        return $subscription;
+        return $product;
     }
 
-    public function createSubscription($customer_id, $price_id, $metadata = []) {
+    public function retrieveProduct($product_id) {
+        try {
+            $product = $this->stripe->products->retrieve($product_id);
+        } catch (\Exception $exception) {
+            $product = [
+                'status' => 'Stripe Error',
+                'message' => $exception->getMessage(),
+            ];
+        }
+        return $product;
+    }
+
+    public function createPrice($product_id, $offer) {
+        try {
+            $price = $this->stripe->prices->create([
+                'unit_amount_decimal' => $offer['price'] * 100,
+                'currency' => 'USD',
+                'recurring' => [
+                    'interval_count' => $offer['period'],
+                    'interval' => $offer['unit'],
+                ],
+                'product' => $product_id,
+            ]);
+        } catch (\Exception $exception) {
+            $price = [
+                'status' => 'Stripe Error',
+                'message' => $exception->getMessage(),
+            ];
+        }
+        return $price;
+    }
+
+    public function retrievePrice($price_id) {
+        try {
+            $price = $this->stripe->prices->retrieve($price_id);
+        } catch (\Exception $exception) {
+            $price = [
+                'status' => 'Stripe Error',
+                'message' => $exception->getMessage(),
+            ];
+        }
+        return $price;
+    }
+
+    public function retrievePaymentIntent($payment_intent_id) {
+        try {
+            $payment_intent = $this->stripe->paymentIntents->retrieve($payment_intent_id, [
+                'expand' => ['invoice']
+            ]);
+        } catch (\Exception $exception) {
+            $payment_intent = [
+                'status' => 'Stripe Error',
+                'message' => $exception->getMessage(),
+            ];
+        }
+        return $payment_intent;
+    }
+
+    public function cancelPaymentIntent($payment_intent_id) {
+        try {
+            $payment_intent = $this->stripe->paymentIntents->cancel($payment_intent_id, [
+                'cancellation_reason' => 'requested_by_customer',
+            ]);
+        } catch (\Exception $exception) {
+            $payment_intent = [
+                'status' => 'Stripe Error',
+                'message' => $exception->getMessage(),
+            ];
+        }
+        return $payment_intent;
+    }
+
+    public function retrievePaymentMethod($paymentMethod_id) {
+        try {
+            $paymentMethod = $this->stripe->paymentMethods->retrieve($paymentMethod_id);
+        } catch (\Exception $exception) {
+            $paymentMethod = [
+                'status' => 'Stripe Error',
+                'message' => $exception->getMessage(),
+            ];
+        }
+        return $paymentMethod;
+    }
+
+    public function attachPaymentMethodToCustomer($paymentMethod_id, $customer) {
+        try {
+            $paymentMethod = $this->stripe->paymentMethods->attach($paymentMethod_id, [
+                'customer' => $customer,
+            ]);
+        } catch (\Exception $exception) {
+            $paymentMethod = [
+                'status' => 'Stripe Error',
+                'message' => $exception->getMessage(),
+            ];
+        }
+        return $paymentMethod;
+    }
+
+    public function createSubscription($customer_id, $params) {
         try {
             $subscription = $this->stripe->subscriptions->create([
                 'customer' => $customer_id,
                 'items' => [
-                    ['price' => $price_id],
+                    ['price' => $params['price']],
                 ],
-                'metadata' => $metadata,
-                'payment_behavior' => 'error_if_incomplete',
-                'proration_behavior' => 'none'
+                'metadata' => $params['metadata'],
+                'payment_behavior' => 'default_incomplete',
+                'payment_settings' => [
+                    'save_default_payment_method' => 'on_subscription',
+                ],
+                'proration_behavior' => 'none',
+                'expand' => [
+                    'latest_invoice.payment_intent'
+                ],
             ]);
         } catch (\Exception $exception) {
             $subscription = [
@@ -279,33 +229,12 @@ class StripeMerchant
         return $subscription;
     }
 
-    public function resumeSubscription($subscription_id) {
-        try {
-            $subscription = $this->stripe->subscriptions->update(
-                $subscription_id,
-                [
-                    'cancel_at_period_end' => false,
-                    'payment_behavior' => 'error_if_incomplete',
-                    'proration_behavior' => 'none',
-                ]
-            );
-        } catch (\Exception $exception) {
-            $subscription = [
-                'status' => 'Stripe Error',
-                'message' => $exception->getMessage(),
-            ];
-        }
-        return $subscription;
-    }
-
     public function stopSubscription($subscription_id) {
         try {
             $subscription = $this->stripe->subscriptions->update(
                 $subscription_id,
                 [
                     'cancel_at_period_end' => true,
-                    'payment_behavior' => 'error_if_incomplete',
-                    'proration_behavior' => 'none',
                 ]
             );
         } catch (\Exception $exception) {
@@ -317,9 +246,14 @@ class StripeMerchant
         return $subscription;
     }
 
-    public function cancelSubscription($subscription_id) {
+    public function resumeSubscription($subscription_id, $item, $paymentMethod) {
         try {
-            $subscription = $this->stripe->subscriptions->cancel($subscription_id);
+            $params = [
+                'cancel_at_period_end' => false,
+            ];
+            if ($item) $params['items'] = [$item];
+            if ($paymentMethod) $params['default_payment_method'] = $paymentMethod;
+            $subscription = $this->stripe->subscriptions->update($subscription_id, $params);
         } catch (\Exception $exception) {
             $subscription = [
                 'status' => 'Stripe Error',
@@ -352,13 +286,13 @@ class StripeMerchant
                 'url' => $url,
                 'enabled_events' => [
                     'customer.subscription.deleted',
-                    'customer.subscription.updated',
-                    'invoice.created',
+                    //'customer.subscription.updated',
+                    //'invoice.created',
                     'invoice.paid',
                     'invoice.payment_action_required',
                     'invoice.payment_failed',
-                    'invoice.updated',
-                    'invoice.finalized',
+                    //'invoice.updated',
+                    //'invoice.finalized',
                 ],
             ]);
         } catch (\Exception $exception) {

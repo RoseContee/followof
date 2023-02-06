@@ -35,7 +35,10 @@
     </div>
     <div class="d-grid mb-3">
         <button class="btn btn-primary btn-rounded"
-                :disabled="!validated" @click="login">Login</button>
+                :disabled="!validated" @click="login">
+            <font-awesome-icon icon="spinner" spin v-if="loading" />
+            <span v-else>Login</span>
+        </button>
     </div>
     <p class="text-center mb-4">
         <router-link class="text-decoration-none text-dark"

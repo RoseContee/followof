@@ -74,31 +74,33 @@ class ReferralsController extends Controller
         $stripe = new StripeMerchant();
 
         //Membership base price update start
-        $change_price = true;
+        $need_update_price = true;
         if ($product_id = ($membership['product_id'] ?? null)) {
             $product = $stripe->retrieveProduct($product_id);
             if ($product_id = ($product['id'] ?? null)) {
                 $price = $stripe->retrievePrice($product['default_price']);
-                $change_price = ($price['unit_amount_decimal'] ?? null) != $base_price * 100
+                $need_update_price = ($price['unit_amount_decimal'] ?? null) != $base_price * 100
                     || ($price['recurring']['interval_count'] ?? null) != 1
-                    || ($price['recurring']['interval'] ?? null) != 'month';
+                    //|| ($price['recurring']['interval'] ?? null) != 'month';
+                    || ($price['recurring']['interval'] ?? null) != 'day';
             }
         }
         $plan = [
             'price' => $base_price,
             'period' => $membership['period'] ?? 1,
-            'unit' => $membership['unit'] ?? 'month',
+            //'unit' => $membership['unit'] ?? 'month',
+            'unit' => $membership['unit'] ?? 'day',
             'default' => true,
         ];
         if (!$product_id) {
             $product = $stripe->createProduct($plan);
-        } else if (!empty($change_price)) {
+        } else if ($need_update_price) {
             $product = $stripe->updateProductPrice($product_id, $plan);
         }
         if (empty($product['id'])) {
             return response()->json([
                 'status' => $product['status'] ?? 'Stripe Error',
-                'message' => $product['message'] ?? 'Something went wrong.'
+                'message' => $product['message'] ?? 'Error creating/updating the product in Stripe.'
             ], 422);
         }
         $product_id = $plan['product_id'] = $product['id'];
@@ -120,11 +122,10 @@ class ReferralsController extends Controller
                     $offer->forceDelete();
                     continue;
                 }
-                $price = $stripe->createPrice([
+                $price = $stripe->createPrice($product_id, [
                     'price' => $offer_discount_price,
                     'period' => $membership['period'],
                     'unit' => $membership['unit'],
-                    'product_id' => $product_id
                 ]);
                 if (!($price_id = ($price['id'] ?? null))) {
                     $offer->forceDelete();
@@ -143,26 +144,26 @@ class ReferralsController extends Controller
         //Update offers price end
 
         //Referral discount price update start
-        $change_price = true;
+        $need_update_price = true;
         $referral_price = Price::referral()->where('membership_id', $membership['id'])->first();
         if ($price_id = ($referral_price['price_id'] ?? null)) {
             $price = $stripe->retrievePrice($price_id);
             $price_id = $price['id'] ?? null;
-            $change_price = ($price['unit_amount_decimal'] ?? null) != $discounted_price * 100
+            $need_update_price = ($price['unit_amount_decimal'] ?? null) != $discounted_price * 100
                 || ($price['recurring']['interval_count'] ?? null) != 1
-                || ($price['recurring']['interval'] ?? null) != 'month';
+                //|| ($price['recurring']['interval'] ?? null) != 'month';
+                || ($price['recurring']['interval'] ?? null) != 'day';
         }
-        if (!$price_id || !empty($change_price)) {
-            $price = $stripe->createPrice([
+        if (!$price_id || $need_update_price) {
+            $price = $stripe->createPrice($product_id, [
                 'price' => $discounted_price,
                 'period' => $membership['period'],
                 'unit' => $membership['unit'],
-                'product_id' => $product_id
             ]);
             if (!($price_id = ($price['id'] ?? null))) {
                 return response()->json([
                     'status' => $price['status'] ?? 'Stripe Error',
-                    'message' => $price['message'] ?? 'Something went wrong.'
+                    'message' => $price['message'] ?? 'Error creating the price in Stripe.'
                 ], 422);
             }
         }
@@ -183,10 +184,10 @@ class ReferralsController extends Controller
 
         // Check Webhook
         $webhook = $this->checkWebhook();
-        if (!$webhook['url']) {
+        if (empty($webhook['url'])) {
             return response()->json([
                 'status' => $webhook['status'] ?? 'Stripe Error',
-                'message' => $webhook['message'] ?? 'Something went wrong.'
+                'message' => $webhook['message'] ?? 'Error creating the webhook in Stripe.'
             ], 422);
         }
         // End Check Webhook
@@ -250,19 +251,18 @@ class ReferralsController extends Controller
         if (!$product_id) {
             return response()->json([
                 'status' => 'Not Acceptable',
-                'message' => 'Please save base price first.',
+                'message' => 'Please set base price again.',
             ], 406);
         }
-        $price = $stripe->createPrice([
+        $price = $stripe->createPrice($product_id, [
             'price' => $offer_discount_price,
             'period' => $membership['period'],
             'unit' => $membership['unit'],
-            'product_id' => $product_id
         ]);
         if (!($price_id = ($price['id'] ?? null))) {
             return response()->json([
                 'status' => $price['status'] ?? 'Stripe Error',
-                'message' => $price['message'] ?? 'Something went wrong.'
+                'message' => $price['message'] ?? 'Error creating the price in Stripe.'
             ], 422);
         }
         $offer = Referral::create([

@@ -41,14 +41,23 @@
                                 <span class="fs-5 ms-1">
                                     {{ (price = discountPrice(plan.price)) ? currencyFormat(price, 0) : 'Free' }}
                                 </span>
-                                / {{ plan.period > 1 ? plan.period : '' }} {{ plan.unit === 'month' ? 'mo' : 'yr' }}
+                                / {{ plan.period > 1 ? plan.period : '' }} {{ plan.unit === 'month' ? 'mo' : (plan.unit === 'year' ? 'yr' : 'day') }}
                             </div>
                         </div>
                     </div>
                 </label>
                 <div class="text-danger small">{{ error_bag.membership }}</div>
             </div>
-            <div class="mb-3">
+            <div class="mb-3" v-if="default_card && card">
+                <div class="border border-primary d-flex align-items-center rounded p-2">
+                    <img :src="card.brand_icon" :alt="card.brand" style="height: 26px;" />
+                    <span class="ms-2">XXXX XXXX XXXX {{ card.last4 }}</span>
+                </div>
+                <div class="text-center mt-2">
+                    <a href="javascript:void(0);" @click="default_card = false">Use another card</a>
+                </div>
+            </div>
+            <div class="mb-3" v-if="!default_card">
                 <label for="name" class="form-label">
                     <span class="fw-bold">Your name</span>
                     <span class="small ms-1">(for billing purposes, your name stays anonymous)</span>
@@ -64,10 +73,11 @@
                                  ref="stripeElems"
                                  :stripe-key="stripeKey"
                 >
-                    <stripe-element ref="stripeElem"
-                        :elements="elements"
-                        :options="cardOptions"
-                        @change="checkCard"
+                    <stripe-element v-if="!default_card"
+                                    ref="stripeElem"
+                                    :elements="elements"
+                                    :options="cardOptions"
+                                    @change="checkCard"
                     />
                 </stripe-elements>
             </div>
@@ -84,10 +94,10 @@
         <div class="col-12" v-else>
             <div class="alert alert-success message" v-if="succeeded">
                 <h5>Thank you for subscribing.</h5>
-                You have started <b>{{ (selected_plan || {}).name }}</b>.<br>
+                You have started <b>Unlimited Membership Monthly Access</b>.<br>
                 You can cancel any time.
                 <div v-if="renew_at">
-                    Your new billing will start on the {{ renew_at }}
+                    Your new billing will start on {{ renew_at }}
                 </div>
             </div>
             <div class="alert alert-success message" v-else-if="already_subscribed">
@@ -103,7 +113,7 @@
 import { StripeElements, StripeElement } from 'vue-stripe-js'
 import { loadStripe } from '@stripe/stripe-js'
 import { cloneObject } from '@/lib/helpers'
-import { stripeKey } from '../../../config'
+const stripeKey = ref(null)
 const stripeLoaded = ref(false)
 const stripeElems = ref(null)
 const stripeElem = ref(null)
@@ -134,16 +144,27 @@ const error_message = ref(''), succeeded = ref(false)
 const offer = computed(() => store.getters.applied_offer)
 const plans = ref([])
 const membership = ref(null)
-const selected_plan = computed(() => plans.value.find(el => el.id == membership.value))
+const default_card = ref(true)
+const card = ref(null)
 const name = ref('')
 const card_ready = ref(false)
 const renew_at = ref('')
 const error_bag = ref(initErrors())
-const validated = computed(() => !loading.value && membership.value && name.value && card_ready.value)
+const validated = computed(() => {
+    return !loading.value
+        && membership.value
+        && ((default_card.value && card.value) || (name.value && card_ready.value))
+})
+
 watchEffect(() => {
     const user = store.getters.user
     name.value = (user || {}).name
     already_subscribed.value = store.getters.subscribed
+})
+watchEffect(() => {
+    if (stripeKey.value) {
+        loadStripe(stripeKey.value).then(() => stripeLoaded.value = true)
+    }
 })
 
 onBeforeMount(() => {
@@ -155,9 +176,10 @@ onBeforeMount(() => {
             const plan = data.plans.find(el => !!el.default) || data.plans[0] || {}
             membership.value = plan.id
         }
+        default_card.value = !!(card.value = data.card)
+        stripeKey.value = data.stripeKey
     })
 })
-onMounted(() => loadStripe(stripeKey).then(() => stripeLoaded.value = true))
 
 function initErrors() {
     return {
@@ -181,44 +203,80 @@ function discountPrice(price) {
 
 const checkCard = e => card_ready.value = e.complete
 
-const upgrade = async () => {
-    // loading.value = true
+let client_secret = null
 
-    const cardElement = stripeElem.value.stripeElement
-    const data = await stripeElems.value.instance.confirmPayment({
-        elements: cardElement,
-    }).then(result => {
-        console.log(result)
-    })
-    /*const { token } = await stripeElems.value.instance.createToken(cardElement)
-    request.upgrade({
-        membership: membership.value,
-        name: name.value,
-        token: token.id,
-        offer: (store.getters.applied_offer || {}).referral_id,
-    }).then(({ data }) => {
-        succeeded.value = true
-        if (store.getters.subscription) {
-            renew_at.value = formattedDate(data.renew_at)
+const upgrade = async () => {
+    loading.value = true
+    const stripe = stripeElems.value.instance
+    let paymentMethod
+    if (default_card.value && card.value) {
+        paymentMethod = card.value.id
+    } else {
+        const cardElement = stripeElem.value.stripeElement
+        const result = await stripe.createPaymentMethod({
+            type: 'card',
+            card: cardElement,
+            billing_details: {name: name.value},
+        })
+        if (!(paymentMethod = result && result.paymentMethod && result.paymentMethod.id)) {
+            error_message.value = result.error && result.error.message || 'Please check your card info.'
+            return loading.value = false
         }
-        store.dispatch('clearOffer')
-        store.dispatch('fetchUser')
-        store.dispatch('setSubscriptionSuccess')
+    }
+    if (!client_secret) {
+        const subscription = await request.subscription({
+            plan: membership.value,
+            name: name.value,
+            o: (store.getters.applied_offer || {}).referral_id,
+            paymentMethod: paymentMethod,
+        })
+        if (subscription) {
+            const { data, response } = subscription
+            if (data) {
+                if (data.client_secret) {
+                    client_secret = data.client_secret
+                } else {
+                    renew_at.value = formattedDate(data.renew_at)
+                    upgradedSuccess()
+                }
+            } else if (response) {
+                if (response.data && response.data.errors) {
+                    const bag = initErrors(), errors = response.data.errors
+                    for (const field in errors) bag[field] = errors[field][0]
+                    error_bag.value = bag
+                } else if (response.data.message) {
+                    error_message.value = response.data.message
+                }
+                if (response.status === 403) {
+                    router.push({name: 'dashboard'})
+                }
+            }
+        }
+    }
+    if (client_secret) {
+        const result = await stripe.confirmCardPayment(client_secret, {
+            payment_method: paymentMethod
+        })
+        if(result && result.paymentIntent && result.paymentIntent.id) {
+            await request.upgrade({
+                plan: membership.value,
+                paymentIntent: result.paymentIntent.id,
+            })
+            upgradedSuccess()
+        } else {
+            error_message.value = result.error.message || 'Please check your card info.'
+        }
+    }
+    loading.value = false
+}
+
+const upgradedSuccess = () => {
+    succeeded.value = true
+    store.dispatch('clearOffer')
+    store.dispatch('fetchUser')
+    store.dispatch('setSubscriptionSuccess')
+    setTimeout(() => {
         router.push({name: 'dashboard'})
-    }).catch(({ response }) => {
-        if (response) {
-            if (response.data && response.data.errors) {
-                const bag = initErrors(), errors = response.data.errors
-                for (const field in errors) bag[field] = errors[field][0]
-                error_bag.value = bag
-            } else if (response.data.message) {
-                console.log(response.data)
-                error_message.value = response.data.message
-            }
-            if (response.status === 403) {
-                router.push({name: 'dashboard'})
-            }
-        }
-    }).finally(() => loading.value = false)*/
+    }, 2000)
 }
 </script>

@@ -102,10 +102,14 @@ Route::group([
 
         Route::post('feedback'  , 'FeedbackController@submitFeedback');
 
-        Route::get('plans'                      , 'FinanceController@plans');
+        Route::get('plans'                  , 'FinanceController@plans');
         Route::post('withdraw'              , 'FinanceController@requestWithdraw');
         Route::post('subscription'          , 'FinanceController@subscription');
+        Route::post('upgrade'               , 'FinanceController@upgrade');
         Route::delete('subscription/cancel' , 'FinanceController@cancelSubscription');
+
+        Route::get('pending-payment'            , 'FinanceController@pendingPayment');
+        Route::delete('cancel-pending-payment'  , 'FinanceController@cancelPendingPayment');
     });
 });
 

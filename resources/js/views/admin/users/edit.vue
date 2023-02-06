@@ -1,5 +1,5 @@
 <template>
-    <h3 class="mb-4">User > {{ (user || {}).name }}</h3>
+    <h3 class="mb-4">User > {{ (user || {}).name || (user || {}).email }}</h3>
     <div class="my-4">
         <ul class="nav nav-tabs">
             <li class="nav-item">
@@ -32,11 +32,11 @@
                     </div>
                     <div class="mb-3">
                         <label>Upgraded</label>
-                        <select id="status" class="form-control"
+                        <select id="status" class="form-control" v-model="upgraded"
                                 :class="{'is-invalid': error_bag.upgraded}"
-                                v-model="upgraded" @change="error_bag.upgraded = ''">
+                                @change="error_bag.upgraded = ''">
                             <option value="1">Yes</option>
-                            <option value="0" v-if="!(user || {}).subscription">No</option>
+                            <option value="0" v-if="((user || {}).subscription || {}).active != 1">No</option>
                         </select>
                         <label class="invalid-feedback mt-0">{{ error_bag.upgraded }}</label>
                     </div>
@@ -140,7 +140,7 @@ const loadingSetting = ref(false), updatedSetting = ref(false)
 const validatedSetting = computed(() => {
     return !loadingSetting.value
         && (status.value != (user.value || {}).status
-            || upgraded.value != (user.value || {}).upgraded
+            || upgraded.value != ((user.value || {}).subscription ? 1 : 0)
         )
 })
 const status = ref(1), upgraded = ref(0)
@@ -163,7 +163,7 @@ const validated = computed(() => !loading.value)
 onBeforeMount(() => {
     request.fetchUser(user_id.value).then(({ data }) => {
         user.value = data.user
-        status.value = data.user.status
+        status.value = data.user.status ? 1 : 0
         upgraded.value = data.user.subscription ? 1 : 0
         email.value = data.user.email
         parseEarning(data.user
@@ -199,7 +199,7 @@ const updateSetting = () => {
     request.updateUserSetting(user_id.value, payload).then(() =>{
         updatedSetting.value = true
         user.value.status = status.value
-        user.value.upgraded = upgraded.value
+        user.value.subscription = upgraded.value == 1
     }).catch(({ response }) => {
         if (response && response.data) {
             if (response.data.errors) {

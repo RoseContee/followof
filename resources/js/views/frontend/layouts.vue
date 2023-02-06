@@ -3,7 +3,7 @@
 </template>
 
 <script setup>
-import { onBeforeMount } from 'vue'
+import { watchEffect, onBeforeMount } from 'vue'
 import { useStore } from 'vuex'
 import { useRoute, useRouter } from 'vue-router'
 import { trimStart } from 'lodash'
@@ -12,6 +12,12 @@ import request from '@/axios/request/home'
 
 const store = useStore()
 const route = useRoute(), router = useRouter()
+
+watchEffect(() => {
+    if (store.getters.has_pending_payment) {
+        router.push({name: 'complete-payment'})
+    }
+})
 
 onBeforeMount(async () => {
     store.dispatch('getCountry')

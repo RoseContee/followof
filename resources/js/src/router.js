@@ -118,7 +118,15 @@ const router = createRouter({
                             name: 'upgrade',
                             component: () => import('@views/frontend/dashboard/upgrade'),
                             meta: {
-                                title: 'Get preimum - FollowOF'
+                                title: 'Get Premium - FollowOF'
+                            }
+                        },
+                        {
+                            path: '/complete-payment',
+                            name: 'complete-payment',
+                            component: () => import('@views/frontend/dashboard/complete-payment'),
+                            meta: {
+                                title: 'Complete Payment - FollowOF'
                             }
                         },
                         {

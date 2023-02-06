@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Merchants\StripeMerchant;
 use App\Models\Profile;
+use App\Models\Referral;
 use App\Models\Setting;
 use App\Models\Sub;
 use App\Models\User;
@@ -18,10 +20,28 @@ class HomeController extends Controller
         ])->find(auth()->id());
         $offer = null;
         if (!($subscription = subscriptionDetails($user))
-            && ($referral = $user['refer'])
-            && ($referral['type'] == 'offer' || $referral['user_id'] != $user['id'])
+            && $user['referral_id']
+            && ($referral = Referral::with(['user', 'user.profile'])->find($user['referral_id']))
+            && $referral['user_id'] != $user['id']
         ) {
             $offer = getOffer($referral);
+        }
+        $has_pending_payment = false;
+        if ($user['last_payment_intent']) {
+            if ($subscription && $subscription['active'] == 1) {
+                $stripe = new StripeMerchant();
+                $paymentIntent = $stripe->retrievePaymentIntent($user['last_payment_intent']);
+                if (!empty($paymentIntent['id'])
+                    && !in_array($paymentIntent['status'], ['processing', 'canceled', 'succeeded'])
+                    && !empty($paymentIntent['client_secret'])
+                ) {
+                    $has_pending_payment = true;
+                }
+            }
+            if (!$has_pending_payment) {
+                $user['last_payment_intent'] = null;
+                $user->save();
+            }
         }
         return response()->json([
             'email'         => $user['email'],
@@ -31,6 +51,7 @@ class HomeController extends Controller
             'subscription'  => $subscription,
             'active'        => !empty($user['active']),
             'offer'         => $offer,
+            'has_pending_payment' => $has_pending_payment,
         ]);
     }
 

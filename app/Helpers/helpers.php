@@ -1,6 +1,13 @@
 <?php
-
 use App\Models\Setting;
+
+if (!function_exists('assetURL')) {
+    function assetURL($asset) {
+        $public = '';
+        //$public = 'public/';
+        return asset($public . ltrim($asset, '/'));
+    }
+}
 
 if (!function_exists('tokenInfo')) {
     function accessTokenInfo($token) {
@@ -54,7 +61,7 @@ if (!function_exists('subscriptionDetails')) {
             return [
                 'price' => 0,
                 'expires_on' => null,
-                'active' => 1,
+                'active' => 2,
             ];
         }
         if (!$user['membership']) return null;
@@ -85,9 +92,9 @@ if (!function_exists('subscriptionDetails')) {
             }
         }
         return [
-            'price'         => floatval($user['subscription_price']),
-            'expires_on'    => $user['membership_expired_at'],
-            'active'        => !empty($user['subscription_active']),
+            'price'      => floatval($user['subscription_price']),
+            'expires_on' => $user['membership_expired_at'],
+            'active'     => $user['subscription_active'] ? 1 : 0,
         ];
     }
 }

@@ -21,6 +21,7 @@ class User extends Authenticatable implements JWTSubject
     protected $fillable = [
         'email', 'password', 'customer_id',
         'membership_id', 'membership_expired_at', 'subscription_id', 'subscription_price', 'subscription_active',
+        'last_payment_intent',
         'referral_id', 'signup_refer', 'upgraded', 'active',
     ];
 
@@ -84,8 +85,8 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(Referral::class);
     }
 
-    public function saved_cards() {
-        return $this->hasMany(SavedCard::class);
+    public function saved_card() {
+        return $this->hasOne(SavedCard::class);
     }
 
     public function bank() {

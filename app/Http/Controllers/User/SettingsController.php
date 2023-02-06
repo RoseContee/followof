@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Merchants\StripeMerchant;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -43,6 +44,15 @@ class SettingsController extends Controller
         }
         $user['email'] = $request['email'];
         $user->save();
+        if ($user['customer_id']) {
+            try {
+                $stripe = new StripeMerchant();
+                $stripe->updateCustomer($user['customer_id'], [
+                    'email' => $user['email'],
+                ]);
+            } catch (\Exception $exception) {
+            }
+        }
         return response()->json([
             'status' => 'OK'
         ]);
@@ -70,7 +80,9 @@ class SettingsController extends Controller
 
     public function closeAccount() {
         $user = auth()->user();
-        if (subscriptionDetails($user)) {
+        if (($subscription = subscriptionDetails($user))
+            && $subscription['active'] == 1
+        ) {
             return response()->json([
                 'status' => 'Forbidden',
             ], 403);

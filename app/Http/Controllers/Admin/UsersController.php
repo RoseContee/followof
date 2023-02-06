@@ -26,7 +26,7 @@ class UsersController extends Controller
                 'created_at'            => $user['created_at'] ? (strtotime($user['created_at']) * 1000) : null,
                 'country'               => $user['profile']['country'],
                 'extension_installed'   => !empty($user['profile']['onlyfans']) ? 'Yes' : 'No',
-                'upgraded'              => $subscription ? ($subscription['price'] ? 'Yes' : 'Yes - Admin') : 'No',
+                'upgraded'              => $subscription ? ($subscription['active'] == 1 ? 'Yes' : 'Yes - Admin') : 'No',
                 'total_fans'            => $user['profile']['onlyfans']['all'] ?? '-',
                 'active_fans'           => $user['profile']['onlyfans']['active'] ?? '-',
                 'expired_fans'          => $user['profile']['onlyfans']['expired'] ?? '-',
@@ -54,12 +54,10 @@ class UsersController extends Controller
             $payout_stats = json_decode($user['profile']['onlyfans']['payout_stats'] ?? null, true);
         } catch (\Exception $exception) {
         }
-        $subscription = subscriptionDetails($user);
         return response()->json([
             'user' => [
                 'status' => $user['active'],
-                'upgraded' => $subscription ? 1 : 0,
-                'subscription' => !empty($subscription['price']),
+                'subscription' => subscriptionDetails($user),
                 'email' => $user['email'],
                 'name' => $user['profile']['username'] ?? null,
                 'earning' => [
@@ -123,18 +121,17 @@ class UsersController extends Controller
                 'errors' => $validator->errors()->messages()
             ], 400);
         }
-        $upgraded = !empty($request['upgraded']);
-        if (!$upgraded) {
-            $subscription = subscriptionDetails($user);
-            if (!empty($subscription['price'])) {
-                $validator->errors()->add('upgraded', 'Cannot downgrade membership for this user.');
-                return response()->json([
-                    'status' => 'Bad Request',
-                    'errors' => $validator->errors()->messages()
-                ], 403);
-            }
+        if (!($upgraded = !empty($request['upgraded']))
+            && ($subscription = subscriptionDetails($user))
+            && $subscription['active'] == 1
+        ) {
+            $validator->errors()->add('upgraded', 'Cannot downgrade membership for this user.');
+            return response()->json([
+                'status' => 'Bad Request',
+                'errors' => $validator->errors()->messages()
+            ], 403);
         }
-        $user['upgraded'] = !empty($request['upgraded']);
+        $user['upgraded'] = $upgraded;
         $user['active'] = !empty($request['status']);
         $user->save();
         return response()->json([

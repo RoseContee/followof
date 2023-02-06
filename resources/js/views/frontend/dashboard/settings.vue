@@ -21,26 +21,24 @@
                         <span class="text-success fw-bold" v-if="subscription.active">Active</span>
                         <span class="text-danger fw-bold" v-else>Canceled</span>
                     </h5>
-                    <div v-if="subscription.price">
+                    <div v-if="subscription.active != 2">
                         <div v-if="subscription.active">
                             <p class="text-muted small">
                                 Next Rebill, on {{ formattedDate(subscription.expires_on) }} - ${{ subscription.price }}
                             </p>
+                            <button class="btn btn-default" data-bs-toggle="modal" data-bs-target="#cancelBillModel">
+                                Cancel My Subscription
+                            </button>
                         </div>
                         <div v-else>
                             <p class="text-muted small mb-1">
                                 Unlimited ends, on {{ formattedDate(subscription.expires_on) }}
                             </p>
                             <p>Click below to make sure you don't lose your unlimited follows!</p>
+                            <button class="btn btn-primary" @click="router.push({name: 'upgrade'})">
+                                Renew subscription
+                            </button>
                         </div>
-                        <button class="btn btn-default" v-if="subscription.active"
-                                data-bs-toggle="modal" data-bs-target="#cancelBillModel">
-                            Cancel My Subscription
-                        </button>
-                        <button class="btn btn-primary" v-else
-                                @click="router.push({name: 'upgrade'})">
-                            Renew subscription
-                        </button>
                     </div>
                 </div>
             </div>
@@ -136,14 +134,17 @@
 
             <div class="d-flex justify-content-between">
                 <button class="btn btn-default" @click="router.push({name: 'logout'})">Logout</button>
-                <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">Delete Account</button>
+                <button class="btn btn-danger" :disabled="(subscription || {}).active == 1"
+                        data-bs-toggle="modal" data-bs-target="#deleteModal">
+                    Delete Account
+                </button>
             </div>
         </div>
     </div>
 
     <div id="cancelBillModel" class="modal fade">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content" v-if="(subscription || {}).active">
+            <div class="modal-content" v-if="(subscription || {}).active == 1">
                 <div class="modal-header">
                     <h4 class="modal-title fw-normal">Cancel Subscription</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -241,7 +242,7 @@
 
     <div id="deleteModal" class="modal fade">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
+            <div class="modal-content" v-if="(subscription || {}).active != 1">
                 <div class="modal-header">
                     <h4 class="modal-title">Delete Account</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -315,11 +316,15 @@ onMounted(() => {
         bank.value = data.bank
         initBankForm()
     })
-    cancelModal = new Modal(document.getElementById('cancelBillModel'))
-    const elem = document.getElementById('bankModal')
-    bankModal = new Modal(elem)
-    elem.addEventListener('hidden.bs.modal', event => initBankForm())
-    deleteModal = new Modal(document.getElementById('deleteModal'))
+    let elem = document.getElementById('cancelBillModel')
+    if (elem) cancelModal = new Modal(elem)
+    elem = document.getElementById('bankModal')
+    if (elem) {
+        bankModal = new Modal(elem)
+        elem.addEventListener('hidden.bs.modal', event => initBankForm())
+    }
+    elem = document.getElementById('deleteModal')
+    if (elem) deleteModal = new Modal(elem)
 })
 
 function initErrors() {
@@ -428,7 +433,7 @@ const deleteBank = () => {
 }
 
 const closeAccount = () => {
-    if ((subscription.value || {}).active) {
+    if ((subscription.value || {}).active == 1) {
         deleteModal.hide()
         return
     }
@@ -441,9 +446,9 @@ const gotoContact = () => {
 }
 
 const cancelSubscription = () => {
+    if ((subscription.value || {}).active != 1) return
     loading.value = true
     request.cancelSubscription().then(({ data }) => {
-        loading.value = false
         store.dispatch('updateUser', {
             subscription: {
                 ...subscription.value,
@@ -451,6 +456,9 @@ const cancelSubscription = () => {
             }
         })
         canceled.value = true
-    }).finally(() => cancelModal.hide())
+    }).finally(() => {
+        loading.value = false
+        cancelModal.hide()
+    })
 }
 </script>

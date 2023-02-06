@@ -8,6 +8,7 @@ use App\Models\Feedback;
 use App\Models\Membership;
 use App\Models\Referral;
 use App\Models\Setting;
+use App\Models\User;
 use GuzzleHttp\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -51,9 +52,10 @@ class IndexController extends Controller
             if (($code = $request['r'])
                 && ($referral = Referral::with(['user', 'user.profile'])->where('code', $code)->first())
                 && ($referral['type'] == 'offer' || ($referral['user']['active'] ?? false))
-                && (!($user = auth()->user())
-                    || (empty(subscriptionDetails($user)['active'])
-                        && ($referral['type'] == 'offer' || $referral['user_id'] != $user['id'])
+                && (!auth()->check()
+                    || (($user = User::with(['membership'])->find(auth()->id()))
+                        && empty(subscriptionDetails($user)['active'])
+                        && $referral['user_id'] != $user['id']
                     )
                 )
             ) {

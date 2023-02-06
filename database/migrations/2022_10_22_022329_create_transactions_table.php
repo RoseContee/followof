@@ -17,18 +17,18 @@ class CreateTransactionsTable extends Migration
             $table->id();
             $table->bigInteger('user_id');
             $table->string('customer_id');
-            $table->string('subscription_id'); // transaction ID
+            $table->string('subscription_id');
             $table->string('invoice_id')->nullable();
-            $table->string('price_id');
-            $table->string('product_id');
-            $table->string('amount');
-            $table->bigInteger('membership_id');
+            $table->text('invoice_url')->nullable();
+            $table->string('invoice_number')->nullable();
+            $table->integer('membership_id')->nullable();
             $table->bigInteger('offer_id')->nullable();
+            $table->string('amount')->nullable();
             $table->integer('period')->nullable();
             $table->string('unit')->nullable();
             $table->string('started_at')->nullable();
             $table->string('end_at')->nullable();
-            $table->enum('type', ['start', 'renew', 'recurring', 'cancel']);
+            $table->enum('type', ['start', 'recurring', 'cancel']);
             $table->timestamps();
         });
     }

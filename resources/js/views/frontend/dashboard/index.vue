@@ -193,7 +193,8 @@
         </h6>
 
         <div class="position-relative mt-4" :class="{'full-screen': full_screen}">
-            <div id="loading-data" style="position:absolute;width:calc(100% + 4rem);height:100%;top:0;left:0;z-index:1;color:#000;text-align:center;padding-top:10rem;margin-left:-2rem;margin-right:-2rem;">
+            <div v-if="loadingSubs"
+                style="position:absolute;width:calc(100% + 4rem);height:100%;top:0;left:0;z-index:1;color:#000;text-align:center;padding-top:10rem;margin-left:-2rem;margin-right:-2rem;">
                 <font-awesome-icon icon="spinner" size="3x" spin-pulse />
             </div>
             <a href="javascript:void(0)" class="btn-zoom text-primary" @click="full_screen = !full_screen">
@@ -344,7 +345,7 @@ const onGridReady = params => {
     params.columnApi.applyColumnState({ state: [{ colId: 'subscribe_at', sort: 'desc' }] })
 }
 
-import { ref, computed, onBeforeMount, onMounted } from 'vue'
+import { ref, computed, onBeforeMount, onMounted, watchEffect } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
 import storage from '@/service/storage'
@@ -379,7 +380,7 @@ const scanned_at = ref('-')
 const time_waster_helper = ref(false)
 
 const full_screen = ref(false)
-const subs = ref([])
+const subs = ref([]), loadingSubs = ref(true)
 const error_bag = ref(initErrors())
 
 const context = ref({})
@@ -410,7 +411,7 @@ onBeforeMount(() => {
     })
     request.subs().then(({ data }) => {
         subs.value = data
-        document.getElementById('loading-data').style.display = 'none';
+        loadingSubs.value= false
     })
 })
 onMounted(() => {

@@ -87,12 +87,24 @@ class Auth {
         return this.axios.get('plans')
     }
 
-    upgrade(payload) {
+    subscription(payload) {
         return this.axios.post('subscription', payload)
+    }
+
+    upgrade(payload) {
+        return this.axios.post('upgrade', payload)
     }
 
     cancelSubscription() {
         return this.axios.delete('subscription/cancel')
+    }
+
+    pendingPayment() {
+        return this.axios.get('pending-payment');
+    }
+
+    cancelPendingPayment() {
+        return this.axios.delete('cancel-pending-payment')
     }
 }
 export default new Auth()

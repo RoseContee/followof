@@ -39,7 +39,10 @@
             </div>
             <div class="d-grid">
                 <button class="btn btn-primary btn-rounded"
-                        :disabled="!validated" @click="resetPassword">Submit</button>
+                        :disabled="!validated" @click="resetPassword">
+                    <font-awesome-icon icon="spinner" spin v-if="loading" />
+                    <span v-else>Submit</span>
+                </button>
             </div>
         </div>
     </div>
