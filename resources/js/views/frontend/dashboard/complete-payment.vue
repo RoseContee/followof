@@ -1,7 +1,7 @@
 <template>
     <h3 class="mb-4">Complete your payment</h3>
 
-    <div class="row pt-5">
+    <div class="row pt-2">
         <div class="col-sm-11 col-md-9 col-lg-7 col-xl-5 mx-auto" v-if="!succeeded">
             <div class="alert alert-danger alert-dismissible message" v-if="error_message">
                 {{ error_message }}
@@ -11,20 +11,16 @@
             <div class="membership-area">
                 <label class="membership-item">
                     <div class="membership-card">
-                        <h5 class="mb-3">Unlimited Membership Monthly Access</h5>
-                        <div class="row">
-                            <div class="col-sm-8">
-                                <ul class="what-can my-0">
-                                    <li class="fs-1">Follow unlimited users</li>
-                                    <li class="fs-1">Advice and Tips from 0.02% Creators</li>
-                                    <li class="fs-1">Premium Support</li>
-                                    <li class="fs-1">Cancel anytime with one click</li>
-                                    <li class="custom-list fs-1">🎁 Bonus - Timewaster inbox helper included!</li>
-                                </ul>
-                            </div>
-                            <div class="col-sm-4 text-end">
-                                <span class="fs-5 ms-1">{{ currencyFormat(amount, 0) }}</span>
-                            </div>
+                        <h5 class="text-center mb-3">Unlimited Membership Monthly Access</h5>
+                        <ul class="what-can my-0">
+                            <li class="fs-1">Follow unlimited users</li>
+                            <li class="fs-1">Advice and Tips from 0.02% Creators</li>
+                            <li class="fs-1">Premium Support</li>
+                            <li class="fs-1">Cancel anytime with one click</li>
+                            <li class="custom-list fs-1">🎁 Bonus - Timewaster inbox helper included!</li>
+                        </ul>
+                        <div class="text-center mt-3">
+                            <span class="fs-5 ms-1">{{ currencyFormat(amount, 0) }}</span>
                         </div>
                     </div>
                 </label>

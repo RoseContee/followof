@@ -1,7 +1,7 @@
 <template>
     <h3 class="mb-4">Upgrade</h3>
 
-    <div class="row pt-5">
+    <div class="row pt-2">
         <div class="col-12" v-if="banned">
             <div class="alert alert-danger message">
                 <h5>Sorry for inconvenience.</h5>
@@ -23,26 +23,22 @@
                            v-model="membership" @change="error_bag.membership = ''"
                            :value="plan.id"/>
                     <div class="membership-card">
-                        <h5 class="mb-3">Unlimited Membership Monthly Access</h5>
-                        <div class="row">
-                            <div class="col-sm-8">
-                                <ul class="what-can my-0">
-                                    <li class="fs-1">Follow unlimited users</li>
-                                    <li class="fs-1">Advice and Tips from 0.02% Creators</li>
-                                    <li class="fs-1">Premium Support</li>
-                                    <li class="fs-1">Cancel anytime with one click</li>
-                                    <li class="custom-list fs-1">🎁 Bonus - Timewaster inbox helper included!</li>
-                                </ul>
-                            </div>
-                            <div class="col-sm-4 text-end">
-                                <span class="text-danger text-decoration-line-through" v-if="offer && plan.price != 0">
-                                    {{ plan.price ? currencyFormat(plan.price, 0) : 'Free' }}
-                                </span>
-                                <span class="fs-5 ms-1">
-                                    {{ (price = discountPrice(plan.price)) ? currencyFormat(price, 0) : 'Free' }}
-                                </span>
-                                / {{ plan.period > 1 ? plan.period : '' }} {{ plan.unit === 'month' ? 'mo' : (plan.unit === 'year' ? 'yr' : 'day') }}
-                            </div>
+                        <h5 class="text-center mb-3">Unlimited Membership Monthly Access</h5>
+                        <ul class="what-can my-0">
+                            <li class="fs-1">Follow unlimited users</li>
+                            <li class="fs-1">Advice and Tips from 0.02% Creators</li>
+                            <li class="fs-1">Premium Support</li>
+                            <li class="fs-1">Cancel anytime with one click</li>
+                            <li class="custom-list fs-1">🎁 Bonus - Timewaster inbox helper included!</li>
+                        </ul>
+                        <div class="text-center mt-3">
+                            <span class="text-danger text-decoration-line-through" v-if="offer && plan.price != 0">
+                                {{ plan.price ? currencyFormat(plan.price, 0) : 'Free' }}
+                            </span>
+                            <span class="fs-5 ms-1">
+                                {{ (price = discountPrice(plan.price)) ? currencyFormat(price, 0) : 'Free' }}
+                            </span>
+                            / {{ plan.period > 1 ? plan.period : '' }} {{ plan.unit === 'month' ? 'mo' : (plan.unit === 'year' ? 'yr' : 'day') }}
                         </div>
                     </div>
                 </label>

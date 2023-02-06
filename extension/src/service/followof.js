@@ -4,7 +4,8 @@ class FollowOF {
     constructor() {
         //this.baseURL = `http://localhost/followof`
         //this.baseURL = `https://b4u2k.com/followof`
-        this.baseURL = `https://followof.com`
+        //this.baseURL = `https://followof.com`
+        this.baseURL = `https://test.followof.com`
         this.baseAPIURL = `${this.baseURL}/api/app`
 
         this.site = 'followof'
