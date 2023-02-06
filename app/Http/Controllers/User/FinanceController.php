@@ -475,6 +475,7 @@ class FinanceController extends Controller
                 }
                 if (!empty($subscription['default_payment_method'])
                     && ($paymentMethod = $stripe->retrievePaymentMethod($subscription['default_payment_method']))
+                    && !($paymentMethod_id = $paymentMethod['id'] ?? null)
                     && !empty($paymentMethod['card'])
                     && ($paymentMethod = $paymentMethod['card'])
                 ) {
@@ -486,7 +487,7 @@ class FinanceController extends Controller
                     SavedCard::updateOrCreate([
                         'user_id' => $user['id']
                     ], [
-                        'paymentMethod_id' => $paymentMethod['id'],
+                        'paymentMethod_id' => $paymentMethod_id,
                         'brand' => $brand,
                         'brand_icon' => $brand_icon,
                         'last4' => $paymentMethod['last4'],
