@@ -19,6 +19,8 @@
                        placeholder="Enter email">
                 <label for="email" class="invalid-feedback mt-0">{{ error_bag.email }}</label>
             </div>
+        </div>
+        <div class="col-12">
             <div class="mb-4">
                 <label for="message" class="mb-1">Message</label>
                 <div class="form-sticky">
@@ -30,6 +32,8 @@
                 </div>
                 <label for="message" class="invalid-feedback mt-0">{{ error_bag.message }}</label>
             </div>
+        </div>
+        <div class="offset-md-2 col-md-8 offset-lg-0 col-lg-8">
             <div class="d-grid mb-3">
                 <button class="btn btn-primary btn-rounded"
                         :disabled="!validated" @click="submit">
