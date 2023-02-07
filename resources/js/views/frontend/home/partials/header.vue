@@ -29,19 +29,6 @@
             </div>
         </div>
     </nav>
-    <div class="container" v-if="!subscribed && offer && !['privacy', 'install-guide'].includes(route.name)">
-        <div class="alert alert-success mt-3">
-            <p v-html="offer.description"></p>
-            <p class="mb-0" v-if="loggedIn">
-                👉 <router-link :to="{name: 'upgrade'}">Upgrade your membership</router-link>
-                to get your discount.
-            </p>
-            <p class="mb-0" v-else>
-                👉 <router-link :to="{name: 'register'}">Start your free trial</router-link>
-                (no credit card required!) to get your discount.
-            </p>
-        </div>
-    </div>
 </template>
 
 <script setup>
@@ -55,7 +42,5 @@ import { asset } from '@/lib/helpers'
 const store = useStore()
 const route = useRoute()
 
-const subscribed = computed(() => store.getters.subscribed)
 const loggedIn = computed(() => !!store.getters.user)
-const offer = computed(() => store.getters.applied_offer)
 </script>

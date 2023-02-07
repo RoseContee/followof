@@ -4,6 +4,17 @@
     <div class="container pt-4 pb-5">
         <div class="row align-items-center">
             <div class="col-lg-8">
+                <div class="alert alert-success" v-if="!subscribed && offer && !['privacy', 'install-guide'].includes(route.name)">
+                    <p v-html="offer.description"></p>
+                    <p class="mb-0" v-if="loggedIn">
+                        👉 <router-link :to="{name: 'upgrade'}">Upgrade your membership</router-link>
+                        to get your discount.
+                    </p>
+                    <p class="mb-0" v-else>
+                        👉 <router-link :to="{name: 'register'}">Start your free trial</router-link>
+                        (no credit card required!) to get your discount.
+                    </p>
+                </div>
 
                 <router-view />
 
@@ -39,4 +50,6 @@ const store = useStore()
 const route = useRoute()
 
 const loggedIn = computed(() => !!store.getters.user)
+const subscribed = computed(() => store.getters.subscribed)
+const offer = computed(() => store.getters.applied_offer)
 </script>
