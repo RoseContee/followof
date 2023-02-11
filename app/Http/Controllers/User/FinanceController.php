@@ -289,7 +289,6 @@ class FinanceController extends Controller
         /* Subscription Manage End */
 
         if ($start) {
-            logger($subscription['latest_invoice']['payment_intent']['id']);
             $client_secret = $subscription['latest_invoice']['payment_intent']['client_secret'];
             return response()->json([
                 'client_secret' => $client_secret,

@@ -94,7 +94,6 @@ class AuthController extends Controller
             try {
                 $user->notify(new ForgotPassword($reset));
             } catch (\Exception $exception) {
-                logger($exception);
                 return response()->json([
                     'status' => 'Internal server error'
                 ], 500);
