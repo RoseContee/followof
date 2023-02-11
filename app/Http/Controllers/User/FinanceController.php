@@ -353,7 +353,7 @@ class FinanceController extends Controller
         $user = User::with(['membership'])->find(auth()->id());
         $client_secret = $card = null;
         if ($user['last_payment_intent']) {
-            if (($subscription = subscriptionDetails($user)) && $subscription['active'] == 1) {
+            if (!($subscription = subscriptionDetails($user)) && !$subscription['active']) {
                 $stripe = new StripeMerchant();
                 $paymentIntent = $stripe->retrievePaymentIntent($user['last_payment_intent']);
                 if (!empty($paymentIntent['id'])
