@@ -81,15 +81,13 @@ class ReferralsController extends Controller
                 $price = $stripe->retrievePrice($product['default_price']);
                 $need_update_price = ($price['unit_amount_decimal'] ?? null) != $base_price * 100
                     || ($price['recurring']['interval_count'] ?? null) != 1
-                    //|| ($price['recurring']['interval'] ?? null) != 'month';
-                    || ($price['recurring']['interval'] ?? null) != 'day';
+                    || ($price['recurring']['interval'] ?? null) != 'month';
             }
         }
         $plan = [
             'price' => $base_price,
             'period' => $membership['period'] ?? 1,
-            //'unit' => $membership['unit'] ?? 'month',
-            'unit' => $membership['unit'] ?? 'day',
+            'unit' => $membership['unit'] ?? 'month',
             'default' => true,
         ];
         if (!$product_id) {
@@ -151,8 +149,7 @@ class ReferralsController extends Controller
             $price_id = $price['id'] ?? null;
             $need_update_price = ($price['unit_amount_decimal'] ?? null) != $discounted_price * 100
                 || ($price['recurring']['interval_count'] ?? null) != 1
-                //|| ($price['recurring']['interval'] ?? null) != 'month';
-                || ($price['recurring']['interval'] ?? null) != 'day';
+                || ($price['recurring']['interval'] ?? null) != 'month';
         }
         if (!$price_id || $need_update_price) {
             $price = $stripe->createPrice($product_id, [
