@@ -28,7 +28,7 @@ class HomeController extends Controller
         }
         $has_pending_payment = false;
         if ($user['last_payment_intent']) {
-            if ($subscription && $subscription['active'] == 1) {
+            if (!$subscription || !$subscription['active']) {
                 $stripe = new StripeMerchant();
                 $paymentIntent = $stripe->retrievePaymentIntent($user['last_payment_intent']);
                 if (!empty($paymentIntent['id'])

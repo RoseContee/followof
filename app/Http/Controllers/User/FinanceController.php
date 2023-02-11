@@ -412,7 +412,6 @@ class FinanceController extends Controller
     }
 
     public function webhook(Request $request) {
-        logger($request);
         $webhookSecret = config('stripe.webhook_secret');
         if ($webhookSecret) {
             try {
@@ -448,13 +447,13 @@ class FinanceController extends Controller
                         'error' => 'Bad Request',
                     ], 400);
                 }
-                $membership_id = $subscription['meta_data']['membership'] ?? null;
-                $offer_id = $subscription['meta_data']['offer'] ?? null;
+                $membership_id = $subscription['metadata']['membership'] ?? null;
+                $offer_id = $subscription['metadata']['offer'] ?? null;
                 $started_at = ($object['lines']['data'][0]['period']['start'] ?? time()) * 1000;
                 $end_at = ($object['lines']['data'][0]['period']['end'] ?? time()) * 1000;
                 $amount = $object['amount_paid'] ?? null;
                 if ($amount) $amount /= 100;
-                if ($user['membership_expired_at'] < $end_at) {
+                if ($user['membership_expired_at'] <= $end_at) {
                     $user['membership_id'] = $membership_id;
                     $user['membership_expired_at'] = $end_at;
                     $user['subscription_id'] = $subscription_id;
@@ -552,6 +551,8 @@ class FinanceController extends Controller
                 ) {
                     $amount = $object['plan']['amount_decimal'] ?? null;
                     if ($amount) $amount /= 100;
+                    $started_at = $object['current_period_start'] ?? null;
+                    $end_at = $object['current_period_end'] ?? null;
                     Transaction::create([
                         'user_id' => $user['id'],
                         'customer_id' => $customer_id,
@@ -564,8 +565,8 @@ class FinanceController extends Controller
                         'amount' => $amount ?? ($user['subscription_price'] ?? null),
                         'period' => $object['plan']['interval_count'] ?? null,
                         'unit' => $object['plan']['interval'] ?? null,
-                        'started_at' => $object['current_period_start'] ?? null,
-                        'end_at' => $object['current_period_end'] ?? null,
+                        'started_at' => $started_at ? $started_at * 1000 : null,
+                        'end_at' => $end_at ? $end_at * 1000 : null,
                         'type' => 'cancel',
                     ]);
 
