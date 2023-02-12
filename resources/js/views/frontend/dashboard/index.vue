@@ -37,6 +37,12 @@
         <p v-if="chrome_store">
             <a :href="chrome_store" class="btn btn-primary" target="_blank">INSTALL EXTENSION</a>
         </p>
+        <p class="text-muted fst-italic" v-if="chrome_store">
+            Please note, because this is a new extension you may get a "warning" when installing,
+            this is normal for all extensions from new developers.
+            When you click continue you will see confirmation from google
+            that the extension can only access information from the web pages needed to work,
+            followof.com and onlyfans.com.</p>
         <p>If you have any question,
             please <router-link :to="{name: 'feedback'}" class="text-primary">contact us</router-link>
         </p>
