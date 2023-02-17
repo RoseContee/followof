@@ -17,14 +17,29 @@
         their account.
     </div>
 
-    <div class="row my-4">
-        <div class="col-md-8 col-lg-8 col-xl-6">
+    <div class="row referral-container my-4">
+        <div class="col-12 col-md-12 col-lg-11 col-xl-10">
             <div class="input-group mb-3" v-for="(referral, index) in referrals" :key="index">
-                <div class="form-control custom-control d-flex align-items-center text-truncate">
+                <div class="form-control custom-control text-truncate pt-2">
                     {{ referral.link }}
                 </div>
                 <button class="btn btn-secondary" v-clipboard:copy="referral.link" v-clipboard:success="onCopy">
                     Copy
+                </button>
+                <label class="d-flex align-items-center w-mdl-100 px-0 ps-md-4 pe-md-2 mt-2 mt-md-0"
+                       :for="'invite-name-' + index">
+                    Name on invite:
+                </label>
+                <div class="form-control custom-control text-truncate pt-2" v-if="!edit_referrals[index]">
+                    {{ referral.name || referral.default_name }}
+                </div>
+                <button class="btn" @click="edit_referrals[index] = true" v-if="!edit_referrals[index]">
+                    <font-awesome-icon icon="edit" />
+                </button>
+                <input :id="'invite-name' + index" class="form-control custom-control" v-if="edit_referrals[index]"
+                       v-model="referral.name" />
+                <button class="btn" @click="updateReferral(index)" v-if="edit_referrals[index]">
+                    <font-awesome-icon icon="save" />
                 </button>
                 <div :class="{'invisible': referral.default}">
                     <button class="btn" @click="selected_code = referral.code"
@@ -33,9 +48,21 @@
                     </button>
                 </div>
             </div>
-            <div v-if="!referrals.length || addNew">
+            <div class="mt-4" v-if="!referrals.length || addNew">
+                <label class="fw-bold">New referral link</label>
                 <div class="input-group">
-                    <input class="form-control custom-control" v-model="code" @input="checkCode"/>
+                    <label class="d-flex align-items-center pe-1"
+                           for="invite-code">
+                        {{ domain }}/
+                    </label>
+                    <input id="invite-code" class="form-control custom-control"
+                           v-model="code" @input="checkCode" />
+                    <label class="d-flex align-items-center w-mdl-100 px-0 ps-md-4 pe-md-2 mt-2 mt-md-0"
+                           for="invite-name">
+                        Name on invite:
+                    </label>
+                    <input id="invite-name" class="form-control custom-control"
+                           v-model="invite_name" />
                     <button class="btn btn-primary"
                             :disabled="!!(loading || !code || error_bag.code)" @click="createReferral">
                         Create
@@ -45,6 +72,7 @@
                     </button>
                 </div>
                 <div class="small text-danger">{{ error_bag.code }}</div>
+                <div class="small text-danger">{{ error_bag.invite_name }}</div>
             </div>
             <a href="javascript:void(0)" class="text-primary text-decoration-none" v-else
                @click="addNew = true">
@@ -215,12 +243,15 @@ import {trimEnd} from "lodash";
 const store = useStore()
 const router = useRouter()
 
-const loading = ref(false)
+const loading = ref(false), domain = ref(location.origin)
 const pendingWithdrawal = ref(null), error_message = ref('')
 const referral_discount = computed(() => store.getters.setting('referral_discount'))
 const referral_credit = computed(() => store.getters.setting('referral_credit'))
-const referrals = ref([])
-const addNew = ref(false), code = ref(''), selected_code = ref('')
+const referrals = ref([]), edit_referrals = ref([])
+const addNew = ref(false), code = ref(''), invite_name = ref(''), selected_code = ref('')
+const validateReferral = computed(() => {
+    return !loading.value && code.value
+})
 let deleteModal
 const balance = ref(0)
 const bank = ref(null)
@@ -299,7 +330,8 @@ const checkCode = () => {
 const createReferral = () => {
     loading.value = true
     request.createReferral({
-        code: code.value
+        code: code.value,
+        invite_name: invite_name.value
     }).then(({ data }) => {
         code.value = ''
         referrals.value.push(data)
@@ -312,6 +344,16 @@ const createReferral = () => {
             }
         }
     }).finally(() => loading.value = false)
+}
+
+const updateReferral = index => {
+    const referral = referrals.value[index]
+    request.updateReferral({
+        code: referral.code,
+        name: referral.name,
+    }).then(() => {
+        edit_referrals.value[index] = false
+    }).catch(() => {})
 }
 
 const deleteReferral = () => {

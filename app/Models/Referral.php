@@ -12,7 +12,7 @@ class Referral extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'type', 'user_id', 'code', 'description',
+        'type', 'user_id', 'name', 'code', 'description',
         'discount', 'discount_type', 'clicks', 'signups', 'upgrades',
         'default',
     ];

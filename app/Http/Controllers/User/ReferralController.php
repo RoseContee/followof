@@ -29,6 +29,8 @@ class ReferralController extends Controller
             }
             $referrals[] = [
                 'link'      => $referral_link,
+                'name'      => $referral['name'],
+                'default_name' => $user['profile']['username'] ?: protectEmail($user['email']),
                 'code'      => $code,
                 'clicks'    => $referral['clicks'] ?? 0,
                 'signups'   => $referral['signups'] ?? 0,
@@ -54,19 +56,37 @@ class ReferralController extends Controller
                 'errors' => $validator->errors()->messages(),
             ], 400);
         }
+        $user = User::with(['profile'])->find(auth()->id());
         $code = $request['code'];
-        $user = auth()->user();
+        $name = $request['invite_name'];
         $referral = $user->referrals()->create([
             'user_id' => $user['id'],
+            'name' => $name,
             'code' => $code,
         ]);
         $referral_link = url($code);
         return response()->json([
             'link'      => $referral_link,
+            'name'      => $name,
+            'default_name' => $user['profile']['username'] ?: protectEmail($user['email']),
             'code'      => $code,
             'clicks'    => $referral['clicks'] ?? 0,
             'signups'   => $referral['signups'] ?? 0,
             'upgrades'  => $referral['upgrades'] ?? 0,
+        ]);
+    }
+
+    public function update(Request $request) {
+        $referral = auth()->user()
+            ->referrals()
+            ->where('code', $request['code'])
+            ->first();
+        if ($referral) {
+            $referral['name'] = $request['name'];
+            $referral->save();
+        }
+        return response()->json([
+            'status' => 'OK',
         ]);
     }
 

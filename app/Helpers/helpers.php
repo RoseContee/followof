@@ -39,7 +39,7 @@ if (!function_exists('getOffer')) {
             $discount = $referral_discount;
             $type = '%';
             $refer = $referral['user'];
-            if (!($ref_by = ($refer['profile']['username'] ?? null))) {
+            if (!($ref_by = $referral['name']) && !($ref_by = ($refer['profile']['username'] ?? null))) {
                 $ref_by = protectEmail($refer['email']);
             }
             $description = "You've received <b>{$discount}% LIFETIME DISCOUNT</b> because you got referred by <b>{$ref_by}</b>";

@@ -17,6 +17,7 @@ class CreateReferralsTable extends Migration
             $table->id();
             $table->enum('type', ['offer', 'referral'])->default('referral');
             $table->bigInteger('user_id')->nullable();
+            $table->string('name')->nullable();
             $table->string('code')->unique()->comment('It may contain sub url for offer.');
             $table->text('description')->nullable();
             $table->decimal('discount')->nullable()->comment('It is only for offer.');

@@ -69,6 +69,10 @@ class Auth {
         return this.axios.post('referral', payload)
     }
 
+    updateReferral(payload) {
+        return this.axios.put('referral', payload)
+    }
+
     deleteReferral(payload) {
         return this.axios.delete(`referral`, {
             data: payload

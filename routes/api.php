@@ -98,6 +98,7 @@ Route::group([
 
         Route::get('referral'   , 'ReferralController@index');
         Route::post('referral'  , 'ReferralController@create');
+        Route::put('referral'   , 'ReferralController@update');
         Route::delete('referral', 'ReferralController@destroy');
 
         Route::post('feedback'  , 'FeedbackController@submitFeedback');

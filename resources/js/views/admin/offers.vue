@@ -141,7 +141,9 @@
                     </div>
                     <div class="col-md-12 col-xl-6 mt-2">
                         <div class="input-group">
-                            <label for="link" class="input-group-text bg-white border-0 px-0">followOF.com/</label>
+                            <label for="link" class="input-group-text bg-white border-0 px-0">
+                                {{ domain }}/
+                            </label>
                             <input id="link" class="form-control custom-control"
                                    :class="{'is-invalid': error_bag.link}"
                                    v-model="link" @input="checkLink"/>
@@ -224,7 +226,7 @@ import request from '@/axios/request/admin/auth'
 const store = useStore()
 const router = useRouter()
 
-const loading = ref(false)
+const loading = ref(false), domain = ref(location.origin)
 const updatedPrices = ref(false), error_price_message = ref('')
 const base_plan = ref(null), base_price = ref(null), base_period = ref(null), base_unit = ref(null)
 const referral_discount = ref(null), referral_credit = ref(null)

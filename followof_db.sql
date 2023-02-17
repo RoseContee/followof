@@ -490,6 +490,7 @@ CREATE TABLE `referrals` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `type` enum('offer','referral') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'referral',
   `user_id` bigint(20) DEFAULT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `code` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'It may contain sub url for offer.',
   `description` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `discount` decimal(8,2) DEFAULT NULL COMMENT 'It is only for offer.',
@@ -740,4 +741,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2023-02-06 11:40:09
+-- Dump completed on 2023-02-17  4:34:19
