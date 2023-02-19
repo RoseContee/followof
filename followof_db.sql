@@ -325,7 +325,7 @@ CREATE TABLE `onlyfans` (
   `performerTop` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '% for admin table',
   `lifetime_balance` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `pending_balance` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `payout_stats` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `payout_stats` longtext COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `all` int(11) NOT NULL DEFAULT 0,
   `active` int(11) NOT NULL DEFAULT 0,
   `expired` int(11) NOT NULL DEFAULT 0,
@@ -741,4 +741,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2023-02-17  4:34:19
+-- Dump completed on 2023-02-19  1:16:02
