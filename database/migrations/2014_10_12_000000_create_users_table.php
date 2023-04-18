@@ -29,6 +29,7 @@ class CreateUsersTable extends Migration
             $table->bigInteger('referral_id')->nullable();
             $table->bigInteger('signup_refer')->nullable();
             $table->boolean('upgraded')->default(false);
+            $table->dateTime('trial_start')->nullable();
             $table->boolean('active')->default(true);
             $table->timestamps();
             $table->softDeletes();

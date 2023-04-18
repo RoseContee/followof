@@ -22,7 +22,7 @@ class User extends Authenticatable implements JWTSubject
         'email', 'password', 'customer_id',
         'membership_id', 'membership_expired_at', 'subscription_id', 'subscription_price', 'subscription_active',
         'last_payment_intent',
-        'referral_id', 'signup_refer', 'upgraded', 'active',
+        'referral_id', 'signup_refer', 'upgraded', 'trial_start', 'active',
     ];
 
     /**

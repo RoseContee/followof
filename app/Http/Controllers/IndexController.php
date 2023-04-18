@@ -31,7 +31,7 @@ class IndexController extends Controller
     public function settings() {
         $faqs = Faq::orderBy('order')->get(['type', 'question', 'answer']);
         $setting = Setting::getSetting([
-            'chrome_store', 'referral_discount', 'referral_credit', 'free_follow_limit',
+            'chrome_store', 'referral_discount', 'referral_credit', //'free_follow_limit',
         ]);
         $offer = getOffer(Referral::with(['user', 'user.profile'])->default()->first());
         $announcement = Announcement::default()->first(['id', 'title', 'description', 'allow_close']);
@@ -39,7 +39,7 @@ class IndexController extends Controller
             'chrome_store'      => $setting['chrome_store'],
             'referral_discount' => intval($setting['referral_discount']),
             'referral_credit'   => intval($setting['referral_credit']),
-            'free_follow_limit' => intval($setting['free_follow_limit']),
+            //'free_follow_limit' => intval($setting['free_follow_limit']),
             'faqs'              => $faqs,
             'offer'             => $offer,
             'announcement'      => $announcement,

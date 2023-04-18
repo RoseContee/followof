@@ -68,6 +68,7 @@ class AuthController extends Controller
         $user = User::create([
             'email' => $request['email'],
             'password' => bcrypt($request['password']),
+            'trial_start' => now(),
             'active' => true,
         ]);
         $user->profile()->create();

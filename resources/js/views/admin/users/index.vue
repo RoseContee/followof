@@ -81,7 +81,7 @@ const columnDefs = ref([
         filter: true,
         floatingFilterComponent: SelectFilter,
         floatingFilterComponentParams: {
-            availableValues: ['Yes', 'Yes - Admin', 'No']
+            availableValues: ['Yes', 'Yes - Admin', 'Trial', 'No']
         },
         width: 120,
     },

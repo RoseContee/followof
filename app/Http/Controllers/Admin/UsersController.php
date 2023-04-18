@@ -16,7 +16,10 @@ class UsersController extends Controller
         ])->withTrashed()->orderBy('created_at', 'desc')->get();
         $data = [];
         foreach ($users as $user) {
-            $subscription = subscriptionDetails($user);
+            if (!($subscription = subscriptionDetails($user))) $upgrade = 'No';
+            else if ($subscription['trial_end']) $upgrade = 'Trial';
+            else if ($subscription['expires_on']) $upgrade = 'Yes';
+            else $upgrade = 'Yes - Admin';
             $data[] = [
                 'id'                    => $user['id'],
                 'avatar'                => $user['profile']['onlyfans']['avatar'] ?? null,
@@ -26,7 +29,7 @@ class UsersController extends Controller
                 'created_at'            => $user['created_at'] ? (strtotime($user['created_at']) * 1000) : null,
                 'country'               => $user['profile']['country'],
                 'extension_installed'   => !empty($user['profile']['onlyfans']) ? 'Yes' : 'No',
-                'upgraded'              => $subscription ? ($subscription['active'] == 1 ? 'Yes' : 'Yes - Admin') : 'No',
+                'upgraded'              => $upgrade,
                 'total_fans'            => $user['profile']['onlyfans']['all'] ?? '-',
                 'active_fans'           => $user['profile']['onlyfans']['active'] ?? '-',
                 'expired_fans'          => $user['profile']['onlyfans']['expired'] ?? '-',
@@ -121,17 +124,20 @@ class UsersController extends Controller
                 'errors' => $validator->errors()->messages()
             ], 400);
         }
-        if (!($upgraded = !empty($request['upgraded']))
-            && ($subscription = subscriptionDetails($user))
-            && $subscription['active'] == 1
-        ) {
+        $upgraded = !empty($request['upgraded']);
+        $subscription = subscriptionDetails($user);
+        if (!empty($subscription['expires_on']) && !$upgraded) {
             $validator->errors()->add('upgraded', 'Cannot downgrade membership for this user.');
-            return response()->json([
-                'status' => 'Bad Request',
-                'errors' => $validator->errors()->messages()
-            ], 403);
+            if ($validator->errors()->count()) {
+                return response()->json([
+                    'status' => 'Bad Request',
+                    'errors' => $validator->errors()->messages()
+                ], 403);
+            }
         }
-        $user['upgraded'] = $upgraded;
+        if (empty($subscription['expires_on'])) {
+            $user['upgraded'] = $upgraded;
+        }
         $user['active'] = !empty($request['status']);
         $user->save();
         return response()->json([

@@ -9,8 +9,20 @@
         <div class="col-sm-8 col-md-7 col-lg-6">
             <div>
                 <h5>Account</h5>
-                <div v-if="!subscription">
-                    <p>Free Account, limited to {{ free_follow_limit }} follows.</p>
+                <div v-if="!subscription || subscription.trial_end">
+                    <!--<p>Free Account, limited to {{ free_follow_limit }} follows.</p>-->
+                    <p v-if="(subscription || {}).trial_end">
+                        <span v-if="trial_end">
+                            Unlimited Free Trial Remaining:
+                            <span class="text-success fw-bold">{{ countdown(trial_end) }}</span>
+                        </span>
+                        <span v-else>
+                            Unlimited Free Trial has expired.
+                        </span>
+                    </p>
+                    <p v-else-if="trial_start">
+                        Unlimited Free Trial has expired.
+                    </p>
                     <button class="btn btn-primary" @click="router.push({name: 'upgrade'})">
                         UPGRADE TO UNLIMITED
                     </button>
@@ -21,7 +33,7 @@
                         <span class="text-success fw-bold" v-if="subscription.active">Active</span>
                         <span class="text-danger fw-bold" v-else>Canceled</span>
                     </h5>
-                    <div v-if="subscription.active != 2">
+                    <div v-if="subscription.expires_on">
                         <div v-if="subscription.active">
                             <p class="text-muted small">
                                 Next Rebill, on {{ formattedDate(subscription.expires_on) }} - ${{ subscription.price }}
@@ -133,8 +145,11 @@
             <hr>
 
             <div class="d-flex justify-content-between">
-                <button class="btn btn-default" @click="router.push({name: 'logout'})">Logout</button>
-                <button class="btn btn-danger" :disabled="(subscription || {}).active == 1"
+                <button class="btn btn-default" @click="router.push({name: 'logout'})">
+                    Logout
+                </button>
+                <button class="btn btn-danger"
+                        :disabled="subscription && subscription.active && subscription.expires_on"
                         data-bs-toggle="modal" data-bs-target="#deleteModal">
                     Delete Account
                 </button>
@@ -144,7 +159,8 @@
 
     <div id="cancelBillModel" class="modal fade">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content" v-if="(subscription || {}).active == 1">
+            <div class="modal-content"
+                 v-if="subscription && subscription.expires_on">
                 <div class="modal-header">
                     <h4 class="modal-title fw-normal">Cancel Subscription</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -152,13 +168,22 @@
                 <div class="modal-body">
                     <p>Are you sure you want to cancel your current subscription?
                         You will lose your current subscription discount!</p>
-                    <p>If you are having any issues or have ideas for additional features
+                    <p>
+                        If you are having any issues or have ideas for additional features
                         we could add to improve this tool for you please
-                        <a href="javascript:void(0)" class="text-primary text-decoration-none" @click="gotoContact">contact us</a></p>
+                        <a href="javascript:void(0)" @click="gotoContact"
+                           class="text-primary text-decoration-none">
+                            contact us
+                        </a>
+                    </p>
                 </div>
                 <div class="modal-footer d-flex justify-content-between">
-                    <button type="button" class="btn btn-default" @click="cancelSubscription">Yes - Cancel my subscription</button>
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">No</button>
+                    <button type="button" class="btn btn-default" @click="cancelSubscription">
+                        Yes - Cancel my subscription
+                    </button>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                        No
+                    </button>
                 </div>
             </div>
         </div>
@@ -242,7 +267,8 @@
 
     <div id="deleteModal" class="modal fade">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content" v-if="(subscription || {}).active != 1">
+            <div class="modal-content"
+                 v-if="!subscription || !subscription.active || !subscription.expires_on">
                 <div class="modal-header">
                     <h4 class="modal-title">Delete Account</h4>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -262,11 +288,11 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watchEffect } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
 import { Modal } from 'bootstrap'
-import { formattedDate } from '@/lib/helpers'
+import { formattedDate, countdown } from '@/lib/helpers'
 import request from '@/axios/request/user/auth'
 
 const store = useStore()
@@ -274,7 +300,8 @@ const router = useRouter()
 
 const loading = ref(false), canceled = ref(false)
 const subscription = computed(() => store.getters.subscription)
-const free_follow_limit = computed(() => store.getters.setting('free_follow_limit'))
+const trial_start = computed(() => (store.getters.user || {}).trial_start), trial_end = ref(0)
+//const free_follow_limit = computed(() => store.getters.setting('free_follow_limit'))
 const loadingAccount = ref(false), updatedAccount = ref(false)
 const email = ref('')
 const validatedAccount = computed(() => {
@@ -309,6 +336,17 @@ const validatedBank = computed(() => {
 let cancelModal, deleteModal
 
 const error_bag = ref(initErrors())
+
+const startCountdown = time => {
+    if ((trial_end.value = time)) {
+        setTimeout(() => startCountdown(time - 1), 1000)
+    }
+}
+watchEffect(() => {
+    if ((store.getters.subscription || {}).trial_end) {
+        startCountdown((store.getters.subscription || {}).trial_end)
+    }
+})
 
 onMounted(() => {
     request.settings().then(({ data }) => {
@@ -433,7 +471,7 @@ const deleteBank = () => {
 }
 
 const closeAccount = () => {
-    if ((subscription.value || {}).active == 1) {
+    if (subscription && subscription.active && subscription.expires_on) {
         deleteModal.hide()
         return
     }
@@ -446,7 +484,7 @@ const gotoContact = () => {
 }
 
 const cancelSubscription = () => {
-    if ((subscription.value || {}).active != 1) return
+    if (!subscription || !subscription.expires_on) return
     loading.value = true
     request.cancelSubscription().then(({ data }) => {
         store.dispatch('updateUser', {

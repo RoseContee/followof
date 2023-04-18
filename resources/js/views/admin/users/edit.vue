@@ -36,7 +36,9 @@
                                 :class="{'is-invalid': error_bag.upgraded}"
                                 @change="error_bag.upgraded = ''">
                             <option value="1">Yes</option>
-                            <option value="0" v-if="((user || {}).subscription || {}).active != 1">No</option>
+                            <option value="0" v-if="!(((user || {}).subscription || {}).expires_on)">
+                                No
+                            </option>
                         </select>
                         <label class="invalid-feedback mt-0">{{ error_bag.upgraded }}</label>
                     </div>
@@ -164,7 +166,7 @@ onBeforeMount(() => {
     request.fetchUser(user_id.value).then(({ data }) => {
         user.value = data.user
         status.value = data.user.status ? 1 : 0
-        upgraded.value = data.user.subscription ? 1 : 0
+        upgraded.value = data.user.subscription && !data.user.subscription.trial_end ? 1 : 0
         email.value = data.user.email
         parseEarning(data.user
             && data.user.earning

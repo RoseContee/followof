@@ -48,19 +48,34 @@
         </p>
     </div>
     <div v-else>
-        <p class="text-primary fw-bold" v-if="subscription && !subscription.active">
-            Subscription expires on {{ formattedDate(subscription.expires_on) }}.
-        </p>
-        <div v-else-if="!subscription">
-            <p>Fans followed:
-                <span class="fw-bold text-danger"><span id="total-followed">{{ total_followed }}</span>/{{ follow_limit }} Free Trial Limit</span>
+        <div v-if="!subscription || subscription.trial_end">
+            <!--<p>
+                Fans followed:
+                <span class="fw-bold text-danger">
+                    <span id="total-followed">{{ total_followed }}</span>/{{ free_follow_limit }} Free Trial Limit
+                </span>
+            </p>-->
+            <p v-if="(subscription || {}).trial_end">
+                <span v-if="trial_end">
+                    Unlimited Free Trial Remaining:
+                    <span class="text-success fw-bold">{{ countdown(trial_end) }}</span>
+                </span>
+                <span v-else>
+                    Unlimited Free Trial has expired.
+                </span>
+            </p>
+            <p v-else-if="trial_start">
+                Unlimited Free Trial has expired.
             </p>
             <p>
                 <button class="btn btn-primary" @click="router.push({name: 'upgrade'})">
-                    UPGRADE TO UNLIMITED FOLLOWS
+                    UPGRADE TO UNLIMITED
                 </button>
             </p>
         </div>
+        <p class="text-primary fw-bold" v-else-if="subscription.expires_on">
+            Subscription expires on {{ formattedDate(subscription.expires_on) }}.
+        </p>
         <div id="tool-settings" class="collapse" :class="{'show': !hideToolSettings}">
             <p>
                 Fans followed today:
@@ -222,7 +237,8 @@
             >
             </ag-grid-vue>
         </div>
-        <button id="updateSubButton" class="d-none" data-sub="" data-status="" @click="updateSub"></button>
+        <button id="updateSubButton" class="d-none" @click="updateSub"
+                data-sub="" data-status="" />
     </div>
 </template>
 
@@ -355,7 +371,10 @@ import { ref, computed, onBeforeMount, onMounted, watchEffect } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
 import storage from '@/service/storage'
-import { formattedNumber, formattedDate, formattedDateTime, checkBrowser } from '@/lib/helpers'
+import {
+    formattedNumber, formattedDate, formattedDateTime,
+    checkBrowser, countdown
+} from '@/lib/helpers'
 import request from '@/axios/request/user/auth'
 
 const store = useStore()
@@ -374,7 +393,8 @@ const active_followers = ref('-'), expired_followers = ref('-'), following = ref
 const installed = ref(false)
 const chrome_store = computed(() => store.getters.setting('chrome_store'))
 const subscription = computed(() => store.getters.subscription)
-const follow_limit = computed(() => store.getters.setting('free_follow_limit'))
+const trial_start = computed(() => (store.getters.user || {}).trial_start), trial_end = ref(0)
+//const free_follow_limit = computed(() => store.getters.setting('free_follow_limit'))
 const total_followed = ref(0)
 const today_followed = ref(0), hit_daily_limit = ref(false)
 const follow_tool = ref(true)
@@ -388,6 +408,17 @@ const time_waster_helper = ref(false)
 const full_screen = ref(false)
 const subs = ref([]), loadingSubs = ref(true)
 const error_bag = ref(initErrors())
+
+const startCountdown = time => {
+    if ((trial_end.value = time)) {
+        setTimeout(() => startCountdown(time - 1), 1000)
+    }
+}
+watchEffect(() => {
+    if ((store.getters.subscription || {}).trial_end) {
+        startCountdown((store.getters.subscription || {}).trial_end)
+    }
+})
 
 const context = ref({})
 onBeforeMount(() => {

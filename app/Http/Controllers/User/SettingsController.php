@@ -25,8 +25,8 @@ class SettingsController extends Controller
             ];
         }
         return response()->json([
-            'email'     => $user['email'],
-            'bank'      => $bank,
+            'email' => $user['email'],
+            'bank'  => $bank,
         ]);
     }
 
@@ -81,7 +81,8 @@ class SettingsController extends Controller
     public function closeAccount() {
         $user = auth()->user();
         if (($subscription = subscriptionDetails($user))
-            && $subscription['active'] == 1
+            && $subscription['active']
+            && !empty($subscription['expires_on'])
         ) {
             return response()->json([
                 'status' => 'Forbidden',

@@ -21,9 +21,10 @@
             <p class="text-muted small mb-3" v-if="onlyfansStatus === 'loggedout'">
                 Please <a class="link" @click="openOnlyfansLogin">log in</a> to your onlyfans account and click "check again".
             </p>
-            <p class="text-muted small mb-3" v-html="conflict_message" v-else></p>
+            <p class="text-muted small mb-3" v-html="conflict_message" v-else />
             <p class="mb-3">
-                <button class="btn btn-primary btn-sm" :disabled="!validated" @click="checkOnlyfansSession">
+                <button class="btn btn-primary btn-sm"
+                        :disabled="!validated" @click="checkOnlyfansSession">
                     Check again
                 </button>
             </p>
@@ -54,7 +55,8 @@
             </div>
             <div v-if="status === 'init'">
                 <p class="small mb-3">Click the button to find all your expired fans</p>
-                <button class="btn btn-primary btn-sm btn-rounded" :disabled="!validated" @click="scanAllFans">
+                <button class="btn btn-primary btn-sm btn-rounded"
+                        :disabled="!validated" @click="scanAllFans">
                     FIND ALL EXPIRED FANS
                 </button>
             </div>
@@ -73,7 +75,9 @@
                         </div>
                     </div>
                 </div>
-                <p class="small mt-2 mb-0 text-danger fw-bold">Please do not shut chrome until scanning has finished!</p>
+                <p class="small mt-2 mb-0 text-danger fw-bold">
+                    Please do not shut chrome until scanning has finished!
+                </p>
             </div>
             <div v-else-if="['background-scanning', 'ready', 'following'].includes(status)">
                 <div class="row mb-3">
@@ -94,7 +98,8 @@
                 <div class="card card-info mb-3">
                     <div class="card-body">
                         <div class="mb-3" v-if="status !== 'following'">
-                            <button class="btn btn-primary btn-sm" :disabled="!validated" @click="followingFans">
+                            <button class="btn btn-primary btn-sm"
+                                    :disabled="!validated" @click="followingFans">
                                 START FOLLOWING FANS
                             </button>
                         </div>
@@ -129,10 +134,10 @@
                                 <span v-else-if="following_status === 'no-expired-users'">
                                     No more expired fans to follow - Please run the scan again to find new fans
                                 </span>
-                                <span v-else-if="following_status === 'reached'">
+                                <!--<span v-else-if="following_status === 'reached'">
                                     Reached Free Follow Limit.
                                     <a class="link" @click="openUpgrade">Please Upgrade</a> To Follow More.
-                                </span>
+                                </span>-->
                                 <span v-else>
                                     Following Fans In Progress...
                                     <span v-if="next_follow_time">(Next follow in {{ next_follow_time }}s)</span>
@@ -149,14 +154,29 @@
                         <p class="mb-0"><a class="link" @click="openDashboard">View Follow History</a></p>
                     </div>
                 </div>
-                <div v-if="status === 'following' && !subscription">
+                <div v-if="status === 'following' && (!subscription || subscription.trial_end)">
                     <div class="card card-danger mb-3">
                         <div class="card-body">
-                            <p>Free Trial is limited to following
+                            <!--<p>
+                                Free Trial is limited to following
                                 <span class="fw-bold">{{ follow_limit }} Fans.</span>
+                            </p>-->
+                            <p v-if="(subscription || {}).trial_end">
+                                <span v-if="trial_end">
+                                    Unlimited Free Trial Remaining:
+                                    <span class="fw-bold">{{ countdown(trial_end) }}</span>
+                                </span>
+                                <span v-else>
+                                    Unlimited Free Trial has expired.
+                                </span>
+                            </p>
+                            <p v-else-if="trial_start">
+                                Unlimited Free Trial has expired.
                             </p>
                             <p class="mb-0">
-                                <a class="link" @click="openUpgrade">CLICK HERE TO UPGRADE TO UNLIMITED FOLLOWS</a>
+                                <a class="link" @click="openUpgrade">
+                                    CLICK HERE TO UPGRADE TO UNLIMITED FOLLOWS
+                                </a>
                             </p>
                         </div>
                     </div>
@@ -246,8 +266,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="loading">
-                </div>
+                <div class="loading" />
             </div>
         </div>
     </div>
@@ -260,7 +279,9 @@ import { useRouter } from 'vue-router'
 import browser from '@/service/chrome'
 import followofRequest from '@/service/followof'
 import onlyfansRequest from '@/service/onlyfans'
-import { formattedNumber, formattedDateTime, estimatedTime } from '@/lib/utils'
+import {
+    formattedNumber, formattedDateTime, estimatedTime, countdown
+} from '@/lib/utils'
 
 chrome.runtime.onMessage.addListener(async (message, sender, response) => {
     switch (message.signal) {
@@ -306,7 +327,9 @@ chrome.runtime.onMessage.addListener(async (message, sender, response) => {
             break
         case 'FollowedFan':
             number.value = message.number
-            updateFollowStatus(message.total_followed, today_followed.value = message.today_followed)
+            if (user.value) {
+                updateFollowStatus(message.total_followed, today_followed.value = message.today_followed)
+            }
             break
         case 'NoUsersToFollow':
             following_status.value = 'no-users'
@@ -342,7 +365,9 @@ const progress = ref(0)
 const number = ref({active: 0, expired: 0, following: 0})
 const scanning = ref(false), following_status = ref('progress'), today_followed = ref(0)
 const next_follow_time = ref(0), hit_onlyfans_daily_limit = ref(false)
-const subscription = computed(() => store.getters.setting('subscription')), follow_limit = ref(0)
+const subscription = computed(() => store.getters.setting('subscription'))
+const trial_start = computed(() => (store.getters.user || {}).trial_start), trial_end = ref(0)
+//const follow_limit = ref(0)
 const follow_tool = ref(true), scan_tool = ref(true)
 const scan_intervals = ref({21600000: "6 hours", 172800000: "2 days"}), scan_interval = ref(172800000)
 const scanned_at = ref('')
@@ -396,10 +421,10 @@ watchEffect(() => {
 })
 
 const updateFollowStatus = async (total_followed, today_followed) => {
-    follow_limit.value = `${total_followed}/${user.value.follow_limit}`
+    /*follow_limit.value = `${total_followed}/${user.value.follow_limit}`
     if (user.value.follow_limit && total_followed >= user.value.follow_limit) {
-        following_status.value = 'reached'
-    } else if (user.value.daily_max_follow && user.value.daily_max_follow <= today_followed) {
+        following_status.value = 'reached'*/
+    if (user.value.daily_max_follow && user.value.daily_max_follow <= today_followed) {
         following_status.value = 'limit'
     } else {
         const {scan, follow} = await browser.get({scan: {fans: []}, follow: {fans: []}}),
@@ -423,6 +448,17 @@ const updateFollowStatus = async (total_followed, today_followed) => {
         }
     }
 }
+
+const startCountdown = time => {
+    if ((trial_end.value = time)) {
+        setTimeout(() => startCountdown(time - 1), 1000)
+    }
+}
+watchEffect(() => {
+    if (((store.getters.user || {}).subscription || {}).trial_end) {
+        startCountdown(((store.getters.user || {}).subscription || {}).trial_end)
+    }
+})
 
 onBeforeMount(async () => {
 })

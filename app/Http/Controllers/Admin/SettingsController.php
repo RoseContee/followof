@@ -34,7 +34,8 @@ class SettingsController extends Controller
             'contact_email' => ['required','email'],
             'feedback_email' => ['required','email'],
             'chrome_store' => ['required', 'url'],
-            'free_follow_limit' => ['required', 'integer', 'min:1'],
+            'free_period' => ['required', 'integer', 'min:1'],
+            //'free_follow_limit' => ['required', 'integer', 'min:1'],
             'fetch_limit' => ['required', 'integer', 'min:1'],
             'scan_intervals' => ['required'],
             'follow_min_interval' => ['required', 'integer', 'gt:0'],
@@ -59,7 +60,7 @@ class SettingsController extends Controller
         $scan_intervals = [];
         foreach ($intervals as $interval) {
             try {
-                if (($value = strtotime($interval, 0)) > 0) {
+                if (strtotime($interval, 0) > 0) {
                     $scan_intervals[] = $interval;
                 }
             } catch(\Exception $exception) {
@@ -67,8 +68,8 @@ class SettingsController extends Controller
         }
         $request['scan_intervals'] = implode(',', $scan_intervals);
         Setting::saveSetting($request->only([
-            'contact_email', 'feedback_email', 'chrome_store', 'free_follow_limit', 'fetch_limit',
-            'scan_intervals', 'follow_min_interval', 'follow_max_interval',
+            'contact_email', 'feedback_email', 'chrome_store', 'free_period', //'free_follow_limit',
+            'fetch_limit', 'scan_intervals', 'follow_min_interval', 'follow_max_interval',
         ]));
         return response()->json([
             'status' => 'OK',

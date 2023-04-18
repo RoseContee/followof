@@ -109,10 +109,10 @@ const updateNumbers = payload => {
         const scanned_at = document.getElementById('scanned-at')
         if (scanned_at) scanned_at.innerText = formattedDateTime(payload.scanned_at)
     }
-    if (payload.total_followed) {
+    /*if (payload.total_followed) {
         const total_followed = document.getElementById('total-followed')
         if (total_followed) total_followed.innerText = payload.total_followed
-    }
+    }*/
     if (payload.today_followed) {
         const today_followed = document.getElementById('today-followed')
         if (today_followed) today_followed.innerText = payload.today_followed

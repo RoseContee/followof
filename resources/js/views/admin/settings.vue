@@ -29,12 +29,19 @@
                 <label for="chrome_store" class="text-danger small mt-0">{{ error_bag.chrome_store }}</label>
             </div>
             <div class="mb-3">
+                <label for="free_period">Free Trial Period</label>
+                <input type="number" id="free_period" class="form-control"
+                       :class="{'is-invalid': error_bag.free_period}"
+                       v-model="free_period" @input="error_bag.free_period = ''" />
+                <label for="free_period" class="text-danger small mt-0">{{ error_bag.free_period }}</label>
+            </div>
+            <!--<div class="mb-3">
                 <label for="free_follow_limit">Free Follow Limit</label>
                 <input type="number" id="free_follow_limit" class="form-control"
                        :class="{'is-invalid': error_bag.free_follow_limit}"
                        v-model="free_follow_limit" @input="error_bag.free_follow_limit = ''" />
                 <label for="free_follow_limit" class="text-danger small mt-0">{{ error_bag.free_follow_limit }}</label>
-            </div>
+            </div>-->
 
             <hr>
 
@@ -146,7 +153,7 @@ const router = useRouter()
 
 const loadingSetting = ref(false), updatedSetting = ref(false)
 const contact_email = ref(''), feedback_email = ref(''), chrome_store = ref('')
-const free_follow_limit = ref(25)
+const free_period = ref(3)//, free_follow_limit = ref(25)
 const fetch_limit = ref(10), scan_intervals = ref([])
 const interval = ref(1), interval_unit = ref('hours')
 const follow_min_interval = ref(30000), follow_max_interval = ref(90000)
@@ -155,7 +162,8 @@ const error_bag = ref(initErrors())
 const validatedSetting = computed(() => {
     return !loadingSetting.value
         && contact_email.value && feedback_email.value && chrome_store.value
-        && free_follow_limit.value > 0 && fetch_limit.value > 0 && scan_intervals.value.length > 0
+        && free_period.value > 0 //&& free_follow_limit.value > 0
+        && fetch_limit.value > 0 && scan_intervals.value.length > 0
         && 0 < follow_min_interval.value && follow_min_interval.value <= follow_max_interval.value
 })
 const loadingPassword = ref(false), updatedPassword = ref(false)
@@ -169,7 +177,8 @@ onBeforeMount(() => {
         contact_email.value = data.contact_email
         feedback_email.value = data.feedback_email
         chrome_store.value = data.chrome_store
-        free_follow_limit.value = parseInt(data.free_follow_limit)
+        free_period.value = parseInt(data.free_period)
+        //free_follow_limit.value = parseInt(data.free_follow_limit)
         fetch_limit.value = parseInt(data.fetch_limit)
         scan_intervals.value = data.scan_intervals.split(',')
         follow_min_interval.value = parseInt(data.follow_min_interval)
@@ -182,7 +191,8 @@ function initErrors() {
         contact_email: '',
         feedback_email: '',
         chrome_store: '',
-        free_follow_limit: '',
+        free_period: '',
+        //free_follow_limit: '',
         fetch_limit: '',
         scan_intervals: '',
         follow_interval: '',
@@ -245,7 +255,8 @@ const saveSetting = () => {
         contact_email: contact_email.value,
         feedback_email: feedback_email.value,
         chrome_store: chrome_store.value,
-        free_follow_limit: free_follow_limit.value,
+        free_period: free_period.value,
+        //free_follow_limit: free_follow_limit.value,
         fetch_limit: fetch_limit.value,
         scan_intervals: scan_intervals.value.join(','),
         follow_min_interval: follow_min_interval.value,

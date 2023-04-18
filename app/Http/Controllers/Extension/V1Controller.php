@@ -17,7 +17,12 @@ class V1Controller extends Controller
         $user = User::with([
             'profile', 'profile.onlyfans', 'membership'
         ])->find(auth()->id());
-        $subscription = subscriptionDetails($user);
+        $setting = Setting::getSetting([
+            'free_period', //'free_follow_limit',
+            'fetch_limit', 'scan_intervals',
+            'follow_min_interval', 'follow_max_interval',
+        ]);
+        $subscription = subscriptionDetails($user, $setting);
         $profile = $user['profile'];
         $onlyfans = $profile['onlyfans'] ?? null;
         if ($onlyfans && ($t = $request['t'])) {
@@ -29,11 +34,6 @@ class V1Controller extends Controller
             } catch (\Exception $exception) {
             }
         }
-        $setting = Setting::getSetting([
-            'free_follow_limit', 'fetch_limit', 'scan_intervals',
-            'follow_min_interval', 'follow_max_interval',
-
-        ]);
         $temp = getScanInterval($setting['scan_intervals'], $profile['scan_interval']);
         $scan_intervals = $temp['scan_intervals'];
         $scan_interval = $temp['scan_interval'];
@@ -41,10 +41,11 @@ class V1Controller extends Controller
         return response()->json([
             'email'               => $user['email'],
             'subscription'        => $subscription,
+            'trial_start'         => $user['trial_start'],
             'scan_tool'           => !empty($profile['scan_tool']),
             'scan_interval'       => $scan_interval,
             'scan_intervals'      => $scan_intervals,
-            'follow_limit'        => intval($subscription ? 0 : $setting['free_follow_limit']),
+            //'follow_limit'        => intval($subscription ? 0 : $setting['free_follow_limit']),
             'follow_tool'         => !empty($profile['follow_tool']),
             'follow_active_subs'  => !empty($profile['follow_active_subs']),
             'follow_expired_subs' => !empty($profile['follow_expired_subs']),

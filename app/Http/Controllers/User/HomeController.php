@@ -19,7 +19,7 @@ class HomeController extends Controller
             'profile', 'profile.onlyfans', 'membership', 'refer', 'refer.user', 'refer.user.profile',
         ])->find(auth()->id());
         $offer = null;
-        if (!($subscription = subscriptionDetails($user))
+        if (empty(($subscription = subscriptionDetails($user))['active'])
             && $user['referral_id']
             && ($referral = Referral::with(['user', 'user.profile'])->find($user['referral_id']))
             && $referral['user_id'] != $user['id']
@@ -49,6 +49,7 @@ class HomeController extends Controller
             'name'          => $user['profile']['name'] ?? null,
             'avatar'        => $user['profile']['onlyfans']['avatar'] ?? null,
             'subscription'  => $subscription,
+            'trial_start'   => $user['trial_start'],
             'active'        => !empty($user['active']),
             'offer'         => $offer,
             'has_pending_payment' => $has_pending_payment,

@@ -56,15 +56,30 @@ if (!function_exists('getOffer')) {
 }
 
 if (!function_exists('subscriptionDetails')) {
-    function subscriptionDetails($user) {
+    function subscriptionDetails($user, $setting = null) {
         if ($user['upgraded']) {
             return [
-                'price' => 0,
+                'price'      => 0,
                 'expires_on' => null,
-                'active' => 2,
+                'active'     => true,
             ];
         }
-        if (!$user['membership']) return null;
+        if (!$user['membership']) {
+            if ($user['trial_start']) {
+                if (!$setting) $setting = Setting::getSetting(['free_period']);
+                $free_period = $setting['free_period'] ?? 3;
+                $now = strtotime('now');
+                $trial_end = strtotime("+{$free_period} days", strtotime($user['trial_start']));
+                if ($now < $trial_end) {
+                    return [
+                        'price'     => 0,
+                        'trial_end' => $trial_end - $now,
+                        'active'    => false,
+                    ];
+                }
+            }
+            return null;
+        }
         if (($user['membership_expired_at'] && time() * 1000 > $user['membership_expired_at'])
             || !$user['subscription_id']
         ) {
@@ -94,7 +109,7 @@ if (!function_exists('subscriptionDetails')) {
         return [
             'price'      => floatval($user['subscription_price']),
             'expires_on' => $user['membership_expired_at'],
-            'active'     => $user['subscription_active'] ? 1 : 0,
+            'active'     => !empty($user['subscription_active']),
         ];
     }
 }

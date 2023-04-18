@@ -145,3 +145,30 @@ export const removeElementsClass = (selectors, classes) => {
         removeElementClass(selectors, classes)
     }
 }
+
+export const pad = (num, width, ch, right) => {
+    let str = num.toString()
+    width = width || 2
+    ch = ch || '0'
+    while (str.length < width) {
+        str = (right ? '' : ch) + str + (right ? ch : '')
+    }
+    return str
+}
+
+export const countdown = time => {
+    let str
+    const sec = time % 60
+    time = Math.floor(time / 60)
+    str = `${pad(sec)}s`
+    if (!time) return str
+    const min = time % 60
+    time = Math.floor(time / 60)
+    str = `${pad(min)}m ${str}`
+    if (!time) return str
+    const hour = time % 24
+    const day = Math.floor(time / 24)
+    str = `${hour}h ${str}`
+    if (!time) return str
+    return `${day}d ${str}`
+}

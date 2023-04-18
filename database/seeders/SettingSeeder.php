@@ -40,7 +40,7 @@ class SettingSeeder extends Seeder
             'value' => 50, // USD
         ], [
             'key' => 'free_period', // Free trial period. if null, will not expire.
-            'value' => null, // days
+            'value' => 3, // days
         ], [
             'key' => 'free_follow_limit', // Auto followers number in free trial
             'value' => 25,

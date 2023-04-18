@@ -320,6 +320,9 @@ class FinanceController extends Controller
             $user['subscription_price'] = $amount;
             $user['subscription_active'] = true;
             $user['referral_id'] = null;
+            if ($user['trial_start']) {
+                $user['trial_start'] = null;
+            }
             $user->save();
         }
         return response()->json([
@@ -330,7 +333,7 @@ class FinanceController extends Controller
     public function cancelSubscription() {
         $user = User::with(['membership'])->find(auth()->id());
         $subscription = subscriptionDetails($user);
-        if (($subscription['active'] ?? null) != 1) {
+        if (!$subscription || empty($subscription['expires_on'])) {
             return response()->json([
                 'status' => 'Forbidden'
             ], 403);
@@ -459,6 +462,9 @@ class FinanceController extends Controller
                     $user['subscription_price'] = $amount;
                     $user['subscription_active'] = true;
                     $user['last_payment_intent'] = null;
+                    if ($user['trial_start']) {
+                        $user['trial_start'] = null;
+                    }
                     $user->save();
                 }
                 if ($offer_id
