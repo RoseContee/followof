@@ -17,8 +17,8 @@ class UsersController extends Controller
         $data = [];
         foreach ($users as $user) {
             if (!($subscription = subscriptionDetails($user))) $upgrade = 'No';
-            else if ($subscription['trial_end']) $upgrade = 'Trial';
-            else if ($subscription['expires_on']) $upgrade = 'Yes';
+            else if (!empty($subscription['trial_end'])) $upgrade = 'Trial';
+            else if (!empty($subscription['expires_on'])) $upgrade = 'Yes';
             else $upgrade = 'Yes - Admin';
             $data[] = [
                 'id'                    => $user['id'],

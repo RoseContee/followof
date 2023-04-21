@@ -41,7 +41,7 @@ class V1Controller extends Controller
         return response()->json([
             'email'               => $user['email'],
             'subscription'        => $subscription,
-            'trial_start'         => $user['trial_start'],
+            'trial_start'         => strtotime($user['trial_start']) * 1000,
             'scan_tool'           => !empty($profile['scan_tool']),
             'scan_interval'       => $scan_interval,
             'scan_intervals'      => $scan_intervals,
