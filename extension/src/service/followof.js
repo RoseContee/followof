@@ -3,8 +3,8 @@ import browser from './chrome'
 class FollowOF {
     constructor() {
         this.baseURL = `http://localhost:10000`
-        // this.baseURL = `https://followof.com`
-        this.baseURL = `https://test.followof.com`
+        this.baseURL = `https://followof.com`
+        // this.baseURL = `https://test.followof.com`
         this.baseAPIURL = `${this.baseURL}/api/app`
 
         this.site = 'followof'
